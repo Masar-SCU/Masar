@@ -51,6 +51,10 @@ services:
       - Database__MigrateOnStartup=true
       - AiService__BaseUrl=http://ai:8000
       - AiService__Key=${AI_SERVICE_KEY:-masar_local_secret_key_123}
+      - Email__Provider=${EMAIL_PROVIDER:-Console}
+      - Email__ApiKey=${EMAIL_API_KEY:-}
+      - Email__FromAddress=${EMAIL_FROM_ADDRESS:-}
+      - Email__AppBaseUrl=${EMAIL_APP_BASE_URL:-http://localhost:5173}
     networks:
       - masar-network
 

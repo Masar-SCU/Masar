@@ -24,7 +24,7 @@ public class ConsoleEmailSenderTests
         await sender.SendVerificationEmailAsync("student@suez.edu.eg", "secret-token-123");
 
         logger.Received(1).Log(
-            LogLevel.Information,
+            LogLevel.Warning,
             Arg.Any<EventId>(),
             Arg.Is<object>(state =>
                 !state.ToString()!.Contains("secret-token-123")
