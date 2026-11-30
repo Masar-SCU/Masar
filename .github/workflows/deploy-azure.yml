@@ -1,0 +1,238 @@
+name: Deploy to Azure Container Apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/deploy-azure.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  AZURE_RESOURCE_GROUP: rg-masar-de
+  AZURE_CONTAINER_ENV: cae-masar
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/masar-scu
+
+jobs:
+  migrate-database:
+    name: Apply EF Core Migrations (Neon Direct)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install dotnet-ef tool
+        run: dotnet tool install --global dotnet-ef
+
+      - name: Apply migrations to Neon (unpooled)
+        env:
+          ConnectionStrings__MasarDb: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          Jwt__Secret: ${{ secrets.JWT_SECRET }}
+          Cors__AllowedOrigins__0: https://placeholder.local
+        run: |
+          dotnet ef database update \
+            --project src/backend/src/Masar.Infrastructure \
+            --startup-project src/backend/src/Masar.Api \
+            --connection "${{ secrets.DATABASE_URL_UNPOOLED }}"
+
+  deploy-backend-and-ai:
+    name: Build & Deploy Backend + AI Service
+    needs: migrate-database
+    runs-on: ubuntu-latest
+    outputs:
+      api_url: ${{ steps.urls.outputs.api_url }}
+      web_url: ${{ steps.urls.outputs.web_url }}
+      ai_url: ${{ steps.urls.outputs.ai_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push AI service image
+        uses: docker/build-push-action@v6
+        with:
+          context: src/ai
+          file: src/ai/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/masar-ai:latest
+            ${{ env.IMAGE_PREFIX }}/masar-ai:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push Backend API image
+        uses: docker/build-push-action@v6
+        with:
+          context: src/backend
+          file: src/backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/masar-api:latest
+            ${{ env.IMAGE_PREFIX }}/masar-api:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve Container Apps Environment Domain
+        id: urls
+        run: |
+          ENV_DOMAIN=$(az containerapp env show \
+            --name "${{ env.AZURE_CONTAINER_ENV }}" \
+            --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+            --query properties.defaultDomain -o tsv)
+          echo "api_url=https://masar-api.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
+          echo "web_url=https://masar-web.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
+          echo "ai_url=http://masar-ai.internal.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy or update masar-ai (Internal)
+        run: |
+          IMAGE="${{ env.IMAGE_PREFIX }}/masar-ai:${{ github.sha }}"
+          if az containerapp show --name masar-ai --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" >/dev/null 2>&1; then
+            az containerapp update \
+              --name masar-ai \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --image "$IMAGE"
+          else
+            az containerapp create \
+              --name masar-ai \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --environment "${{ env.AZURE_CONTAINER_ENV }}" \
+              --image "$IMAGE" \
+              --target-port 8000 \
+              --ingress internal \
+              --cpu 0.25 \
+              --memory 0.5Gi \
+              --min-replicas 0 \
+              --max-replicas 1 \
+              --secrets ai-key="${{ secrets.AI_SERVICE_KEY }}" \
+              --env-vars AI_SERVICE_KEY=secretref:ai-key
+          fi
+
+      - name: Deploy or update masar-api (External)
+        run: |
+          IMAGE="${{ env.IMAGE_PREFIX }}/masar-api:${{ github.sha }}"
+          if az containerapp show --name masar-api --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" >/dev/null 2>&1; then
+            az containerapp update \
+              --name masar-api \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --image "$IMAGE"
+          else
+            az containerapp create \
+              --name masar-api \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --environment "${{ env.AZURE_CONTAINER_ENV }}" \
+              --image "$IMAGE" \
+              --target-port 8080 \
+              --ingress external \
+              --cpu 0.25 \
+              --memory 0.5Gi \
+              --min-replicas 0 \
+              --max-replicas 1 \
+              --secrets \
+                db-url="${{ secrets.DATABASE_URL }}" \
+                jwt-secret="${{ secrets.JWT_SECRET }}" \
+                ai-key="${{ secrets.AI_SERVICE_KEY }}" \
+              --env-vars \
+                ASPNETCORE_ENVIRONMENT=Production \
+                Database__MigrateOnStartup=false \
+                DATABASE_URL=secretref:db-url \
+                Jwt__Secret=secretref:jwt-secret \
+                Jwt__Issuer=MasarProd \
+                Jwt__Audience=MasarProd \
+                AiService__BaseUrl="${{ steps.urls.outputs.ai_url }}" \
+                AiService__Key=secretref:ai-key \
+                Cors__AllowedOrigins__0="${{ steps.urls.outputs.web_url }}"
+          fi
+
+  deploy-frontend:
+    name: Build & Deploy Frontend
+    needs: deploy-backend-and-ai
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: src/frontend
+          file: src/frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/masar-web:latest
+            ${{ env.IMAGE_PREFIX }}/masar-web:${{ github.sha }}
+          build-args: |
+            VITE_API_URL=${{ needs.deploy-backend-and-ai.outputs.api_url }}
+            VITE_USE_MOCK_DATA=false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy or update masar-web (External)
+        run: |
+          IMAGE="${{ env.IMAGE_PREFIX }}/masar-web:${{ github.sha }}"
+          if az containerapp show --name masar-web --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" >/dev/null 2>&1; then
+            az containerapp update \
+              --name masar-web \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --image "$IMAGE"
+          else
+            az containerapp create \
+              --name masar-web \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --environment "${{ env.AZURE_CONTAINER_ENV }}" \
+              --image "$IMAGE" \
+              --target-port 5173 \
+              --ingress external \
+              --cpu 0.25 \
+              --memory 0.5Gi \
+              --min-replicas 0 \
+              --max-replicas 1
+          fi
+
+      - name: Smoke test deployed endpoints
+        run: |
+          curl -fsS --max-time 60 "${{ needs.deploy-backend-and-ai.outputs.api_url }}/api/health"
+          echo ""
+          curl -fsS --max-time 60 "${{ needs.deploy-backend-and-ai.outputs.api_url }}/api/ready"
+          echo ""
+          curl -fsSI --max-time 60 "${{ needs.deploy-backend-and-ai.outputs.web_url }}" | head -n 5
