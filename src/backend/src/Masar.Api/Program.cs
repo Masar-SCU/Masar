@@ -1,11 +1,14 @@
 using System.Text.Json;
 using System.Text;
 using System.Threading.RateLimiting;
+using Masar.Api.Auth;
+using Masar.Api.Controllers;
 using Masar.Api.Diagnostics;
 using Masar.Api.Middleware;
 using Masar.Application;
 using Masar.Application.Common.Exceptions; // for ErrorDetail
 using Masar.Infrastructure;
+using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc; // for BadRequestObjectResult
 using Masar.Infrastructure.Security;
@@ -175,7 +178,13 @@ builder
 
 builder.Services.AddAuthorization();
 
-// ---- Rate limiting: 5 login attempts / 15 min (contract §3) ----
+// ---- Refresh-token cookie & meta ----
+builder.Services.Configure<RefreshCookieOptions>(
+    builder.Configuration.GetSection(RefreshCookieOptions.SectionName));
+builder.Services.AddSingleton<RefreshTokenCookie>();
+builder.Services.Configure<MetaOptions>(builder.Configuration.GetSection(MetaOptions.SectionName));
+
+// ---- Rate limiting: login 5 / 15 min (contract §3); email-sending 3 / 15 min ----
 // Partitioned by client IP. A true per-account limit needs the email out
 // of the request body, which means enabling request buffering upstream of
 // this middleware — left as a follow-up; IP partitioning already stops
@@ -205,7 +214,7 @@ builder.Services.AddRateLimiter(options =>
                 title = "Too Many Requests",
                 status = StatusCodes.Status429TooManyRequests,
                 code = "RATE_LIMITED",
-                detail = "Too many login attempts. Try again later.",
+                detail = "Too many requests. Try again later.",
                 correlationId,
             }
         );
@@ -213,19 +222,20 @@ builder.Services.AddRateLimiter(options =>
         await context.HttpContext.Response.WriteAsync(payload, ct);
     };
 
-    options.AddPolicy(
-        "login",
-        context =>
-            RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 5,
-                    Window = TimeSpan.FromMinutes(15),
-                    QueueLimit = 0,
-                }
-            )
-    );
+    // Both windows are 15 minutes, matching the fixed Retry-After above.
+    options.AddPolicy(RateLimitPolicies.Login, context => PerIpFixedWindow(context, permitLimit: 5));
+    options.AddPolicy(RateLimitPolicies.EmailDispatch, context => PerIpFixedWindow(context, permitLimit: 3));
+
+    static RateLimitPartition<string> PerIpFixedWindow(HttpContext context, int permitLimit) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = permitLimit,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+            }
+        );
 });
 
 // ---- CORS: allow credentials for frontend origins (§1, §3) ----
@@ -305,6 +315,18 @@ builder.Services.PostConfigure<HealthCheckServiceOptions>(options =>
 });
 
 var app = builder.Build();
+
+// Resolve once at startup so a bad cookie configuration fails fast.
+app.Services.GetRequiredService<RefreshTokenCookie>();
+
+var emailOptions = builder.Configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
+if (!app.Environment.IsDevelopment() && !emailOptions.IsBrevo)
+{
+    app.Logger.LogWarning(
+        "Email:Provider is '{Provider}': verification and password-reset emails will NOT be delivered. " +
+        "Set Email:Provider=Brevo with Email:ApiKey, Email:FromAddress and Email:AppBaseUrl (R-25).",
+        emailOptions.Provider);
+}
 
 // Apply migrations on startup if configured (Development or Staging)
 if ((app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging"))
