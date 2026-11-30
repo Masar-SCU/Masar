@@ -21,10 +21,18 @@ public class UserRepository : IUserRepository
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default) =>
         _context.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
 
-    public Task<User?> GetByEmailVerificationTokenAsync(
-        string token,
+    public Task<User?> GetByEmailVerificationTokenHashAsync(
+        string tokenHash,
         CancellationToken ct = default
-    ) => _context.Users.FirstOrDefaultAsync(u => u.EmailVerificationToken == token, ct);
+    ) => _context.Users.FirstOrDefaultAsync(u => u.EmailVerificationTokenHash == tokenHash, ct);
+
+    public Task<User?> GetByPasswordResetTokenHashAsync(
+        string tokenHash,
+        CancellationToken ct = default
+    ) =>
+        _context
+            .Users.Include(u => u.RefreshTokens)
+            .FirstOrDefaultAsync(u => u.PasswordResetTokenHash == tokenHash, ct);
 
     public Task<User?> GetByRefreshTokenHashAsync(
         string tokenHash,
@@ -36,6 +44,17 @@ public class UserRepository : IUserRepository
 
     public async Task AddAsync(User user, CancellationToken ct = default) =>
         await _context.Users.AddAsync(user, ct);
+
+    // Refresh tokens go with the user through the FK's ON DELETE CASCADE.
+    // Tables added later that reference users must cascade the same way, or
+    // this delete will fail rather than leave a student's data behind.
+    public Task<int> DeleteUsersScheduledForDeletionBeforeAsync(
+        DateTimeOffset cutoff,
+        CancellationToken ct = default
+    ) =>
+        _context
+            .Users.Where(u => u.DeletionScheduledAt != null && u.DeletionScheduledAt <= cutoff)
+            .ExecuteDeleteAsync(ct);
 
     public Task SaveChangesAsync(CancellationToken ct = default) => _context.SaveChangesAsync(ct);
 }
