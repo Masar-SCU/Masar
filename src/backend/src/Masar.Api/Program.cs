@@ -155,6 +155,13 @@ if (string.IsNullOrWhiteSpace(jwtSettings.Secret))
             "'dotnet user-secrets set \"Jwt:Secret\" \"<a long random string>\"' " +
             "from src/Masar.Api.");
 }
+
+// TokenService signs with IOptions<JwtSettings>, which only sees Jwt:Secret.
+// Hand it the secret resolved above so signing and validation always use
+// the same key, whichever source it came from.
+var resolvedJwtSecret = jwtSettings.Secret;
+builder.Services.PostConfigure<JwtSettings>(options => options.Secret = resolvedJwtSecret);
+
 builder
     .Services.AddAuthentication(options =>
     {
