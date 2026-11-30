@@ -10,6 +10,7 @@ using Masar.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc; // for BadRequestObjectResult
 using Masar.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -254,6 +255,15 @@ var allowedOrigins = configuredOrigins
     .Distinct()
     .ToArray();
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Trust the rightmost proxy hop (e.g., Azure Container Apps ingress) without
+    // hardcoding dynamic platform CIDR ranges; ForwardLimit defaults to 1.
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -265,13 +275,11 @@ builder.Services.AddCors(options =>
                 return true;
             }
 
-            if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+            if (builder.Environment.IsDevelopment()
+                && Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+                && uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
             {
-                if (uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) ||
-                    uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
+                return true;
             }
 
             return false;
@@ -309,10 +317,16 @@ if ((app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging")
     app.Logger.LogInformation("Database migrations applied.");
 }
 
+app.UseForwardedHeaders();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
+else
+{
+    app.UseHsts();
 }
 
 // Order matters: correlation ID first so every later stage (including the
@@ -320,6 +334,12 @@ if (app.Environment.IsDevelopment())
 // so no unhandled exception ever produces a non-envelope response.
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    await next();
+});
 
 app.UseHttpsRedirection();
 

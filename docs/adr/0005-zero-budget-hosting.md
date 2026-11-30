@@ -100,3 +100,10 @@ script — the endpoint is blocked outright in production
 3. **Open Decisions Registered:**
    - **OD-5:** Evaluation of static hosting provider for atomic content bundles.
    - **OD-9:** Evaluation of zero-budget transactional email sender service (e.g., Resend, Brevo, or SendGrid free tier) for account email verification and weekly progress digests.
+
+---
+
+## Addendum 2026-11-30 (Azure Container Apps + Neon Production Topology)
+
+1. **Container Hosting Consolidation:** Migrated staging/production container hosting to **Azure Container Apps** (Consumption plan, `germanywestcentral`, `0–1` scale-to-zero replicas) using Azure for Students + the monthly Always Free grant, paired with **GitHub Container Registry (`ghcr.io`)** for zero-cost container storage and **Neon** (`aws-eu-central-1`, `pgvector` enabled) for PostgreSQL 16.
+2. **Legacy Manifest Removal:** Retired `render.yaml`, `src/frontend/vercel.json`, and the scheduled `.github/workflows/keep-alive.yml` Render ping workflow so idle containers scale to zero and remain within `$0` monthly limits. Warm-up pings are run on demand ahead of demos and reviews.
