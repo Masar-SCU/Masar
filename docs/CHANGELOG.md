@@ -1,8 +1,26 @@
 # Masar Documentation Revision Changelog
 
-**Revision Date:** 2026-11-17 · **Baseline Specification Version:** 2.0.0 · **Lead Architect:** Abdelrahman Megahed
+**Revision Date:** 2026-11-30 · **Baseline Specification Version:** 2.0.0 · **Lead Architect:** Abdelrahman Megahed
 
-This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, and the API Contract v2.1.0 reconciliation.
+This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
+
+---
+
+## Azure Container Apps Deployment, Cleanup & Security Hardening (2026-11-30)
+
+Migrated hosting from Render/Vercel prototypes to **Azure Container Apps (`germanywestcentral`) + GitHub Container Registry (`ghcr.io`) + Neon Serverless PostgreSQL (`aws-eu-central-1`)**, cleaned up obsolete hosting manifests, fixed weekly database backups, and hardened API/SPA security ([PR #57](https://github.com/Masar-SCU/Masar/pull/57), [PR #58](https://github.com/Masar-SCU/Masar/pull/58)):
+
+1. **Automated Azure Container Apps CI/CD (`.github/workflows/deploy-azure.yml`):** Added OIDC-authenticated deployment (`azure/login@v2`) targeting `rg-masar-de` / `cae-masar` in `germanywestcentral` (co-located with Neon `aws-eu-central-1`). Runs EF Core migrations against Neon's direct `DATABASE_URL_UNPOOLED` connection string, builds/pushes `masar-ai`, `masar-api`, and `masar-web` images to `ghcr.io`, configures `masar-ai` with `internal` ingress and `0–1` scale-to-zero replicas across all three services, and injects `VITE_API_URL` at frontend Docker build time (`src/frontend/Dockerfile`).
+2. **Legacy Hosting Cleanup:** Removed obsolete `render.yaml`, `src/frontend/vercel.json`, and `.github/workflows/keep-alive.yml` (which pinged the retired Render URL and would consume Azure Container Apps free-tier compute credits if scheduled continuously).
+3. **Database Backup Fix (`.github/workflows/db-backup.yml`):** Switched `postgresql-client-16` to `postgresql-client` for Ubuntu 24.04 runner compatibility so weekly Neon `pg_dump` backups succeed.
+4. **Security Hardening & Dependency Patch:**
+   - Suppressed plaintext verification token and email logging in `ConsoleEmailSender` outside `Development`.
+   - Added `ForwardedHeadersOptions` (`X-Forwarded-For` / `X-Forwarded-Proto`) in `Program.cs` so IP-based login rate limiting (`5` attempts / `15` min) partitions per client IP behind Azure's ingress proxy rather than sharing one proxy IP.
+   - Removed the unrestricted `*.vercel.app` credentialed CORS wildcard and restricted the `localhost` fallback to `Development`.
+   - Enabled `app.UseHsts()` outside `Development`, added `X-Content-Type-Options: nosniff` on API responses, and added security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `server_tokens off`) to `src/frontend/nginx.conf`.
+   - Bounded and character-validated `X-Correlation-Id` in `CorrelationIdMiddleware` to prevent header/log injection.
+   - Resolved Dependabot moderate advisory on `postcss-selector-parser` (`src/frontend/package-lock.json`).
+5. **Security Follow-Up Tracking (`docs/10-risks-and-assumptions.md`):** Registered open security and deployment risks `R-25` through `R-28` (live mail delivery/token hashing/TTL, cross-site `HttpOnly` cookie handling across `*.azurecontainerapps.io`, 30-day scheduled account purge, and public GHCR / `src/ai` service key hygiene).
 
 ---
 

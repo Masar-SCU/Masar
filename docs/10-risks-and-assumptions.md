@@ -150,6 +150,38 @@ FastAPI + PyTorch + sentence-transformers could exceed the 512 MB memory limit o
 - **Owner:** Mohamed Salah.
 - **Mitigation:** Automated scheduled retention job purges raw `EXERCISE_ATTEMPT` records older than 30 days after aggregating them into permanent difficulty metrics ([NFR-21](02-requirements.md#nfr-21--data-retention)).
 
+### R-25 · Email verification tokens lack expiry, hashing, and live mail delivery · **P4 × I4 = 16**
+
+Outside `Development`, `ConsoleEmailSender` suppresses token/email logging to prevent log leaks, so live users cannot verify accounts yet; additionally, `User.EmailVerificationToken` is stored plaintext without an expiration timestamp.
+
+- **Trigger:** Live user registration attempted in staging/production before [OD-9](15-open-decisions.md#od-9) is implemented, or verification tokens remain valid indefinitely.
+- **Owner:** Mohamed Salah · Mohamed Yasser.
+- **Mitigation:** Wire `IEmailSender` to Brevo or Resend ([OD-9](15-open-decisions.md#od-9)); hash `EmailVerificationToken` at rest with SHA-256 and enforce a bounded TTL (e.g., 24 h) in the next auth migration.
+
+### R-26 · Cross-site refresh cookie rejection across Azure Container Apps origins · **P3 × I4 = 12**
+
+`masar-web` and `masar-api` are hosted on separate `*.azurecontainerapps.io` subdomains; because `azurecontainerapps.io` is on the Public Suffix List, browsers treat requests between them as cross-site. `AuthController` currently accepts `refreshToken` in the JSON body, whereas [07 — API Contract](07-api-contract.md#1-conventions) specifies `HttpOnly` cookies.
+
+- **Trigger:** Migrating `/api/auth/login`, `/refresh`, and `/logout` to `HttpOnly` cookies causes browsers to drop `SameSite=Lax` cookies in production.
+- **Owner:** Mohamed Yasser · Ziad.
+- **Mitigation:** When switching to `HttpOnly` cookies, either use `SameSite=None; Secure` (with strict `Cors:AllowedOrigins`, `X-Masar-Client: web`, and `Origin` enforcement) or proxy `/api/` through `masar-web`'s nginx container so frontend and API share one origin.
+
+### R-27 · Scheduled account deletions are flagged but not permanently purged · **P2 × I4 = 8**
+
+`DELETE /api/auth/account` sets `DeletionScheduledAt` and blocks login/refresh immediately, but no background cleanup job yet purges records after the 30-day retention window required by [NFR-08](02-requirements.md#nfr-08--privacy-and-data-protection).
+
+- **Trigger:** Soft-deleted user records remain in `users` more than 30 days after `DeletionScheduledAt`.
+- **Owner:** Osama · Mohamed Salah.
+- **Mitigation:** Add a scheduled background purge job that permanently deletes rows where `DeletionScheduledAt` is older than 30 days.
+
+### R-28 · Public GHCR container images and unauthenticated AI service scaffold · **P2 × I4 = 8**
+
+Container images (`masar-ai`, `masar-api`, `masar-web`) on `ghcr.io` are public for zero-cost pulls, and `src/ai/app/main.py` currently exposes only `/health` without `X-Masar-Service-Key` verification.
+
+- **Trigger:** Secrets or private datasets placed into Docker build args/`VITE_*` variables, or new `src/ai` routes added without `X-Masar-Service-Key` enforcement.
+- **Owner:** Mohamed Salah · Ahmed Yousef.
+- **Mitigation:** Keep all secrets exclusively in Azure Container Apps secret store (never in Dockerfiles or `VITE_*` build args); enforce constant-time `X-Masar-Service-Key` verification on all non-health `src/ai` endpoints per [03 — Architecture](03-architecture.md#6-service-to-service-authentication).
+
 ---
 
 ## 2. Risk summary
@@ -162,6 +194,7 @@ Ordered by exposure ($P \times I$):
 | **R-01** | Single person owns all runtime AI services | 4 | 5 | **20** | Abdelrahman |
 | **R-16** | LLM-drafted content errors or hallucinations | 4 | 4 | **16** | Ahmed Yousef |
 | **R-17** | Mid-project architecture redesign at W9 | 4 | 4 | **16** | Abdelrahman |
+| **R-25** | Verification tokens lack expiry, hashing, and live mail | 4 | 4 | **16** | Mohamed Salah |
 | **R-02** | Single person owns core domain calculators | 3 | 5 | **15** | Abdelrahman |
 | **R-03** | Job posting data unavailable legally or in volume | 3 | 4 | **12** | Ahmed Yousef |
 | **R-04** | Free hosting expires, sleeps, or throttles | 3 | 4 | **12** | Mohamed Salah |
@@ -172,6 +205,7 @@ Ordered by exposure ($P \times I$):
 | **R-20** | Content licensing and accidental copying | 3 | 4 | **12** | Abdelrahman |
 | **R-21** | Free-tier RAM exceeded by Python ML runtime | 3 | 4 | **12** | Ahmed Yousef |
 | **R-22** | LLM free-tier data-use terms | 3 | 4 | **12** | Ahmed Yousef |
+| **R-26** | Cross-site cookie rejection on Azure Container Apps | 3 | 4 | **12** | Mohamed Yasser |
 | **R-10** | Integration fails late | 2 | 5 | 10 | Abdelrahman |
 | **R-05** | Free LLM quota exhaustion | 3 | 3 | 9 | Ahmed Yousef |
 | **R-07** | Fewer than 15 usability participants | 3 | 3 | 9 | Yousef Khaled |
@@ -179,6 +213,8 @@ Ordered by exposure ($P \times I$):
 | **R-12** | Exam capacity reduction | 4 | 2 | 8 | Abdelrahman |
 | **R-13** | Output looks visibly wrong to reviewer | 2 | 4 | 8 | Osama |
 | **R-14** | Team member disengages | 2 | 4 | 8 | Abdelrahman |
+| **R-27** | Scheduled account deletions not permanently purged | 2 | 4 | 8 | Osama |
+| **R-28** | Public GHCR images and AI auth scaffold | 2 | 4 | 8 | Mohamed Salah |
 | **R-23** | Streak and timezone / DST bugs | 3 | 2 | 6 | Osama |
 | **R-24** | DB growth from exercise attempts | 2 | 3 | 6 | Mohamed Salah |
 | **R-09** | Course catalogue unavailable | 2 | 3 | 6 | Abdelrahman |
@@ -212,7 +248,7 @@ Ordered by exposure ($P \times I$):
 | [0002](adr/0002-llm-provider.md) | Provider-abstracted free-tier LLM with privacy allow-list | Accepted (Addendum 2026-11-15) |
 | [0003](adr/0003-job-data-sourcing.md) | Frozen, permitted-source job snapshot; no scraping | Accepted |
 | [0004](adr/0004-proficiency-scale.md) | 0–5 integer proficiency scale, not percentages | Accepted (Extended by ADR-0007) |
-| [0005](adr/0005-zero-budget-hosting.md) | Free-tier hosting with mandatory backups and demo mode | Accepted (Addendum 2026-11-15) |
+| [0005](adr/0005-zero-budget-hosting.md) | Free-tier hosting with mandatory backups and demo mode | Accepted (Addenda 2026-11-15, 2026-11-30) |
 | [0006](adr/0006-model-based-recommendation.md) | Model-based career recommendation in FastAPI with fallback | Accepted (Extended by ADR-0007) |
 | [0007](adr/0007-atomic-roadmap.md) | Atomic Roadmap replaces phase-based scheduling | **Accepted (2026-11-15)** |
 | [0008](adr/0008-content-authoring-pipeline.md) | Offline LLM-assisted drafting with CI checks and human review | **Accepted (2026-11-15)** |
