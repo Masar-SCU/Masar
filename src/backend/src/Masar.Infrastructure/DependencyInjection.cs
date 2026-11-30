@@ -1,4 +1,5 @@
 using Masar.Application.Common.Interfaces;
+using Masar.Infrastructure.BackgroundJobs;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
 using Masar.Infrastructure.Persistence.Repositories;
@@ -33,12 +34,55 @@ public static class DependencyInjection
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenService, TokenService>();
-        services.AddScoped<IEmailSender, ConsoleEmailSender>();
+        services.AddSingleton<IOneTimeTokenService, OneTimeTokenService>();
+
+        AddEmail(services, configuration);
+
+        services.Configure<AccountPurgeOptions>(configuration.GetSection(AccountPurgeOptions.SectionName));
+        services.AddHostedService<AccountPurgeService>();
 
         return services;
+    }
+
+    private static void AddEmail(IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(EmailOptions.SectionName);
+        var options = section.Get<EmailOptions>() ?? new EmailOptions();
+        services.Configure<EmailOptions>(section);
+
+        if (!options.IsBrevo)
+        {
+            if (!string.Equals(options.Provider, EmailOptions.ConsoleProvider, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    $"Email:Provider '{options.Provider}' is not supported. Use 'Console' or 'Brevo'.");
+            }
+
+            services.AddScoped<IEmailSender, ConsoleEmailSender>();
+            return;
+        }
+
+        // Fail fast: a half-configured live mailer would accept registrations
+        // whose verification emails silently never arrive.
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(options.ApiKey)) missing.Add("Email:ApiKey");
+        if (string.IsNullOrWhiteSpace(options.FromAddress)) missing.Add("Email:FromAddress");
+        if (!Uri.TryCreate(options.AppBaseUrl, UriKind.Absolute, out _)) missing.Add("Email:AppBaseUrl");
+        if (missing.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Email:Provider is 'Brevo' but {string.Join(", ", missing)} is not configured.");
+        }
+
+        services.AddHttpClient<IEmailSender, BrevoEmailSender>(client =>
+        {
+            client.BaseAddress = new Uri(BrevoEmailSender.BaseAddress);
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
     }
 
     public static string NormalizePostgresConnectionString(string connectionString)
