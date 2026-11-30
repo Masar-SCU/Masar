@@ -51,18 +51,39 @@ dotnet run --project src/Masar.Api
 
 Swagger opens at `/swagger`. Try the flow in order:
 
-1. `POST /api/auth/register` — the verification link, including the token, is logged to the
-   console by `ConsoleEmailSender` for local testing convenience. **This is a temporary
-   dev-only shortcut and violates NFR-08's "never log tokens" rule** — it needs to be removed
-   before this stands in for a real email provider. Look for a line like:
-   `[DEV EMAIL] Verification link for you@example.com: /verify-email?token=...`
-2. `POST /api/auth/verify-email` with that token.
-3. `POST /api/auth/login` — returns `accessToken` (900s TTL) and `refreshToken`.
-4. `POST /api/auth/refresh` — rotates the refresh token; the old one stops working immediately.
-5. `POST /api/auth/logout` — revokes the presented refresh token.
-6. `DELETE /api/auth/account` (with `Authorization: Bearer <accessToken>`) — schedules deletion,
-   returns 202. Login and refresh both reject the account immediately afterward (NFR-08); the row
-   itself isn't hard-deleted yet — see "What's deliberately not here yet."
+1. `POST /api/auth/register` — in Development, `ConsoleEmailSender` logs the verification link
+   (outside Development it never logs tokens or addresses). Look for a line like:
+   `[DEV EMAIL] Verification link for you@example.com: http://localhost:5173/verify-email?token=...`
+   Only the SHA-256 hash of the token is stored, and it expires after 24 hours.
+2. `POST /api/auth/verify-email` with that token. `POST /api/auth/resend-verification` issues a
+   new one (always `202`, whether or not the address exists).
+3. `POST /api/auth/login` — returns `{ accessToken, expiresIn, role }` and sets the refresh token
+   as an `HttpOnly` cookie scoped to `/api/auth`. It is never in a response body.
+4. `POST /api/auth/refresh` (header `X-Masar-Client: web`, cookie sent automatically) — rotates
+   the cookie; the old value stops working immediately.
+5. `POST /api/auth/logout` (header `X-Masar-Client: web`) — revokes the session and clears the cookie.
+6. `POST /api/auth/forgot-password` → `POST /api/auth/reset-password { token, newPassword }` —
+   one-hour, single-use reset; revokes every session. `PUT /api/auth/password` changes the
+   password for a signed-in user and revokes all other sessions.
+7. `DELETE /api/auth/account` (with `Authorization: Bearer <accessToken>`) — schedules deletion,
+   returns 202. Login and refresh reject the account immediately; `AccountPurgeService` hard-deletes
+   it 30 days later (NFR-08).
+
+`GET /api/meta` returns the version handshake. Any `/api/roadmap*` call returns `410 Gone` with
+`Link: </api/path>; rel="successor-version"`.
+
+### Auth & email configuration
+
+| Setting | Default | Notes |
+| :--- | :--- | :--- |
+| `Email__Provider` | `Console` | `Brevo` sends real email (OD-9). Startup fails if Brevo is chosen without the three settings below. |
+| `Email__ApiKey` | — | **Secret.** Brevo API key; store via user-secrets or the host's secret store. |
+| `Email__FromAddress` | — | Sender address verified in Brevo. |
+| `Email__AppBaseUrl` | `http://localhost:5173` (dev) | Frontend origin for the `/verify-email` and `/reset-password` links. |
+| `Auth__RefreshCookie__SameSite` | `Lax` | Set `None` when the SPA and API are on different sites, e.g. separate `*.azurecontainerapps.io` apps (R-26). Requires `Secure=true`. |
+| `Auth__RefreshCookie__Secure` | `true` | |
+| `AccountPurge__Enabled` / `AccountPurge__Interval` | `true` / `06:00:00` | The purge runs about 30 s after startup and then on this interval. |
+| `MASAR_DEMO_MODE` | `false` | Reported as `demoMode` by `/api/meta`. |
 
 ## What this PR proves
 
@@ -85,11 +106,8 @@ Swagger opens at `/swagger`. Try the flow in order:
 
 ## What's deliberately not here yet
 
-- **Hard deletion.** `DELETE /api/auth/account` schedules deletion and blocks further login/refresh,
-  but nothing yet purges the row after the 30-day window NFR-08 requires — needs a background job,
-  tracked separately.
-- **Real email delivery.** `IEmailSender` has one interface; swap `ConsoleEmailSender` for an
-  SMTP/SendGrid implementation later with no changes elsewhere.
+- **Frontend pages for email links.** Emails link to `/verify-email?token=` and
+  `/reset-password?token=` on the SPA; those routes still need to be built.
 - **True per-account rate limiting.** Login's rate limit is IP-partitioned, not
   per-account — the latter needs the email out of the request body, which means enabling body
   buffering ahead of the rate limiter.
