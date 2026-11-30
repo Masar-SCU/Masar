@@ -31,19 +31,21 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Restore backend dependencies
+        run: dotnet restore src/backend/Masar.sln
+
       - name: Install dotnet-ef tool
         run: dotnet tool install --global dotnet-ef
 
       - name: Apply migrations to Neon (unpooled)
         env:
-          ConnectionStrings__MasarDb: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
           Jwt__Secret: ${{ secrets.JWT_SECRET }}
           Cors__AllowedOrigins__0: https://placeholder.local
         run: |
           dotnet ef database update \
             --project src/backend/src/Masar.Infrastructure \
-            --startup-project src/backend/src/Masar.Api \
-            --connection "${{ secrets.DATABASE_URL_UNPOOLED }}"
+            --startup-project src/backend/src/Masar.Api
 
   deploy-backend-and-ai:
     name: Build & Deploy Backend + AI Service
