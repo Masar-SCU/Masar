@@ -8,6 +8,10 @@ RUN npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtim
 
 
 COPY . .
+ARG VITE_API_URL=http://localhost:5080
+ARG VITE_USE_MOCK_DATA=false
+ENV VITE_API_URL=${VITE_API_URL}
+ENV VITE_USE_MOCK_DATA=${VITE_USE_MOCK_DATA}
 RUN npm run build
 
 # Production Stage
