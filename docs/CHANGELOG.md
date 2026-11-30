@@ -20,6 +20,7 @@ Migrated hosting from Render/Vercel prototypes to **Azure Container Apps (`germa
    - Enabled `app.UseHsts()` outside `Development`, added `X-Content-Type-Options: nosniff` on API responses, and added security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `server_tokens off`) to `src/frontend/nginx.conf`.
    - Bounded and character-validated `X-Correlation-Id` in `CorrelationIdMiddleware` to prevent header/log injection.
    - Resolved Dependabot moderate advisory on `postcss-selector-parser` (`src/frontend/package-lock.json`).
+5. **Security Follow-Up Tracking (`docs/10-risks-and-assumptions.md`):** Registered open security and deployment risks `R-25` through `R-28` (live mail delivery/token hashing/TTL, cross-site `HttpOnly` cookie handling across `*.azurecontainerapps.io`, 30-day scheduled account purge, and public GHCR / `src/ai` service key hygiene).
 
 ---
 
