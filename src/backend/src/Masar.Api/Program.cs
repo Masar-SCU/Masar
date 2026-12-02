@@ -204,7 +204,12 @@ builder.Services.AddRateLimiter(options =>
     // Retry-After as the contract requires.
     options.OnRejected = async (context, ct) =>
     {
-        context.HttpContext.Response.Headers.RetryAfter = "900";
+        // The limiter knows when the caller's window resets; policies use
+        // different windows, so never hard-code this.
+        var retryAfterSeconds = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
+            ? Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds))
+            : 900;
+        context.HttpContext.Response.Headers.RetryAfter = retryAfterSeconds.ToString();
         context.HttpContext.Response.ContentType = "application/problem+json";
 
         var correlationId = context.HttpContext.Items.TryGetValue(
@@ -229,17 +234,20 @@ builder.Services.AddRateLimiter(options =>
         await context.HttpContext.Response.WriteAsync(payload, ct);
     };
 
-    // Both windows are 15 minutes, matching the fixed Retry-After above.
-    options.AddPolicy(RateLimitPolicies.Login, context => PerIpFixedWindow(context, permitLimit: 5));
-    options.AddPolicy(RateLimitPolicies.EmailDispatch, context => PerIpFixedWindow(context, permitLimit: 3));
+    options.AddPolicy(RateLimitPolicies.Login,
+        context => PerIpFixedWindow(context, permitLimit: 5, window: TimeSpan.FromMinutes(15)));
+    options.AddPolicy(RateLimitPolicies.EmailDispatch,
+        context => PerIpFixedWindow(context, permitLimit: 3, window: TimeSpan.FromMinutes(15)));
+    options.AddPolicy(RateLimitPolicies.Register,
+        context => PerIpFixedWindow(context, permitLimit: 10, window: TimeSpan.FromHours(1)));
 
-    static RateLimitPartition<string> PerIpFixedWindow(HttpContext context, int permitLimit) =>
+    static RateLimitPartition<string> PerIpFixedWindow(HttpContext context, int permitLimit, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = permitLimit,
-                Window = TimeSpan.FromMinutes(15),
+                Window = window,
                 QueueLimit = 0,
             }
         );
