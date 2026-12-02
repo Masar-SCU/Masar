@@ -352,9 +352,8 @@ To support frontend implementation in Slice 3 and Slice 4, the following design 
    - `StreakFlameWidget`: Animated streak counter with freeze shield indicators.
    - `ReadinessRing`: Circular SVG progress indicator displaying continuous readiness $c(s)$.
 3. **Bespoke Mascot & Illustrations Plan:**
-   - 4 emotional states for Masar's original mascot: Welcoming (Onboarding), Encouraging (Practice), Celebrating (Milestone/Checkpoints), and Thinking (Mentor).
-   - Vector SVG format, fully optimized for lightweight CDN loading (< 30 KB per asset).
-   - *Status Note:* Final mascot scope and delivery timeline are pending formal confirmation upon review of [OD-3](15-open-decisions.md#od-3).
+   - 4 initial SVG states for Masar's original mascot (Slice 1/2 readiness, `< 30 KB` each, `Teal + Amber + Slate-900` ink): `Celebrating`, `Encouraging`, `Empty State`, and `Cold-Start Loading` (plus `Welcoming` in Slice 5 and `Thinking` in Slice 7).
+   - *Status Note:* Final mascot assets are tracked in `#60` ([OD-3](15-open-decisions.md#od-3), due W14).
 
 ---
 

@@ -283,8 +283,8 @@ USER
 
 STUDENT_PROFILE
   id, user_id UNIQUE, academic_year, target_career_id NULL, target_track_id NULL,
-  hours_per_week (1..60) DEFAULT 8,
-  daily_goal_minutes (10..60) DEFAULT 20,
+  hours_per_week (1..20) DEFAULT 5,
+  -- daily_goal_minutes is derived read-only: round(hours_per_week * 60 / 7)
   timezone text DEFAULT 'Africa/Cairo',
   career_goal_text,
   onboarding_step (1..5) DEFAULT 1,
