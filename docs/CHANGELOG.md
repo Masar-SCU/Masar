@@ -12,7 +12,7 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 2. **Architecture, Data Model & Open Decisions Sync:**
    - Updated `README.md`, `docs/03-architecture.md` (§1, §8, §9), and `docs/08-plan-and-timeline.md` (`S0`) to reflect the Azure Container Apps (`cae-masar-prod`) + GHCR + Neon (`pgvector v0.8.7`) topology and re-baselined S0/S1 status.
    - Aligned `docs/04-data-model.md` §6 (`STUDENT_PROFILE.hours_per_week`) to `(1..20) DEFAULT 5` with read-only derived `daily_goal_minutes`, matching Contract v2.1.0.
-   - Recorded adopted defaults/resolutions in `docs/15-open-decisions.md` for `OD-2`, `OD-5`, `OD-6`, `OD-9` (Brevo), and `OD-10` (`410 Gone`).
+   - Recorded adopted defaults/resolutions in `docs/15-open-decisions.md` for `OD-2`, `OD-5`, `OD-6`, `OD-9` (Brevo), and `OD-10` (`410 Gone`), and reconciled `OD-3` / `docs/13-learning-experience.md` §10 mascot palette (`Teal + Amber + Slate-900` ink) and initial 4 SVG states (`#60`).
 
 ---
 

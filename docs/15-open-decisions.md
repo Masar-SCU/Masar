@@ -62,7 +62,7 @@ If a decision remains unaddressed past its deadline, the project automatically a
 - **Options Considered:**
   1. *No Mascot:* Pure utility interface (academic dashboard style).
   2. *Third-Party Asset Pack:* Utilize generic open-source vector illustrations.
-  3. *Original Masar Mascot:* Bespoke character designed by Yousef Khaled representing a supportive academic guide, featuring an original color palette (Navy/Teal/Amber) that distinctly avoids mimicking any commercial platform.
+  3. *Original Masar Mascot:* Bespoke character designed by Yousef Khaled representing a supportive academic guide, featuring an original color palette (`Teal #0D9488` / `Amber #D97706` / `Slate-900 #0F172A` ink, aligned with the locked `Teal` + `Blue` + `Slate` UI design system in [13 §10](13-learning-experience.md#10-design-system-deliverables-for-yousef-khaled)) that distinctly avoids mimicking any commercial platform.
 - **Default Position:** **Option 3.** An original mascot gives Masar a memorable identity for the graduation project defense and marketing presentations without intellectual property concerns.
 - **Owner:** Yousef Khaled · **Needed By:** W14 (13 Dec 2026).
 
