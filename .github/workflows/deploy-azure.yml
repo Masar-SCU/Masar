@@ -15,7 +15,7 @@ permissions:
 
 env:
   AZURE_RESOURCE_GROUP: rg-masar-de
-  AZURE_CONTAINER_ENV: cae-masar
+  AZURE_CONTAINER_ENV: cae-masar-prod
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ghcr.io/masar-scu
 
@@ -106,8 +106,8 @@ jobs:
             --name "${{ env.AZURE_CONTAINER_ENV }}" \
             --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
             --query properties.defaultDomain -o tsv)
-          echo "api_url=https://masar-api.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
-          echo "web_url=https://masar-web.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
+          echo "api_url=https://api.masar.megahed.tech" >> "$GITHUB_OUTPUT"
+          echo "web_url=https://masar.megahed.tech" >> "$GITHUB_OUTPUT"
           echo "ai_url=http://masar-ai.internal.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
 
       - name: Deploy or update masar-ai (Internal)
