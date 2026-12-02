@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using Masar.Application.Auth.Common;
 using Masar.Application.Common.Exceptions;
 using Masar.Application.Common.Interfaces;
 using Masar.Domain.Entities;
@@ -16,12 +17,7 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
     public RegisterCommandValidator()
     {
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
-
-        // Mirrors NFR-06 style password rules: long enough to resist brute
-        // force, without forcing a specific character-class gymnastics that
-        // just pushes people toward "Password1!".
-        RuleFor(x => x.Password).NotEmpty().MinimumLength(8).MaximumLength(128);
-
+        RuleFor(x => x.Password).ValidNewPassword();
         RuleFor(x => x.AcademicYear).InclusiveBetween(1, 5);
     }
 }
@@ -30,16 +26,22 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IOneTimeTokenService _oneTimeTokens;
     private readonly IEmailSender _emailSender;
+    private readonly TimeProvider _clock;
 
     public RegisterCommandHandler(
         IUserRepository users,
         IPasswordHasher passwordHasher,
-        IEmailSender emailSender)
+        IOneTimeTokenService oneTimeTokens,
+        IEmailSender emailSender,
+        TimeProvider clock)
     {
         _users = users;
         _passwordHasher = passwordHasher;
+        _oneTimeTokens = oneTimeTokens;
         _emailSender = emailSender;
+        _clock = clock;
     }
 
     public async Task<RegisterResponse> Handle(RegisterCommand request, CancellationToken ct)
@@ -55,14 +57,18 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
         }
 
         var passwordHash = _passwordHasher.Hash(request.Password);
-        var verificationToken = Guid.NewGuid().ToString("N");
+        var verification = _oneTimeTokens.Create();
 
-        var user = User.Register(normalizedEmail, passwordHash, verificationToken);
+        var user = User.Register(
+            normalizedEmail,
+            passwordHash,
+            verification.Hash,
+            _clock.GetUtcNow().Add(AuthTokenLifetimes.EmailVerification));
 
         await _users.AddAsync(user, ct);
         await _users.SaveChangesAsync(ct);
 
-        await _emailSender.SendVerificationEmailAsync(user.Email, verificationToken, ct);
+        await _emailSender.SendVerificationEmailAsync(user.Email, verification.RawValue, ct);
 
         return new RegisterResponse(user.Id);
     }

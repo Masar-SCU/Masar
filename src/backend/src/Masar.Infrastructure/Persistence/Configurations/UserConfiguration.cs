@@ -27,9 +27,23 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(32)
             .HasDefaultValue(UserRole.Student);
 
-        builder.Property(u => u.EmailVerificationToken)
-            .HasMaxLength(128);
-        builder.HasIndex(u => u.EmailVerificationToken);
+        // SHA-256 hex digests (64 chars). Unique, filtered to non-null rows:
+        // lookups go by hash, and two live tokens can never collide.
+        builder.Property(u => u.EmailVerificationTokenHash)
+            .HasMaxLength(64);
+        builder.HasIndex(u => u.EmailVerificationTokenHash)
+            .IsUnique()
+            .HasFilter("\"EmailVerificationTokenHash\" IS NOT NULL");
+
+        builder.Property(u => u.PasswordResetTokenHash)
+            .HasMaxLength(64);
+        builder.HasIndex(u => u.PasswordResetTokenHash)
+            .IsUnique()
+            .HasFilter("\"PasswordResetTokenHash\" IS NOT NULL");
+
+        // The purge job scans by this column.
+        builder.HasIndex(u => u.DeletionScheduledAt)
+            .HasFilter("\"DeletionScheduledAt\" IS NOT NULL");
 
         builder.Property(u => u.CreatedAt).IsRequired();
 

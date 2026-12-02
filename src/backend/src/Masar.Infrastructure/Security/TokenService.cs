@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using Masar.Application.Common.Interfaces;
 using Masar.Domain.Entities;
@@ -47,20 +46,8 @@ public class TokenService : ITokenService
         return new AccessTokenResult(raw, _settings.AccessTokenTtlSeconds);
     }
 
-    public string GenerateRefreshTokenValue()
-    {
-        // 256 bits of randomness, URL-safe. This is the value handed to the
-        // client — it is never stored anywhere, only its hash is (below).
-        var bytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToBase64String(bytes)
-            .Replace("+", "-")
-            .Replace("/", "_")
-            .Replace("=", "");
-    }
+    // The raw value is handed to the client once; only its hash is stored.
+    public string GenerateRefreshTokenValue() => SecureTokens.Generate();
 
-    public string HashRefreshToken(string rawToken)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken));
-        return Convert.ToHexString(bytes);
-    }
+    public string HashRefreshToken(string rawToken) => SecureTokens.Hash(rawToken);
 }

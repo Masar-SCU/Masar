@@ -23,8 +23,8 @@ public class LoginCommandHandlerTests
     [Fact]
     public async Task Handle_WithValidCredentials_IssuesTokensAndPersistsRefreshToken()
     {
-        var user = User.Register("student@example.com", "stored-hash", "verify-token");
-        user.ConfirmEmail("verify-token"); // login now requires a confirmed email
+        var user = User.Register("student@example.com", "stored-hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
+        user.ConfirmEmail("verify-token", DateTimeOffset.UtcNow); // login now requires a confirmed email
 
         _users.GetByEmailAsync("student@example.com", Arg.Any<CancellationToken>())
             .Returns(user);
@@ -47,7 +47,7 @@ public class LoginCommandHandlerTests
     [Fact]
     public async Task Handle_WithUnconfirmedEmail_ThrowsUnauthenticated()
     {
-        var user = User.Register("student@example.com", "stored-hash", "verify-token");
+        var user = User.Register("student@example.com", "stored-hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
         // deliberately not confirmed
 
         _users.GetByEmailAsync("student@example.com", Arg.Any<CancellationToken>())
@@ -77,7 +77,7 @@ public class LoginCommandHandlerTests
     [Fact]
     public async Task Handle_WithWrongPassword_ThrowsTheSameGenericMessageAsUnknownEmail()
     {
-        var user = User.Register("student@example.com", "stored-hash", "verify-token");
+        var user = User.Register("student@example.com", "stored-hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
         _users.GetByEmailAsync("student@example.com", Arg.Any<CancellationToken>()).Returns(user);
         _hasher.Verify("wrong-password", "stored-hash").Returns(false);
 

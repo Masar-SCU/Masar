@@ -61,3 +61,11 @@ public sealed class UnauthenticatedException : ApiException
     {
     }
 }
+
+public sealed class GoneException : ApiException
+{
+    public GoneException(string message)
+        : base("ENDPOINT_DEPRECATED", message, HttpStatusCode.Gone)
+    {
+    }
+}

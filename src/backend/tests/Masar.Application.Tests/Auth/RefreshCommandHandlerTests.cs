@@ -22,7 +22,7 @@ public class RefreshCommandHandlerTests
     [Fact]
     public async Task Handle_WithAnActiveToken_RotatesItAndIssuesANewOne()
     {
-        var user = User.Register("student@example.com", "hash", "verify-token");
+        var user = User.Register("student@example.com", "hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
         var presentedToken = user.IssueRefreshToken("hashed-old-token", TimeSpan.FromDays(14));
 
         _tokens.HashRefreshToken("raw-old-token").Returns("hashed-old-token");
@@ -61,7 +61,7 @@ public class RefreshCommandHandlerTests
     [Fact]
     public async Task Handle_WithAnAlreadyRotatedToken_RejectsReuse()
     {
-        var user = User.Register("student@example.com", "hash", "verify-token");
+        var user = User.Register("student@example.com", "hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
         var oldToken = user.IssueRefreshToken("hashed-old-token", TimeSpan.FromDays(14));
         oldToken.Revoke("hashed-new-token"); // simulates: this token was already used once
 
