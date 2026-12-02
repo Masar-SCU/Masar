@@ -48,6 +48,21 @@ public class VerifyEmailCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ForAccountPendingDeletion_ThrowsNotFoundAndDoesNotConfirm()
+    {
+        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24));
+        user.ScheduleDeletion();
+        _users.GetByEmailVerificationTokenHashAsync("token-hash", Arg.Any<CancellationToken>()).Returns(user);
+
+        var act = () => HandlerAt(TestClock.Now)
+            .Handle(new VerifyEmailCommand("raw-token"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<NotFoundException>();
+        user.EmailConfirmed.Should().BeFalse();
+        await _users.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Handle_WithUnknownToken_ThrowsNotFound()
     {
         _users.GetByEmailVerificationTokenHashAsync("token-hash", Arg.Any<CancellationToken>())
