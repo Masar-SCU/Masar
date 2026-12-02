@@ -42,7 +42,14 @@ public static class DependencyInjection
 
         AddEmail(services, configuration);
 
-        services.Configure<AccountPurgeOptions>(configuration.GetSection(AccountPurgeOptions.SectionName));
+        // Validated when the host starts: a bad interval would otherwise only
+        // throw inside the background job ~30s later and stop the whole app.
+        services.AddOptions<AccountPurgeOptions>()
+            .Bind(configuration.GetSection(AccountPurgeOptions.SectionName))
+            .Validate(
+                options => !options.Enabled || options.HasValidInterval,
+                $"AccountPurge:Interval must be greater than zero and at most {AccountPurgeOptions.MaxInterval}.")
+            .ValidateOnStart();
         services.AddHostedService<AccountPurgeService>();
 
         return services;

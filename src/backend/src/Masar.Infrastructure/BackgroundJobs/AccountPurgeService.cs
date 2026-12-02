@@ -11,8 +11,13 @@ public class AccountPurgeOptions
 {
     public const string SectionName = "AccountPurge";
 
+    /// <summary>Upper bound keeps the job inside the 30-day retention window (and PeriodicTimer's limit).</summary>
+    public static readonly TimeSpan MaxInterval = TimeSpan.FromDays(1);
+
     public bool Enabled { get; set; } = true;
     public TimeSpan Interval { get; set; } = TimeSpan.FromHours(6);
+
+    public bool HasValidInterval => Interval > TimeSpan.Zero && Interval <= MaxInterval;
 }
 
 /// <summary>
