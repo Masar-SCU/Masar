@@ -36,7 +36,11 @@ public class VerifyEmailCommandHandler : IRequestHandler<VerifyEmailCommand>
         var tokenHash = _oneTimeTokens.Hash(request.Token);
         var user = await _users.GetByEmailVerificationTokenHashAsync(tokenHash, ct);
 
-        if (user is null || !user.ConfirmEmail(tokenHash, _clock.GetUtcNow()))
+        // Same rule as reset-password: a one-time token never acts on an
+        // account that is waiting to be purged.
+        if (user is null
+            || user.IsDeletionScheduled
+            || !user.ConfirmEmail(tokenHash, _clock.GetUtcNow()))
         {
             throw new NotFoundException("Verification token is invalid or has expired.");
         }
