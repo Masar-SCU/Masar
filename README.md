@@ -12,9 +12,9 @@ and **an ordered, time-boxed plan to close that gap** — recalculated every tim
 | **Department** | Computer Science |
 | **Supervisor** | Dr. Hend Shabaan |
 | **Team** | 8 members ([roles](docs/01-project-overview.md#7-team--responsibilities)) |
-| **Duration** | 20 Sep 2026 → 20 May 2027 (35 weeks) |
-| **Mid-term review** | 1 Nov 2026 (Week 7) |
-| **Final review** | 20 May 2027 (Week 35) |
+| **Duration** | 17 Nov 2026 → 30 Jun 2027 (32 weeks) |
+| **Mid-term review** | 8 Feb 2027 (Week 12) |
+| **Final defence** | 30 Jun 2027 (Week 32) |
 | **Budget** | **0 EGP / $0** — free tiers and open data only ([ADR-0005](docs/adr/0005-zero-budget-hosting.md)) |
 
 ---
@@ -84,15 +84,15 @@ flowchart TD
 
 | Phase | State |
 |---|---|
-| Specification | **In Review** — restructured from the original single-file spec into `docs/` |
-| Implementation | Not started — begins Week 1 (20 Sep 2026) |
+| Specification | **Accepted** — Atomic Roadmap architecture, [API Contract v2.1.0](docs/07-api-contract.md), and ADRs `0001`–`0010` |
+| Slice 0 (Walking Skeleton) | **Completed (W1–W2)** — Azure Container Apps (`masar.megahed.tech` / `api.masar.megahed.tech`) + GHCR + Neon Postgres (`pgvector v0.8.7`) |
+| Slice 1 (Profile & Catalogue) | **In Progress (W3–W4, 1–14 Dec 2026)** — auth hardening, O\*NET/ESCO skill seeding, student profile, and 22-item assessment |
 
-Open items before implementation starts, all tracked in
-[10 — Risks & Assumptions](docs/10-risks-and-assumptions.md#3-assumptions-register):
+Verified baseline items (tracked in [10 — Risks & Assumptions](docs/10-risks-and-assumptions.md#3-assumptions-register)):
 
-- **Week 1** — confirm the chosen free Postgres host supports the `pgvector` extension ([A7](docs/10-risks-and-assumptions.md#3-assumptions-register))
-- **Week 1** — request the department course catalogue from Dr. Hend ([A1](docs/10-risks-and-assumptions.md#3-assumptions-register))
-- **Week 2** — freeze the [API contract](docs/07-api-contract.md)
+- **Confirmed (`pgvector v0.8.7`)** on Neon PostgreSQL 16 (`aws-eu-central-1`) ([A7](docs/10-risks-and-assumptions.md#3-assumptions-register))
+- **Pending** — request the department course catalogue from Dr. Hend ([A1](docs/10-risks-and-assumptions.md#3-assumptions-register))
+- **Published** — [API Contract v2.1.0](docs/07-api-contract.md) (ahead of the W9 v2 freeze on 18 Jan 2027)
 
 ---
 
@@ -132,9 +132,9 @@ docker compose up -d
 | **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Private bridge network |
 | **Database** | PostgreSQL 16 + pgvector | `127.0.0.1:5433` | User: `masar_dev`, DB: `masar` |
 
-### 4. Database Migrations (Interim Step)
+### 4. Database Migrations
 
-Until dev auto-migration lands in [#39](https://github.com/Masar-SCU/Masar/issues/39), apply EF Core migrations after containers start:
+`docker compose up -d` applies EF Core migrations on startup (`Database__MigrateOnStartup=true`). To run migrations manually from the host:
 
 ```bash
 dotnet ef database update --project src/backend/src/Masar.Infrastructure --startup-project src/backend/src/Masar.Api

@@ -13,7 +13,7 @@
 | Client State & Caching | **TanStack Query v5** | Caches path summaries, manages optimistic updates, and queues offline lesson completions | Ziad |
 | Path Virtualization | **TanStack Virtual** | Virtualizes vertical path rendering to current unit $\pm 2$, ensuring 60 FPS on mobile | Mazen |
 | Motion & Animation | **Tailwind / CSS Transitions** | Lightweight micro-animations strictly respecting `prefers-reduced-motion` ([NFR-19](02-requirements.md#nfr-19--motion-and-sound-safety)); no heavy animation runtimes | Yousef K. |
-| Static Content Delivery| **Static JSON Bundles on Cloudflare Pages / Vercel** | Delivers `/content/v{contentVersion}/units/{unitSlug}.{hash}.json` directly to the client; lessons start instantly even during API cold starts | Mohamed Salah |
+| Static Content Delivery| **Static JSON Bundles on `masar-web` (nginx)** | Delivers `/content/v{contentVersion}/units/{unitSlug}.{hash}.json` from the same origin as the SPA ([OD-5](15-open-decisions.md#od-5)); lessons start instantly even during API cold starts | Mohamed Salah |
 | Backend | **ASP.NET Core 10 Web API (C#)** | Team's primary backend skill; active LTS release; high performance | Osama, Mohamed Y. |
 | ORM | **EF Core 10 + Npgsql** | Migrations, type-safe queries, `Pgvector.EntityFrameworkCore` | Mohamed Y. |
 | Database | **PostgreSQL 16 + pgvector** | Unified relational and vector store ([ADR-0001](adr/0001-database-and-vector-store.md)) | Mohamed Y. |
@@ -21,8 +21,8 @@
 | Embeddings | **sentence-transformers `all-MiniLM-L6-v2`** — 384 dimensions, ~23 M parameters, Apache-2.0 | Runs on CPU; precomputes catalogue and atom embeddings; peak RSS kept $\le 450$ MB | Ahmed Y. |
 | LLM Provider | **Free-tier hosted API**, provider-abstracted ([ADR-0002](adr/0002-llm-provider.md)) | $0 budget; separate quotas for runtime mentor vs offline content drafting | Ahmed Y. |
 | Content Factory Tooling | **Python CLI (`tools/content-factory/`)** | Offline CLI for LLM-assisted drafting and blind-solve checks; completely outside runtime | Mohamed Salah |
-| Containers & CI/CD | **Docker + docker compose · GitHub Actions** | Local parity ([NFR-14](02-requirements.md#nfr-14--portability)) and automated CI verification | Mohamed Salah |
-| Hosting & Uptime | **Vercel / Render (Web) + Back4app / Render (API) + Neon (PostgreSQL 16) + GitHub Actions** ([ADR-0005](adr/0005-zero-budget-hosting.md)) | $0 budget hosting on verified card-free tiers (Vercel, Back4app, Neon serverless Postgres with pgvector) and scheduled keep-alive ping | Mohamed Salah |
+| Containers & CI/CD | **Docker + docker compose · GitHub Actions** | Local parity ([NFR-14](02-requirements.md#nfr-14--portability)) and automated CI/CD to GHCR + Azure | Mohamed Salah |
+| Hosting & Uptime | **Azure Container Apps (`rg-masar-de` / `cae-masar-prod`) + GHCR + Neon (`aws-eu-central-1`) + GitHub Actions** ([ADR-0005](adr/0005-zero-budget-hosting.md)) | $0 budget hosting with `0–1` scale-to-zero replicas, custom domains (`masar.megahed.tech` / `api.masar.megahed.tech`), Neon `pgvector`, and on-demand pre-demo warm-up | Mohamed Salah |
 
 ---
 
@@ -355,19 +355,20 @@ flowchart TB
         G1 --> G2 --> G3 --> G4
     end
 
-    subgraph PROD["Zero-Budget Production"]
-        CDN["Static Content Host (Pages/Vercel)<br/>React SPA + /content/v{contentVersion}/*.json"]
-        API["ASP.NET Core 10 Web API"]
-        AISVC["Python FastAPI Service (Private)"]
-        DB[("PostgreSQL 16 + pgvector")]
-        PING["Automated Uptime Ping (Active Hours)"]
+    subgraph PROD["Zero-Budget Azure + Neon Topology (cae-masar-prod, germanywestcentral)"]
+        WEB["masar-web (External · 0–1 replicas)<br/>masar.megahed.tech · React SPA + /content/v{contentVersion}/*.json"]
+        API["masar-api (External · 0–1 replicas)<br/>api.masar.megahed.tech · ASP.NET Core 10 Web API"]
+        AISVC["masar-ai (Internal · 0–1 replicas)<br/>Python FastAPI Service"]
+        DB[("Neon PostgreSQL 16 + pgvector<br/>(aws-eu-central-1)")]
+        WARM["On-Demand Pre-Demo Warm-Up"]
     end
 
-    G3 --> CDN
+    G3 --> WEB
+    G4 --> WEB
     G4 --> API
     G4 --> AISVC
-    PING -.->|"keep-alive ping"| API
-    CDN -->|"API requests"| API
+    WARM -.->|"pre-demo /api/ready ping"| API
+    WEB -->|"HTTPS API requests"| API
     API --> DB
     API --> AISVC
 ```
@@ -376,18 +377,20 @@ flowchart TB
 
 ## 9. Environments and configuration
 
-| Setting | Local Development | Staging (Verified W2) | Production |
-|---|---|---|---|
-| Database | `pgvector/pgvector` container | Neon Serverless PostgreSQL 16 + pgvector (`masardb`) | Neon Serverless PostgreSQL 16 + pgvector |
-| Backend API Hosting | Local Kestrel (`dotnet run`) / Docker | Back4app Containers / Render Docker Web Service (`masar-api-staging`) | Containerized Web Service |
-| Frontend Hosting | Local Vite dev server (`npm run dev`) | Vercel (`src/frontend`) / Render Static Site (`masar-web-staging`) | Global Static CDN (Vercel / Cloudflare Pages) |
-| Uptime & Warm-Up | Local (on-demand) | GitHub Actions keep-alive ping (every 14m, 06:00–20:59 UTC) | Scheduled keep-alive / pre-demo warm-up |
-| Static Bundles | Local Vite dev server | Static preview URL | Global Static CDN |
-| LLM Provider | Mock by default; real key if supplied | Real free tier | Real free tier |
-| Embeddings | Local CPU (`all-MiniLM-L6-v2`) | Real CPU | Real CPU |
-| Seed Data | Full, resettable via CLI | Full, resettable via EF migrations / seed scripts | Seeded once, versioned |
-| Demo Mode | Supported (`MASAR_DEMO_MODE=true`) | Supported | **Supported** |
-| Log Level | Debug | Information | Warning |
+| Setting | Local Development | Staging / Production (`cae-masar-prod`) |
+|---|---|---|
+| Database | `pgvector/pgvector` container | Neon Serverless PostgreSQL 16 + `pgvector v0.8.7` (`masardb`, `aws-eu-central-1`) |
+| Backend API Hosting | Local Kestrel (`dotnet run`) / Docker | Azure Container Apps (`masar-api` -> `https://api.masar.megahed.tech`, `0–1` replicas) |
+| Frontend Hosting | Local Vite dev server (`npm run dev`) | Azure Container Apps (`masar-web` nginx -> `https://masar.megahed.tech`, `0–1` replicas) |
+| AI Service Hosting | Docker Compose (`http://ai:8000`) | Azure Container Apps (`masar-ai` internal ingress, `0–1` replicas) |
+| Container Registry | Local Docker engine | GitHub Container Registry (`ghcr.io/masar-scu/masar-{web,api,ai}`) |
+| Uptime & Warm-Up | Local (on-demand) | Scale-to-zero (`min-replicas: 0`); manual pre-demo warm-up (`GET /api/ready`) |
+| Static Bundles | Local Vite dev server | Same origin as SPA (`masar-web` nginx `/content/v{contentVersion}/*.json`) |
+| LLM Provider | Mock by default; real key if supplied | Real free tier |
+| Embeddings | Local CPU (`all-MiniLM-L6-v2`) | Real CPU |
+| Seed Data | Full, resettable via CLI | Full, resettable via EF migrations / seed scripts (staging); seeded once (production) |
+| Demo Mode | Supported (`MASAR_DEMO_MODE=true`) | Supported |
+| Log Level | Debug | Information / Warning |
 
 ---
 
