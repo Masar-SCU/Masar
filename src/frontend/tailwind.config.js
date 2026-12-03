@@ -8,14 +8,41 @@ export default {
     extend: {
       // 🎨 COLORS
       colors: {
-        // BRAND — Teal (LOCKED)
+        // BRAND — Teal (LOCKED per #60 / docs/13 §10)
         brand: {
           50:  '#E6F7F5',   // Light tint
           100: '#CCFBF1',   // Subtle tint (avatars, badges)
           500: '#14B8A6',   // Medium teal (focus rings)
-          600: '#0F766E',   // ⭐ Primary Teal (Main Brand Color)
-          700: '#115E59',   // Hover / Active / Focus border
-          800: '#134E4A',   // Active outline text
+          600: '#0D9488',   // ⭐ Primary Teal (Main Brand Color, locked)
+          700: '#0F766E',   // AA text on white / Hover / Active / Focus border
+          800: '#115E59',   // Active outline text
+        },
+
+        // 🔵 ACCENT — Blue (charts, info indicators, data visualizations)
+        accent: {
+          DEFAULT: '#2563EB',
+          50:  '#EFF6FF',
+          100: '#DBEAFE',
+          600: '#2563EB',   // Accent Blue (locked)
+          700: '#1D4ED8',
+        },
+
+        // ✅ SUCCESS — Forest (WCAG AA semantic)
+        success: {
+          DEFAULT: '#15803D',
+          50:  '#F0FDF4',
+          100: '#DCFCE7',
+          600: '#15803D',   // Success Forest (locked)
+          700: '#166534',
+        },
+
+        // ⚠️ WARNING — Amber (WCAG AA semantic)
+        warning: {
+          DEFAULT: '#D97706',
+          50:  '#FFFBEB',
+          100: '#FEF3C7',
+          600: '#D97706',   // Warning Amber (locked)
+          700: '#B45309',
         },
 
         // 🏢 NEUTRAL
@@ -53,6 +80,17 @@ export default {
           minor:    { DEFAULT: '#A16207', bg: '#FEFCE8', border: '#FDE047', 800: '#854D0E' },
           met:      { DEFAULT: '#15803D', bg: '#F0FDF4', border: '#86EFAC', 800: '#166534' },
           strength: { DEFAULT: '#9333EA', bg: '#FAF5FF', border: '#D8B4FE', 800: '#7E22CE' },
+        },
+
+        // 🧭 ATOMIC PATH NODE SURFACES — 6 displayState tokens (docs/13 §3)
+        // Each state pairs a distinct surface + border + ink so state is never color-only.
+        node: {
+          learned:   { surface: '#CCFBF1', border: '#0F766E', ink: '#0F766E' },
+          assumed:   { surface: '#F1F5F9', border: '#64748B', ink: '#475569' },
+          current:   { surface: '#E6F7F5', border: '#0D9488', ink: '#0F766E' },
+          available: { surface: '#FFFFFF', border: '#334155', ink: '#0F172A' },
+          shaky:     { surface: '#FFFBEB', border: '#D97706', ink: '#B45309' },
+          locked:    { surface: '#F1F5F9', border: '#CBD5E1', ink: '#94A3B8' },
         },
       },
 
