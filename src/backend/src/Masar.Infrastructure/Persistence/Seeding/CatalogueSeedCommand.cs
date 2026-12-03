@@ -24,7 +24,11 @@ public static class CatalogueSeedCommand
 
         if (directory is null || !File.Exists(Path.Combine(directory, CatalogueSeed.SkillsFile)))
         {
-            logger.LogError("No seed directory found. Run from the repository or pass --dir <path-to-seed>.");
+            // dotnet run starts in the project folder, so a relative --dir rarely means what it seems.
+            logger.LogError(
+                "No {File} found in {Directory}. Pass an absolute --dir <path-to-seed>, or omit it to search upwards.",
+                CatalogueSeed.SkillsFile,
+                directory is null ? Directory.GetCurrentDirectory() : Path.GetFullPath(directory));
             return 2;
         }
 
