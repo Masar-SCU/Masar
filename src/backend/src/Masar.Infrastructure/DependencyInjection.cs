@@ -30,7 +30,8 @@ public static class DependencyInjection
 
         var connectionString = NormalizePostgresConnectionString(rawConnectionString);
 
-        services.AddDbContext<MasarDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<MasarDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsql => npgsql.UseVector()));
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
