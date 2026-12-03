@@ -1,0 +1,216 @@
+using System.Text.RegularExpressions;
+using Masar.Domain.Entities;
+using Masar.Domain.Enums;
+using Masar.Domain.Services;
+
+namespace Masar.Infrastructure.Persistence.Seeding;
+
+/// <summary>
+/// Checks a snapshot as a whole before anything is written, and reports every
+/// problem at once so a broken seed file is fixed in one pass.
+/// </summary>
+public static partial class CatalogueSeedValidator
+{
+    /// <summary>Items per section of the canonical questionnaire (docs/05-features-mvp.md §5.3).</summary>
+    public static readonly IReadOnlyDictionary<AssessmentCategory, int> QuestionsPerCategory =
+        new Dictionary<AssessmentCategory, int>
+        {
+            [AssessmentCategory.Interest] = 8,
+            [AssessmentCategory.WorkStyle] = 4,
+            [AssessmentCategory.ProblemType] = 7,
+            [AssessmentCategory.CareerIntent] = 3,
+        };
+
+    [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
+    private static partial Regex SlugPattern();
+
+    public static IReadOnlyList<string> Validate(CatalogueSeed seed)
+    {
+        var errors = new List<string>();
+        ValidateSkills(seed.Skills.Skills, errors);
+        ValidateCourses(seed.Courses.Courses, errors);
+        ValidateQuestions(seed.Assessment.Questions, errors);
+        return errors;
+    }
+
+    private static void ValidateSkills(IReadOnlyList<SkillSeed> skills, List<string> errors)
+    {
+        var slugs = new HashSet<string>(StringComparer.Ordinal);
+        var names = new Dictionary<string, string>(StringComparer.Ordinal); // normalized name -> slug
+        foreach (var skill in skills)
+        {
+            // JSON can leave "non-nullable" strings null; treat that as invalid.
+            var slug = skill.Slug ?? string.Empty;
+            if (!SlugPattern().IsMatch(slug))
+            {
+                errors.Add($"Skill slug '{skill.Slug}' must be lowercase kebab-case.");
+            }
+            else if (!slugs.Add(slug))
+            {
+                errors.Add($"Skill slug '{skill.Slug}' is duplicated.");
+            }
+
+            if (string.IsNullOrWhiteSpace(skill.Name))
+            {
+                errors.Add($"Skill '{skill.Slug}' has no name.");
+            }
+            else if (!names.TryAdd(SkillAlias.Normalize(skill.Name), slug))
+            {
+                errors.Add($"Skill name '{skill.Name}' is used by more than one skill.");
+            }
+
+            if (!SeedEnum<SkillCategory>.TryParse(skill.Category, out _))
+            {
+                errors.Add($"Skill '{skill.Slug}' category '{skill.Category}' is not one of {SeedEnum<SkillCategory>.Allowed}.");
+            }
+
+            if (skill.TypicalLearningHours is <= 0)
+            {
+                errors.Add($"Skill '{skill.Slug}' typicalLearningHours must be positive.");
+            }
+        }
+
+        var aliases = new Dictionary<string, string>(StringComparer.Ordinal); // normalized alias -> slug
+        var edges = new List<(string Skill, string Prerequisite)>();
+        foreach (var skill in skills)
+        {
+            foreach (var alias in skill.Aliases ?? [])
+            {
+                var key = SkillAlias.Normalize(alias.Alias ?? string.Empty);
+                if (key.Length == 0)
+                {
+                    errors.Add($"Skill '{skill.Slug}' has an empty alias.");
+                    continue;
+                }
+
+                if (!SeedEnum<AliasSource>.TryParse(alias.Source, out var source) || source == AliasSource.Extraction)
+                {
+                    errors.Add($"Alias '{alias.Alias}' source '{alias.Source}' must be manual, onet or esco.");
+                }
+
+                if (names.TryGetValue(key, out var owner))
+                {
+                    errors.Add(owner == skill.Slug
+                        ? $"Alias '{alias.Alias}' repeats the canonical name of '{skill.Slug}'."
+                        : $"Alias '{alias.Alias}' of '{skill.Slug}' is the canonical name of '{owner}'.");
+                }
+                else if (!aliases.TryAdd(key, skill.Slug))
+                {
+                    errors.Add($"Alias '{alias.Alias}' of '{skill.Slug}' is already an alias of '{aliases[key]}'.");
+                }
+            }
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var prerequisite in skill.Prerequisites ?? [])
+            {
+                if (!CheckTarget(skill.Slug, prerequisite.Skill, "prerequisite", slugs, seen, errors))
+                {
+                    continue;
+                }
+
+                if (!SeedEnum<PrerequisiteStrength>.TryParse(prerequisite.Strength, out _))
+                {
+                    errors.Add($"Prerequisite {skill.Slug} -> {prerequisite.Skill} strength must be hard or soft.");
+                }
+
+                if (prerequisite.MinLevel is < 1 or > 5)
+                {
+                    errors.Add($"Prerequisite {skill.Slug} -> {prerequisite.Skill} minLevel must be between 1 and 5.");
+                }
+
+                edges.Add((skill.Slug, prerequisite.Skill));
+            }
+
+            seen.Clear();
+            foreach (var relation in skill.Relations ?? [])
+            {
+                if (CheckTarget(skill.Slug, relation.Skill, "relation", slugs, seen, errors)
+                    && !SeedEnum<SkillRelationKind>.TryParse(relation.Kind, out _))
+                {
+                    errors.Add($"Relation {skill.Slug} -> {relation.Skill} kind must be one of {SeedEnum<SkillRelationKind>.Allowed}.");
+                }
+            }
+        }
+
+        // Only meaningful once every edge points at a real, unique skill.
+        if (errors.Count == 0)
+        {
+            var sorted = PrerequisiteGraph.Sort(slugs, edges);
+            if (!sorted.IsAcyclic)
+            {
+                errors.Add($"Prerequisite cycle: {string.Join(" -> ", sorted.Cycle ?? [])}.");
+            }
+        }
+    }
+
+    private static bool CheckTarget(
+        string from, string? to, string what, HashSet<string> slugs, HashSet<string> seen, List<string> errors)
+    {
+        if (to is null || !slugs.Contains(to))
+        {
+            errors.Add($"Skill '{from}' {what} '{to}' is not a known skill slug.");
+            return false;
+        }
+
+        if (to == from)
+        {
+            errors.Add($"Skill '{from}' lists itself as a {what}.");
+            return false;
+        }
+
+        if (!seen.Add(to))
+        {
+            errors.Add($"Skill '{from}' lists {what} '{to}' twice.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static void ValidateCourses(IReadOnlyList<CourseSeed> courses, List<string> errors)
+    {
+        var codes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var course in courses)
+        {
+            if (string.IsNullOrWhiteSpace(course.Code))
+            {
+                errors.Add("A course has no code.");
+            }
+            else if (!codes.Add(Course.NormalizeCode(course.Code)))
+            {
+                errors.Add($"Course code '{course.Code}' is duplicated.");
+            }
+        }
+    }
+
+    private static void ValidateQuestions(IReadOnlyList<QuestionSeed> questions, List<string> errors)
+    {
+        var codes = new HashSet<string>(StringComparer.Ordinal);
+        var counts = new Dictionary<AssessmentCategory, int>();
+        foreach (var question in questions)
+        {
+            if (string.IsNullOrWhiteSpace(question.Code) || !codes.Add(question.Code.Trim().ToLowerInvariant()))
+            {
+                errors.Add($"Assessment question code '{question.Code}' is missing or duplicated.");
+            }
+
+            if (SeedEnum<AssessmentCategory>.TryParse(question.Category, out var category))
+            {
+                counts[category] = counts.GetValueOrDefault(category) + 1;
+            }
+            else
+            {
+                errors.Add($"Question '{question.Code}' category '{question.Category}' is not one of {SeedEnum<AssessmentCategory>.Allowed}.");
+            }
+        }
+
+        foreach (var (category, expected) in QuestionsPerCategory)
+        {
+            var actual = counts.GetValueOrDefault(category);
+            if (actual != expected)
+            {
+                errors.Add($"Assessment needs {expected} {SeedEnum<AssessmentCategory>.Name(category)} questions, found {actual}.");
+            }
+        }
+    }
+}

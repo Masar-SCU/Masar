@@ -1,0 +1,2905 @@
+{
+  "version": "v1",
+  "skills": [
+    {
+      "slug": "programming-fundamentals",
+      "name": "Programming Fundamentals",
+      "category": "theory",
+      "description": "Variables, control flow, functions and basic input/output in any language.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Intro to Programming",
+          "source": "manual"
+        },
+        {
+          "alias": "Structured Programming",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "discrete-mathematics",
+      "name": "Discrete Mathematics",
+      "category": "theory",
+      "description": "Logic, sets, relations, combinatorics and graphs as used throughout computer science.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Discrete Math",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "linear-algebra",
+      "name": "Linear Algebra",
+      "category": "theory",
+      "description": "Vectors, matrices and linear transformations underpinning graphics and machine learning.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "probability-statistics",
+      "name": "Probability & Statistics",
+      "category": "theory",
+      "description": "Probability, distributions, estimation and hypothesis testing.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "Statistics",
+          "source": "manual"
+        },
+        {
+          "alias": "Probability",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "data-structures",
+      "name": "Data Structures",
+      "category": "theory",
+      "description": "Arrays, lists, stacks, queues, trees, hash tables and graphs, and their costs.",
+      "typicalLearningHours": 40,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "algorithms",
+      "name": "Algorithms",
+      "category": "theory",
+      "description": "Sorting, searching, recursion, greedy and dynamic programming, and complexity analysis.",
+      "typicalLearningHours": 45,
+      "aliases": [
+        {
+          "alias": "Algorithm Design",
+          "source": "manual"
+        },
+        {
+          "alias": "Algorithm Analysis",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "data-structures",
+          "strength": "hard"
+        },
+        {
+          "skill": "discrete-mathematics",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "object-oriented-programming",
+      "name": "Object-Oriented Programming",
+      "category": "theory",
+      "description": "Classes, encapsulation, inheritance, polymorphism and interfaces.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "OOP",
+          "source": "manual"
+        },
+        {
+          "alias": "Object-Oriented Design",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "functional-programming",
+      "name": "Functional Programming",
+      "category": "theory",
+      "description": "Pure functions, immutability, higher-order functions and composition.",
+      "typicalLearningHours": 20,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "computer-architecture",
+      "name": "Computer Architecture",
+      "category": "theory",
+      "description": "CPU, memory hierarchy, instruction sets and how hardware executes programs.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "Computer Organization",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "operating-systems",
+      "name": "Operating Systems",
+      "category": "theory",
+      "description": "Processes, threads, scheduling, memory management and file systems.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "Operating System Concepts",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "computer-architecture",
+          "strength": "soft"
+        },
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "computer-networks",
+      "name": "Computer Networks",
+      "category": "theory",
+      "description": "Layered models, TCP/IP, routing, DNS and how data crosses a network.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "Computer Networking",
+          "source": "manual"
+        },
+        {
+          "alias": "TCP/IP",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "operating-systems",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "concurrency",
+      "name": "Concurrency & Parallelism",
+      "category": "theory",
+      "description": "Threads, locks, async programming, race conditions and deadlocks.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Multithreading",
+          "source": "manual"
+        },
+        {
+          "alias": "Parallel Programming",
+          "source": "manual"
+        },
+        {
+          "alias": "Asynchronous Programming",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        },
+        {
+          "skill": "operating-systems",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "distributed-systems",
+      "name": "Distributed Systems",
+      "category": "theory",
+      "description": "Consistency, replication, partitioning and failure in multi-machine systems.",
+      "typicalLearningHours": 35,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "computer-networks",
+          "strength": "hard"
+        },
+        {
+          "skill": "concurrency",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "cryptography",
+      "name": "Cryptography",
+      "category": "theory",
+      "description": "Hashing, symmetric and public-key encryption, signatures and TLS basics.",
+      "typicalLearningHours": 20,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "discrete-mathematics",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "relational-database-concepts",
+      "name": "Relational Database Concepts",
+      "category": "theory",
+      "description": "Tables, keys, relationships, normalization and transactions.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "RDBMS",
+          "source": "manual"
+        },
+        {
+          "alias": "Relational Databases",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "design-patterns",
+      "name": "Design Patterns",
+      "category": "theory",
+      "description": "Reusable object-oriented solutions such as factory, strategy, observer and adapter.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "Software Design Patterns",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "software-architecture",
+      "name": "Software Architecture",
+      "category": "theory",
+      "description": "Layering, clean and hexagonal architecture, modularity and architectural trade-offs.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Architecture Patterns",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "design-patterns",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "machine-learning",
+      "name": "Machine Learning",
+      "category": "theory",
+      "description": "Supervised and unsupervised learning, model evaluation and feature engineering.",
+      "typicalLearningHours": 50,
+      "aliases": [
+        {
+          "alias": "ML",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "linear-algebra",
+          "strength": "hard"
+        },
+        {
+          "skill": "probability-statistics",
+          "strength": "hard"
+        },
+        {
+          "skill": "python",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "deep-learning",
+      "name": "Deep Learning",
+      "category": "theory",
+      "description": "Neural networks, backpropagation, CNNs, RNNs and transformers.",
+      "typicalLearningHours": 45,
+      "aliases": [
+        {
+          "alias": "Neural Networks",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "machine-learning",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "machine-learning",
+          "kind": "part_of"
+        }
+      ]
+    },
+    {
+      "slug": "natural-language-processing",
+      "name": "Natural Language Processing",
+      "category": "theory",
+      "description": "Text processing, embeddings and language models.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "NLP",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "deep-learning",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "machine-learning",
+          "kind": "part_of"
+        }
+      ]
+    },
+    {
+      "slug": "computer-vision",
+      "name": "Computer Vision",
+      "category": "theory",
+      "description": "Image processing, feature extraction and visual recognition models.",
+      "typicalLearningHours": 35,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "deep-learning",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "machine-learning",
+          "kind": "part_of"
+        }
+      ]
+    },
+    {
+      "slug": "information-security-fundamentals",
+      "name": "Information Security Fundamentals",
+      "category": "theory",
+      "description": "Confidentiality, integrity, availability, threats and common controls.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "Cybersecurity Fundamentals",
+          "source": "manual"
+        },
+        {
+          "alias": "InfoSec",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "computer-networks",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "python",
+      "name": "Python",
+      "category": "language",
+      "description": "General-purpose language used for scripting, web back ends and data work.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Python 3",
+          "source": "manual"
+        },
+        {
+          "alias": "Python (computer programming)",
+          "source": "esco"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "java",
+      "name": "Java",
+      "category": "language",
+      "description": "Statically typed object-oriented language for back-end and Android development.",
+      "typicalLearningHours": 45,
+      "aliases": [
+        {
+          "alias": "Java (computer programming)",
+          "source": "esco"
+        },
+        {
+          "alias": "Java SE",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "csharp",
+      "name": "C#",
+      "category": "language",
+      "description": "Microsoft's statically typed object-oriented language for .NET.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "C Sharp",
+          "source": "manual"
+        },
+        {
+          "alias": "CSharp",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "c",
+      "name": "C",
+      "category": "language",
+      "description": "Low-level systems language with manual memory management.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "C programming",
+          "source": "manual"
+        },
+        {
+          "alias": "ANSI C",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "cpp",
+      "name": "C++",
+      "category": "language",
+      "description": "Systems language combining C-level control with object-oriented and generic programming.",
+      "typicalLearningHours": 45,
+      "aliases": [
+        {
+          "alias": "CPP",
+          "source": "manual"
+        },
+        {
+          "alias": "C plus plus",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        },
+        {
+          "skill": "c",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "javascript",
+      "name": "JavaScript",
+      "category": "language",
+      "description": "The language of the web browser, also used on servers through Node.js.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "JS",
+          "source": "manual"
+        },
+        {
+          "alias": "ECMAScript",
+          "source": "manual"
+        },
+        {
+          "alias": "ES6",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "typescript",
+      "name": "TypeScript",
+      "category": "language",
+      "description": "JavaScript with a static type system.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "TS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "javascript",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "javascript",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "kotlin",
+      "name": "Kotlin",
+      "category": "language",
+      "description": "Concise JVM language and the preferred language for Android.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        },
+        {
+          "skill": "java",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "swift",
+      "name": "Swift",
+      "category": "language",
+      "description": "Apple's language for iOS and macOS development.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "Swift (computer programming)",
+          "source": "esco"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "go",
+      "name": "Go",
+      "category": "language",
+      "description": "Compiled language with built-in concurrency, common in cloud tooling.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "Golang",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "rust",
+      "name": "Rust",
+      "category": "language",
+      "description": "Systems language with memory safety guaranteed at compile time.",
+      "typicalLearningHours": 45,
+      "aliases": [
+        {
+          "alias": "Rust lang",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "r",
+      "name": "R",
+      "category": "language",
+      "description": "Language and environment for statistical computing.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "R programming",
+          "source": "manual"
+        },
+        {
+          "alias": "R (programming language)",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        },
+        {
+          "skill": "probability-statistics",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "php",
+      "name": "PHP",
+      "category": "language",
+      "description": "Server-side scripting language widely used for web applications.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "PHP 8",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "dart",
+      "name": "Dart",
+      "category": "language",
+      "description": "Client-optimised language used by Flutter.",
+      "typicalLearningHours": 20,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "object-oriented-programming",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "sql",
+      "name": "SQL",
+      "category": "language",
+      "description": "Querying and modifying relational data: joins, aggregation, subqueries.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "Structured Query Language",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "relational-database-concepts",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "html",
+      "name": "HTML",
+      "category": "language",
+      "description": "Markup for the structure and semantics of web pages.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "HTML5",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "css",
+      "name": "CSS",
+      "category": "language",
+      "description": "Styling and layout for web pages, including flexbox and grid.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "CSS3",
+          "source": "manual"
+        },
+        {
+          "alias": "Cascading Style Sheets",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "html",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "bash",
+      "name": "Bash",
+      "category": "language",
+      "description": "Shell scripting to automate tasks on Unix-like systems.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Shell scripting",
+          "source": "manual"
+        },
+        {
+          "alias": "Bash scripting",
+          "source": "manual"
+        },
+        {
+          "alias": "Unix shell",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "linux",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "linux",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "dotnet",
+      "name": ".NET",
+      "category": "framework",
+      "description": "Microsoft's cross-platform runtime and libraries for C# applications.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "dotnet",
+          "source": "manual"
+        },
+        {
+          "alias": ".NET Core",
+          "source": "manual"
+        },
+        {
+          "alias": ".NET Framework",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "csharp",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "aspnet-core",
+      "name": "ASP.NET Core",
+      "category": "framework",
+      "description": "Framework for building web APIs and web apps on .NET.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "ASP.NET",
+          "source": "manual"
+        },
+        {
+          "alias": "ASP.NET Web API",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "dotnet",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "dotnet",
+          "kind": "part_of"
+        }
+      ]
+    },
+    {
+      "slug": "entity-framework-core",
+      "name": "Entity Framework Core",
+      "category": "framework",
+      "description": "The .NET object-relational mapper.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "EF Core",
+          "source": "manual"
+        },
+        {
+          "alias": "Entity Framework",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "dotnet",
+          "strength": "hard"
+        },
+        {
+          "skill": "sql",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "dotnet",
+          "kind": "part_of"
+        }
+      ]
+    },
+    {
+      "slug": "spring-boot",
+      "name": "Spring Boot",
+      "category": "framework",
+      "description": "Java framework for production-ready web services.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Spring",
+          "source": "manual"
+        },
+        {
+          "alias": "Spring Framework",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "java",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "aspnet-core",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "django",
+      "name": "Django",
+      "category": "framework",
+      "description": "Batteries-included Python web framework.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "python",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "flask",
+      "name": "Flask",
+      "category": "framework",
+      "description": "Lightweight Python web framework.",
+      "typicalLearningHours": 15,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "django",
+          "kind": "alternative_to"
+        },
+        {
+          "skill": "python",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "fastapi",
+      "name": "FastAPI",
+      "category": "framework",
+      "description": "Typed, async Python framework for building APIs.",
+      "typicalLearningHours": 15,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "flask",
+          "kind": "alternative_to"
+        },
+        {
+          "skill": "python",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "nodejs",
+      "name": "Node.js",
+      "category": "framework",
+      "description": "JavaScript runtime for servers and tooling.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Node",
+          "source": "manual"
+        },
+        {
+          "alias": "NodeJS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "javascript",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "express",
+      "name": "Express",
+      "category": "framework",
+      "description": "Minimal web framework for Node.js.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Express.js",
+          "source": "manual"
+        },
+        {
+          "alias": "ExpressJS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "nodejs",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "nodejs",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "nestjs",
+      "name": "NestJS",
+      "category": "framework",
+      "description": "Structured TypeScript framework for Node.js back ends.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Nest.js",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "nodejs",
+          "strength": "hard"
+        },
+        {
+          "skill": "typescript",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "nodejs",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "react",
+      "name": "React",
+      "category": "framework",
+      "description": "Component-based library for building user interfaces.",
+      "typicalLearningHours": 35,
+      "aliases": [
+        {
+          "alias": "React.js",
+          "source": "manual"
+        },
+        {
+          "alias": "ReactJS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "javascript",
+          "strength": "hard"
+        },
+        {
+          "skill": "html",
+          "strength": "hard"
+        },
+        {
+          "skill": "css",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "nextjs",
+      "name": "Next.js",
+      "category": "framework",
+      "description": "React framework with routing and server rendering.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "NextJS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "react",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "react",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "angular",
+      "name": "Angular",
+      "category": "framework",
+      "description": "TypeScript framework for large single-page applications.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Angular 2+",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "typescript",
+          "strength": "hard"
+        },
+        {
+          "skill": "html",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "react",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "vuejs",
+      "name": "Vue.js",
+      "category": "framework",
+      "description": "Progressive JavaScript framework for user interfaces.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Vue",
+          "source": "manual"
+        },
+        {
+          "alias": "VueJS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "javascript",
+          "strength": "hard"
+        },
+        {
+          "skill": "html",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "react",
+          "kind": "alternative_to"
+        },
+        {
+          "skill": "angular",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "tailwind-css",
+      "name": "Tailwind CSS",
+      "category": "framework",
+      "description": "Utility-first CSS framework.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "Tailwind",
+          "source": "manual"
+        },
+        {
+          "alias": "TailwindCSS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "css",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "css",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "react-native",
+      "name": "React Native",
+      "category": "framework",
+      "description": "Builds native mobile apps with React.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "react",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "react",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "flutter",
+      "name": "Flutter",
+      "category": "framework",
+      "description": "Google's UI toolkit for cross-platform mobile apps.",
+      "typicalLearningHours": 35,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "dart",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "dart",
+          "kind": "implies"
+        },
+        {
+          "skill": "react-native",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "android-development",
+      "name": "Android Development",
+      "category": "framework",
+      "description": "Building native Android apps with the Android SDK and Jetpack.",
+      "typicalLearningHours": 50,
+      "aliases": [
+        {
+          "alias": "Android",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "kotlin",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "ios-development",
+      "name": "iOS Development",
+      "category": "framework",
+      "description": "Building native iOS apps with SwiftUI and UIKit.",
+      "typicalLearningHours": 50,
+      "aliases": [
+        {
+          "alias": "iOS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "swift",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "numpy",
+      "name": "NumPy",
+      "category": "framework",
+      "description": "Numerical arrays and vectorised computation in Python.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "python",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "pandas",
+      "name": "Pandas",
+      "category": "framework",
+      "description": "Tabular data manipulation and analysis in Python.",
+      "typicalLearningHours": 20,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        },
+        {
+          "skill": "numpy",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "python",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "scikit-learn",
+      "name": "scikit-learn",
+      "category": "framework",
+      "description": "Classical machine-learning algorithms for Python.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "sklearn",
+          "source": "manual"
+        },
+        {
+          "alias": "scikit learn",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "numpy",
+          "strength": "hard"
+        },
+        {
+          "skill": "machine-learning",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "python",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "tensorflow",
+      "name": "TensorFlow",
+      "category": "framework",
+      "description": "Google's deep-learning framework.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        },
+        {
+          "skill": "deep-learning",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "pytorch",
+      "name": "PyTorch",
+      "category": "framework",
+      "description": "Deep-learning framework with dynamic computation graphs.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        },
+        {
+          "skill": "deep-learning",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "tensorflow",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "apache-spark",
+      "name": "Apache Spark",
+      "category": "framework",
+      "description": "Distributed engine for large-scale data processing.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "Spark",
+          "source": "manual"
+        },
+        {
+          "alias": "PySpark",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "soft"
+        },
+        {
+          "skill": "distributed-systems",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "xunit",
+      "name": "xUnit",
+      "category": "framework",
+      "description": "Unit-testing framework for .NET.",
+      "typicalLearningHours": 8,
+      "aliases": [
+        {
+          "alias": "xunit.net",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "dotnet",
+          "strength": "hard"
+        },
+        {
+          "skill": "unit-testing",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "unit-testing",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "jest",
+      "name": "Jest",
+      "category": "framework",
+      "description": "JavaScript testing framework.",
+      "typicalLearningHours": 8,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "javascript",
+          "strength": "hard"
+        },
+        {
+          "skill": "unit-testing",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "unit-testing",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "pytest",
+      "name": "pytest",
+      "category": "framework",
+      "description": "Testing framework for Python.",
+      "typicalLearningHours": 8,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "python",
+          "strength": "hard"
+        },
+        {
+          "skill": "unit-testing",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "unit-testing",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "postgresql",
+      "name": "PostgreSQL",
+      "category": "database",
+      "description": "Open-source relational database with rich SQL and extensions.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "Postgres",
+          "source": "manual"
+        },
+        {
+          "alias": "psql",
+          "source": "manual"
+        },
+        {
+          "alias": "Postgre SQL",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "sql",
+          "kind": "implies"
+        },
+        {
+          "skill": "mysql",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "mysql",
+      "name": "MySQL",
+      "category": "database",
+      "description": "Popular open-source relational database.",
+      "typicalLearningHours": 15,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "sql",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "sql-server",
+      "name": "Microsoft SQL Server",
+      "category": "database",
+      "description": "Microsoft's relational database and its T-SQL dialect.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "SQL Server",
+          "source": "manual"
+        },
+        {
+          "alias": "MSSQL",
+          "source": "manual"
+        },
+        {
+          "alias": "T-SQL",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "sql",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "sqlite",
+      "name": "SQLite",
+      "category": "database",
+      "description": "Embedded, file-based relational database.",
+      "typicalLearningHours": 5,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "sql",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "mongodb",
+      "name": "MongoDB",
+      "category": "database",
+      "description": "Document-oriented NoSQL database.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Mongo",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "redis",
+      "name": "Redis",
+      "category": "database",
+      "description": "In-memory key-value store used for caching and queues.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "elasticsearch",
+      "name": "Elasticsearch",
+      "category": "database",
+      "description": "Distributed search and analytics engine.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Elastic Search",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "database-design",
+      "name": "Database Design",
+      "category": "database",
+      "description": "Data modelling, normalization, indexing and query performance.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Data Modeling",
+          "source": "manual"
+        },
+        {
+          "alias": "Schema Design",
+          "source": "manual"
+        },
+        {
+          "alias": "Advanced SQL",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "git",
+      "name": "Git",
+      "category": "tooling",
+      "description": "Distributed version control: commits, branches, merges and rebases.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "Git version control",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "github",
+      "name": "GitHub",
+      "category": "tooling",
+      "description": "Hosting for Git repositories with pull requests and issues.",
+      "typicalLearningHours": 5,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "git",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "git",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "linux",
+      "name": "Linux",
+      "category": "tooling",
+      "description": "Using Linux from the command line: files, permissions, processes and packages.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "GNU/Linux",
+          "source": "manual"
+        },
+        {
+          "alias": "Unix/Linux",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "docker",
+      "name": "Docker",
+      "category": "tooling",
+      "description": "Packaging and running applications in containers.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "Docker containers",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "linux",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "kubernetes",
+      "name": "Kubernetes",
+      "category": "tooling",
+      "description": "Orchestrating containers across a cluster.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "K8s",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "docker",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "docker",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "ci-cd",
+      "name": "CI/CD",
+      "category": "tooling",
+      "description": "Automated build, test and deployment pipelines.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Continuous Integration",
+          "source": "manual"
+        },
+        {
+          "alias": "Continuous Delivery",
+          "source": "manual"
+        },
+        {
+          "alias": "Continuous Deployment",
+          "source": "manual"
+        },
+        {
+          "alias": "CI/CD pipelines",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "git",
+          "strength": "hard"
+        },
+        {
+          "skill": "docker",
+          "strength": "soft"
+        },
+        {
+          "skill": "unit-testing",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "github-actions",
+      "name": "GitHub Actions",
+      "category": "tooling",
+      "description": "GitHub's workflow automation for CI/CD.",
+      "typicalLearningHours": 8,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "git",
+          "strength": "hard"
+        },
+        {
+          "skill": "ci-cd",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "ci-cd",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "jenkins",
+      "name": "Jenkins",
+      "category": "tooling",
+      "description": "Self-hosted automation server for CI/CD.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "Jenkins CI",
+          "source": "onet"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "ci-cd",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "ci-cd",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "terraform",
+      "name": "Terraform",
+      "category": "tooling",
+      "description": "Infrastructure as code across cloud providers.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "HashiCorp Terraform",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "cloud-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "ansible",
+      "name": "Ansible",
+      "category": "tooling",
+      "description": "Agentless configuration management and automation.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Red Hat Ansible",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "linux",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "nginx",
+      "name": "Nginx",
+      "category": "tooling",
+      "description": "Web server and reverse proxy.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "linux",
+          "strength": "hard"
+        },
+        {
+          "skill": "http-fundamentals",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "apache-kafka",
+      "name": "Apache Kafka",
+      "category": "tooling",
+      "description": "Distributed event streaming platform.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "Kafka",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "distributed-systems",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "rabbitmq",
+      "name": "RabbitMQ",
+      "category": "tooling",
+      "description": "Message broker for asynchronous communication between services.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "distributed-systems",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "apache-kafka",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "figma",
+      "name": "Figma",
+      "category": "tooling",
+      "description": "Collaborative interface design and prototyping tool.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "ui-ux-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "microsoft-excel",
+      "name": "Microsoft Excel",
+      "category": "tooling",
+      "description": "Spreadsheets, formulas and pivot tables for data work.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "Excel",
+          "source": "manual"
+        },
+        {
+          "alias": "MS Excel",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "power-bi",
+      "name": "Power BI",
+      "category": "tooling",
+      "description": "Microsoft's business intelligence and dashboard tool.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Microsoft Power BI",
+          "source": "manual"
+        },
+        {
+          "alias": "PowerBI",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "data-visualization",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "tableau",
+      "name": "Tableau",
+      "category": "tooling",
+      "description": "Interactive data visualisation and dashboard tool.",
+      "typicalLearningHours": 15,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "data-visualization",
+          "strength": "soft"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "power-bi",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "cloud-fundamentals",
+      "name": "Cloud Computing Fundamentals",
+      "category": "cloud",
+      "description": "IaaS, PaaS, SaaS, regions, pricing and the shared responsibility model.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Cloud Computing",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "computer-networks",
+          "strength": "soft"
+        },
+        {
+          "skill": "linux",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "aws",
+      "name": "Amazon Web Services",
+      "category": "cloud",
+      "description": "Amazon's cloud platform: compute, storage, networking and managed services.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "AWS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "cloud-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "azure",
+      "name": "Microsoft Azure",
+      "category": "cloud",
+      "description": "Microsoft's cloud platform.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Azure",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "cloud-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "aws",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "gcp",
+      "name": "Google Cloud Platform",
+      "category": "cloud",
+      "description": "Google's cloud platform.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "GCP",
+          "source": "manual"
+        },
+        {
+          "alias": "Google Cloud",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "cloud-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "aws",
+          "kind": "alternative_to"
+        },
+        {
+          "skill": "azure",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "serverless",
+      "name": "Serverless Computing",
+      "category": "cloud",
+      "description": "Functions-as-a-service and event-driven managed back ends.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Serverless",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "cloud-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "http-fundamentals",
+      "name": "HTTP & Web Fundamentals",
+      "category": "practice",
+      "description": "Requests, responses, status codes, headers, cookies and how browsers talk to servers.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "HTTP",
+          "source": "manual"
+        },
+        {
+          "alias": "HTTPS",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "computer-networks",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "rest-api-design",
+      "name": "REST API Design",
+      "category": "practice",
+      "description": "Designing resource-oriented HTTP APIs: routes, verbs, status codes, versioning.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "RESTful APIs",
+          "source": "manual"
+        },
+        {
+          "alias": "REST",
+          "source": "manual"
+        },
+        {
+          "alias": "Web APIs",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "http-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "http-fundamentals",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "graphql",
+      "name": "GraphQL",
+      "category": "practice",
+      "description": "Query language and runtime for client-driven APIs.",
+      "typicalLearningHours": 15,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "http-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "rest-api-design",
+          "kind": "alternative_to"
+        }
+      ]
+    },
+    {
+      "slug": "authentication-authorization",
+      "name": "Authentication & Authorization",
+      "category": "practice",
+      "description": "Sessions, tokens, OAuth 2.0, password storage and access control.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "AuthN/AuthZ",
+          "source": "manual"
+        },
+        {
+          "alias": "JWT authentication",
+          "source": "manual"
+        },
+        {
+          "alias": "OAuth",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "rest-api-design",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "web-security",
+      "name": "Web Application Security",
+      "category": "practice",
+      "description": "OWASP Top 10: injection, XSS, CSRF and secure coding practices.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "OWASP Top 10",
+          "source": "manual"
+        },
+        {
+          "alias": "AppSec",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "http-fundamentals",
+          "strength": "hard"
+        },
+        {
+          "skill": "authentication-authorization",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "network-security",
+      "name": "Network Security",
+      "category": "practice",
+      "description": "Firewalls, VPNs, intrusion detection and securing network traffic.",
+      "typicalLearningHours": 25,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "computer-networks",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "penetration-testing",
+      "name": "Penetration Testing",
+      "category": "practice",
+      "description": "Authorised attack simulation to find and report vulnerabilities.",
+      "typicalLearningHours": 40,
+      "aliases": [
+        {
+          "alias": "Pentesting",
+          "source": "manual"
+        },
+        {
+          "alias": "Ethical Hacking",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "web-security",
+          "strength": "hard"
+        },
+        {
+          "skill": "computer-networks",
+          "strength": "hard"
+        },
+        {
+          "skill": "linux",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "unit-testing",
+      "name": "Unit Testing",
+      "category": "practice",
+      "description": "Writing fast, isolated automated tests for individual units of code.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Unit Tests",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "integration-testing",
+      "name": "Integration Testing",
+      "category": "practice",
+      "description": "Testing components together against real dependencies.",
+      "typicalLearningHours": 15,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "unit-testing",
+          "strength": "hard"
+        },
+        {
+          "skill": "rest-api-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "test-driven-development",
+      "name": "Test-Driven Development",
+      "category": "practice",
+      "description": "Writing a failing test first, then the code to pass it.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "TDD",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "unit-testing",
+          "strength": "hard"
+        }
+      ],
+      "relations": [
+        {
+          "skill": "unit-testing",
+          "kind": "implies"
+        }
+      ]
+    },
+    {
+      "slug": "debugging",
+      "name": "Debugging",
+      "category": "practice",
+      "description": "Reproducing, isolating and fixing defects with debuggers and logs.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "clean-code",
+      "name": "Clean Code",
+      "category": "practice",
+      "description": "Readable naming, small functions and continuous refactoring.",
+      "typicalLearningHours": 10,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "programming-fundamentals",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "code-review",
+      "name": "Code Review",
+      "category": "practice",
+      "description": "Reviewing and responding to review of changes through pull requests.",
+      "typicalLearningHours": 5,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "git",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "agile-scrum",
+      "name": "Agile & Scrum",
+      "category": "practice",
+      "description": "Iterative delivery with sprints, backlogs and retrospectives.",
+      "typicalLearningHours": 8,
+      "aliases": [
+        {
+          "alias": "Scrum",
+          "source": "manual"
+        },
+        {
+          "alias": "Agile methodologies",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "microservices",
+      "name": "Microservices Architecture",
+      "category": "practice",
+      "description": "Splitting systems into independently deployable services.",
+      "typicalLearningHours": 25,
+      "aliases": [
+        {
+          "alias": "Microservices",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "rest-api-design",
+          "strength": "hard"
+        },
+        {
+          "skill": "docker",
+          "strength": "soft"
+        },
+        {
+          "skill": "distributed-systems",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "system-design",
+      "name": "System Design",
+      "category": "practice",
+      "description": "Designing scalable systems: caching, queues, load balancing and data stores.",
+      "typicalLearningHours": 30,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "distributed-systems",
+          "strength": "soft"
+        },
+        {
+          "skill": "database-design",
+          "strength": "soft"
+        },
+        {
+          "skill": "software-architecture",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "monitoring-observability",
+      "name": "Monitoring & Observability",
+      "category": "practice",
+      "description": "Logs, metrics, traces and alerting for running systems.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Observability",
+          "source": "manual"
+        },
+        {
+          "alias": "Logging and Monitoring",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "linux",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "responsive-design",
+      "name": "Responsive Web Design",
+      "category": "practice",
+      "description": "Layouts that adapt to screen size with media queries and fluid grids.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "Responsive Design",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "css",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "web-accessibility",
+      "name": "Web Accessibility",
+      "category": "practice",
+      "description": "Building interfaces usable by everyone, following WCAG.",
+      "typicalLearningHours": 10,
+      "aliases": [
+        {
+          "alias": "WCAG",
+          "source": "manual"
+        },
+        {
+          "alias": "a11y",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "html",
+          "strength": "hard"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "ui-ux-design",
+      "name": "UI/UX Design",
+      "category": "practice",
+      "description": "User research, wireframing, interaction design and usability.",
+      "typicalLearningHours": 30,
+      "aliases": [
+        {
+          "alias": "User Experience Design",
+          "source": "manual"
+        },
+        {
+          "alias": "UX Design",
+          "source": "manual"
+        },
+        {
+          "alias": "UI Design",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "data-visualization",
+      "name": "Data Visualization",
+      "category": "practice",
+      "description": "Choosing and building charts that communicate data honestly.",
+      "typicalLearningHours": 15,
+      "aliases": [
+        {
+          "alias": "Data Visualisation",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "probability-statistics",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "etl-pipelines",
+      "name": "ETL & Data Pipelines",
+      "category": "practice",
+      "description": "Extracting, transforming and loading data between systems.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "ETL",
+          "source": "manual"
+        },
+        {
+          "alias": "Data Pipelines",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        },
+        {
+          "skill": "python",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "data-warehousing",
+      "name": "Data Warehousing",
+      "category": "practice",
+      "description": "Dimensional modelling and analytical data stores.",
+      "typicalLearningHours": 20,
+      "aliases": [
+        {
+          "alias": "Data Warehouse",
+          "source": "manual"
+        },
+        {
+          "alias": "DWH",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [
+        {
+          "skill": "sql",
+          "strength": "hard"
+        },
+        {
+          "skill": "database-design",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "mlops",
+      "name": "MLOps",
+      "category": "practice",
+      "description": "Deploying, monitoring and versioning machine-learning models.",
+      "typicalLearningHours": 25,
+      "aliases": [],
+      "prerequisites": [
+        {
+          "skill": "machine-learning",
+          "strength": "hard"
+        },
+        {
+          "skill": "docker",
+          "strength": "soft"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "slug": "communication",
+      "name": "Communication",
+      "category": "soft",
+      "description": "Explaining technical ideas clearly to technical and non-technical audiences.",
+      "aliases": [
+        {
+          "alias": "Communication Skills",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "teamwork",
+      "name": "Teamwork",
+      "category": "soft",
+      "description": "Collaborating effectively within a team.",
+      "aliases": [
+        {
+          "alias": "Collaboration",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "problem-solving",
+      "name": "Problem Solving",
+      "category": "soft",
+      "description": "Breaking down unfamiliar problems and reasoning to a solution.",
+      "aliases": [
+        {
+          "alias": "Analytical Problem Solving",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "technical-writing",
+      "name": "Technical Writing",
+      "category": "soft",
+      "description": "Writing documentation, design docs and clear reports.",
+      "aliases": [
+        {
+          "alias": "Documentation",
+          "source": "manual"
+        }
+      ],
+      "prerequisites": [],
+      "relations": []
+    },
+    {
+      "slug": "time-management",
+      "name": "Time Management",
+      "category": "soft",
+      "description": "Planning work and meeting deadlines.",
+      "aliases": [],
+      "prerequisites": [],
+      "relations": []
+    }
+  ]
+}

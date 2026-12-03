@@ -10,6 +10,7 @@ using Masar.Application.Common.Exceptions; // for ErrorDetail
 using Masar.Infrastructure;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
+using Masar.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Mvc; // for BadRequestObjectResult
 using Masar.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -341,6 +342,13 @@ if (!app.Environment.IsDevelopment() && !emailOptions.IsBrevo)
         "Email:Provider is '{Provider}': verification and password-reset emails will NOT be delivered. " +
         "Set Email:Provider=Brevo with Email:ApiKey, Email:FromAddress and Email:AppBaseUrl (R-25).",
         emailOptions.Provider);
+}
+
+// `dotnet run -- seed`: load the catalogue snapshot, then exit without serving.
+if (args.FirstOrDefault() == CatalogueSeedCommand.Name)
+{
+    Environment.ExitCode = await CatalogueSeedCommand.RunAsync(app.Services, args[1..]);
+    return;
 }
 
 // Apply migrations on startup if configured (Development or Staging)

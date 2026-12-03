@@ -3,6 +3,7 @@ using Masar.Infrastructure.BackgroundJobs;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
 using Masar.Infrastructure.Persistence.Repositories;
+using Masar.Infrastructure.Persistence.Seeding;
 using Masar.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -37,6 +38,7 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<CatalogueSeeder>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IOneTimeTokenService, OneTimeTokenService>();

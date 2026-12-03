@@ -20,6 +20,21 @@ public class SkillAlias
             ? throw new ArgumentException("Alias is required.", nameof(alias))
             : new SkillAlias { SkillId = skillId, Alias = alias.Trim(), Source = source };
 
+    /// <summary>Changes spelling or source; the normalized key must stay the same.</summary>
+    public bool Update(string alias, AliasSource source)
+    {
+        if (Normalize(alias) != Normalize(Alias))
+        {
+            throw new ArgumentException("Only casing or spacing may change; add a new alias instead.", nameof(alias));
+        }
+
+        alias = alias.Trim();
+        var changed = Alias != alias || Source != source;
+        Alias = alias;
+        Source = source;
+        return changed;
+    }
+
     /// <summary>The key aliases are unique on: matches the database's lower(trim(alias)).</summary>
     public static string Normalize(string alias) => alias.Trim().ToLowerInvariant();
 }
