@@ -5,7 +5,12 @@ public class Course
 {
     public int Id { get; private set; }
     public string Code { get; private set; } = default!;
+    public const int TitleMaxLength = 200;
+
     public string Title { get; private set; } = default!;
+
+    /// <summary>The official Arabic title, as students know the course.</summary>
+    public string? TitleAr { get; private set; }
     public short CreditHours { get; private set; }
     public short? AcademicYear { get; private set; }
     public short? Term { get; private set; }
@@ -16,6 +21,7 @@ public class Course
     public static Course Create(
         string code,
         string title,
+        string? titleAr,
         short creditHours,
         short? academicYear,
         short? term,
@@ -27,11 +33,17 @@ public class Course
                 ? throw new ArgumentException("Code is required.", nameof(code))
                 : NormalizeCode(code),
         };
-        course.Update(title, creditHours, academicYear, term, isElective);
+        course.Update(title, titleAr, creditHours, academicYear, term, isElective);
         return course;
     }
 
-    public bool Update(string title, short creditHours, short? academicYear, short? term, bool isElective)
+    public bool Update(
+        string title,
+        string? titleAr,
+        short creditHours,
+        short? academicYear,
+        short? term,
+        bool isElective)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
@@ -54,13 +66,16 @@ public class Course
         }
 
         title = title.Trim();
+        titleAr = string.IsNullOrWhiteSpace(titleAr) ? null : titleAr.Trim();
         var changed = Title != title
+            || TitleAr != titleAr
             || CreditHours != creditHours
             || AcademicYear != academicYear
             || Term != term
             || IsElective != isElective;
 
         Title = title;
+        TitleAr = titleAr;
         CreditHours = creditHours;
         AcademicYear = academicYear;
         Term = term;

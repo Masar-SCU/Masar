@@ -1,4 +1,473 @@
 {
   "version": "v1",
-  "courses": []
+  "courses": [
+    {
+      "code": "BSD101",
+      "title": "Calculus",
+      "titleAr": "تفاضل",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD103",
+      "title": "Discrete Mathematics",
+      "titleAr": "رياضيات غير متصلة",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD104",
+      "title": "Linear Algebra",
+      "titleAr": "الجبر الخطي",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD105",
+      "title": "Probability and Statistics",
+      "titleAr": "إحصاء واحتمالات",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD226",
+      "title": "Technical Writing",
+      "titleAr": "الكتابة الفنية",
+      "creditHours": 2,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD101",
+      "title": "Digital Logic Design",
+      "titleAr": "تصميم المنطق الرقمي",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD102",
+      "title": "Fundamentals of Computer Science",
+      "titleAr": "أساسيات علوم الحاسب",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD106",
+      "title": "Programming Fundamentals",
+      "titleAr": "أساسيات البرمجة",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "ISD101",
+      "title": "Fundamentals of Information Systems",
+      "titleAr": "أساسيات نظم المعلومات",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "ISD102",
+      "title": "Introduction to Databases",
+      "titleAr": "مقدمة في قواعد البيانات",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "ISD104",
+      "title": "Systems Analysis and Design",
+      "titleAr": "تحليل وتصميم النظم",
+      "creditHours": 3,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "UNI-112",
+      "title": "English Language",
+      "titleAr": "لغة انجليزية",
+      "creditHours": 2,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "UNI-113",
+      "title": "Societal Issues",
+      "titleAr": "قضايا مجتمعية",
+      "creditHours": 2,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "UNI-114",
+      "title": "Introduction to Quality",
+      "titleAr": "مدخل إلى علم الجودة",
+      "creditHours": 2,
+      "academicYear": 1,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD220",
+      "title": "Stochastic Processes",
+      "titleAr": "العمليات التصادفية",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD222",
+      "title": "Operations Research",
+      "titleAr": "بحوث العمليات",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD227",
+      "title": "Ordinary Differential Equations",
+      "titleAr": "المعادلات التفاضلية العادية",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD228",
+      "title": "Advanced Mathematics",
+      "titleAr": "الرياضيات المتقدمة",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "BSD232",
+      "title": "Physics",
+      "titleAr": "فيزياء",
+      "creditHours": 2,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD221",
+      "title": "Data Structures",
+      "titleAr": "هياكل البيانات",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD223",
+      "title": "Object-Oriented Programming",
+      "titleAr": "البرمجة الشيئية",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD230",
+      "title": "Analysis of Algorithms",
+      "titleAr": "تحليل الخوارزميات",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "ISD224",
+      "title": "Web Programming",
+      "titleAr": "برمجة صفحات الويب",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "ISD229",
+      "title": "E-Business",
+      "titleAr": "الأعمال الإلكترونية",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "TRN-GEN",
+      "title": "Summer Training",
+      "titleAr": "التدريب الصيفي",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD231",
+      "title": "Programming Language Concepts",
+      "titleAr": "مفاهيم لغات البرمجة",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "ISD225",
+      "title": "Information Theory",
+      "titleAr": "نظرية المعلومات",
+      "creditHours": 3,
+      "academicYear": 2,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "CSD331",
+      "title": "Artificial Intelligence",
+      "titleAr": "الذكاء الاصطناعي",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD332",
+      "title": "Computer Architecture",
+      "titleAr": "بناء الحاسب",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD333",
+      "title": "Operating Systems",
+      "titleAr": "نظم التشغيل",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD334",
+      "title": "Digital Image Processing",
+      "titleAr": "معالجة الصور الرقمية",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD335",
+      "title": "Assembly Language",
+      "titleAr": "لغة التجميع",
+      "creditHours": 2,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD336",
+      "title": "Compiler Design",
+      "titleAr": "تصميم المترجمات",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD337",
+      "title": "Computer Graphics",
+      "titleAr": "الرسم بالحاسب",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD338",
+      "title": "Introduction to Computer Networks",
+      "titleAr": "مقدمة في شبكات الحاسب",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD340",
+      "title": "Modeling and Simulation",
+      "titleAr": "النمذجة والمحاكاة",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD341",
+      "title": "Software Engineering",
+      "titleAr": "هندسة البرمجيات",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD342",
+      "title": "Advanced Programming Languages",
+      "titleAr": "لغات البرمجة المتقدمة",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "CSD343",
+      "title": "Digital Signal Processing",
+      "titleAr": "معالجة الإشارات الرقمية",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "ISD335",
+      "title": "Security and Cryptography",
+      "titleAr": "الأمن والتشفير",
+      "creditHours": 3,
+      "academicYear": 3,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "CSD441",
+      "title": "Mobile Communication Systems",
+      "titleAr": "أنظمة الاتصالات المحمولة",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD442",
+      "title": "Neural Networks and Deep Learning",
+      "titleAr": "الشبكات العصبية والتعلم العميق",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD443",
+      "title": "Computer Vision Systems",
+      "titleAr": "نظم الرؤية بالحاسب",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD444",
+      "title": "Distributed Systems",
+      "titleAr": "الأنظمة الموزعة",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD447",
+      "title": "Cloud Computing",
+      "titleAr": "الحوسبة السحابية",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD449-1",
+      "title": "Graduation Project 1",
+      "titleAr": "مشروع التخرج 1",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD449-2",
+      "title": "Graduation Project 2",
+      "titleAr": "مشروع التخرج 2",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD451",
+      "title": "Computer and Network Security",
+      "titleAr": "أمن الحاسبات والشبكات",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": false
+    },
+    {
+      "code": "CSD-445",
+      "title": "Introduction to Machine Learning",
+      "titleAr": "مقدمة في تعلم الآلة",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "CSD448",
+      "title": "Parallel Processing",
+      "titleAr": "المعالجة المتوازية",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "CSD452",
+      "title": "Dynamic Languages",
+      "titleAr": "اللغات الديناميكية",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": true
+    },
+    {
+      "code": "ISD-471",
+      "title": "Data Mining",
+      "titleAr": "التنقيب عن البيانات",
+      "creditHours": 3,
+      "academicYear": 4,
+      "term": null,
+      "isElective": true
+    }
+  ]
 }

@@ -31,5 +31,8 @@ public class SeedSnapshotTests
         seed.Skills.Skills.Should().OnlyContain(s => s.Aliases != null);
         seed.Skills.Skills.SelectMany(s => s.Prerequisites ?? []).Should().NotBeEmpty();
         seed.Assessment.Questions.Should().HaveCount(22);
+        seed.Courses.Courses.Should().HaveCountGreaterThanOrEqualTo(40).And.HaveCountLessThanOrEqualTo(60);
+        seed.Courses.Courses.Should().OnlyContain(c =>
+            !string.IsNullOrWhiteSpace(c.TitleAr) && c.AcademicYear >= 1 && c.AcademicYear <= 4);
     }
 }

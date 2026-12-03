@@ -234,12 +234,12 @@ public sealed class CatalogueSeeder(MasarDbContext db, ILogger<CatalogueSeeder> 
         {
             if (existing.TryGetValue(Course.NormalizeCode(seed.Code), out var course))
             {
-                updated += course.Update(seed.Title, seed.CreditHours, seed.AcademicYear, seed.Term, seed.IsElective) ? 1 : 0;
+                updated += course.Update(seed.Title, seed.TitleAr, seed.CreditHours, seed.AcademicYear, seed.Term, seed.IsElective) ? 1 : 0;
             }
             else
             {
                 db.Courses.Add(Course.Create(
-                    seed.Code, seed.Title, seed.CreditHours, seed.AcademicYear, seed.Term, seed.IsElective));
+                    seed.Code, seed.Title, seed.TitleAr, seed.CreditHours, seed.AcademicYear, seed.Term, seed.IsElective));
                 added++;
             }
         }

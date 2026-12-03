@@ -30,6 +30,7 @@ public sealed record CoursesSeedFile(string Version, IReadOnlyList<CourseSeed> C
 public sealed record CourseSeed(
     string Code,
     string Title,
+    string? TitleAr,
     short CreditHours,
     short? AcademicYear,
     short? Term,

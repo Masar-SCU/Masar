@@ -13,7 +13,7 @@ using Pgvector;
 namespace Masar.Infrastructure.Migrations
 {
     [DbContext(typeof(MasarDbContext))]
-    [Migration("20261203152428_AddProfileAndCatalogue")]
+    [Migration("20261203153946_AddProfileAndCatalogue")]
     partial class AddProfileAndCatalogue
     {
         /// <inheritdoc />
@@ -181,6 +181,10 @@ namespace Masar.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("TitleAr")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 

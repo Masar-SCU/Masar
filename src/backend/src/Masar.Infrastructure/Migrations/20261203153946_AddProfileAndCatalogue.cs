@@ -45,6 +45,7 @@ namespace Masar.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn),
                     Code = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    TitleAr = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     CreditHours = table.Column<short>(type: "smallint", nullable: false),
                     AcademicYear = table.Column<short>(type: "smallint", nullable: true),
                     Term = table.Column<short>(type: "smallint", nullable: true),

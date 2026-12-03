@@ -7,7 +7,7 @@ database can always be rebuilt from them.
 | File | Loads | Notes |
 |---|---|---|
 | `skills.v1.json` | `skills`, `skill_aliases`, `skill_prerequisites`, `skill_relations` | Canonical skills keyed by `slug`, with aliases, prerequisite edges and relations |
-| `courses.v1.json` | `courses` | Faculty course catalogue keyed by `code`. Empty until the department catalogue is supplied |
+| `courses.v1.json` | `courses` | FCI Computer Science study plan keyed by `code`: official Arabic title (`titleAr`) with an English translation (`title`) |
 | `assessment-questions.v1.json` | `assessment_questions` | The 22 Likert items, shown in file order |
 
 ## Loading
