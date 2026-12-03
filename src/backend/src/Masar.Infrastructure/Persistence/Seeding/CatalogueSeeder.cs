@@ -88,11 +88,13 @@ public sealed class CatalogueSeeder(MasarDbContext db, ILogger<CatalogueSeeder> 
             var category = SeedEnum<SkillCategory>.Parse(seed.Category);
             if (existing.Remove(seed.Slug, out var skill))
             {
-                updated += skill.Update(seed.Name, category, seed.Description, seed.TypicalLearningHours) ? 1 : 0;
+                updated += skill.Update(
+                    seed.Name, category, seed.Description, seed.TypicalLearningHours, seed.Esco, seed.Onet) ? 1 : 0;
             }
             else
             {
-                db.Skills.Add(Skill.Create(seed.Slug, seed.Name, category, seed.Description, seed.TypicalLearningHours));
+                db.Skills.Add(Skill.Create(
+                    seed.Slug, seed.Name, category, seed.Description, seed.TypicalLearningHours, seed.Esco, seed.Onet));
                 added++;
             }
         }

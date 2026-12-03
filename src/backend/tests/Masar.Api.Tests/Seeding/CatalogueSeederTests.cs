@@ -42,7 +42,7 @@ public class CatalogueSeederTests
     };
 
     private static CatalogueSeed Seed(params SkillSeed[] skills) => new(
-        new SkillsSeedFile("v1", skills),
+        new SkillsSeedFile("v1", null, skills),
         new CoursesSeedFile("v1", [new CourseSeed("cs 101", "Intro", "مقدمة", 3, 1, 1, false)]),
         new AssessmentSeedFile("v1", Questions()));
 

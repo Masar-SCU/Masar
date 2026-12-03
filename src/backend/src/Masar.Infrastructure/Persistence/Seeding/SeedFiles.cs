@@ -5,7 +5,10 @@ namespace Masar.Infrastructure.Persistence.Seeding;
 
 // Shapes of the frozen v1 snapshot files in /seed. See seed/README.md.
 
-public sealed record SkillsSeedFile(string Version, IReadOnlyList<SkillSeed> Skills);
+public sealed record SkillsSeedFile(string Version, SeedSources? Sources, IReadOnlyList<SkillSeed> Skills);
+
+/// <summary>Taxonomy releases the mappings were made against (docs/04-data-model.md §9).</summary>
+public sealed record SeedSources(string Onet, string Esco);
 
 public sealed record SkillSeed(
     string Slug,
@@ -15,7 +18,9 @@ public sealed record SkillSeed(
     short? TypicalLearningHours,
     IReadOnlyList<AliasSeed>? Aliases,
     IReadOnlyList<PrerequisiteSeed>? Prerequisites,
-    IReadOnlyList<RelationSeed>? Relations);
+    IReadOnlyList<RelationSeed>? Relations,
+    string? Esco = null,
+    string? Onet = null);
 
 public sealed record AliasSeed(string Alias, string Source);
 

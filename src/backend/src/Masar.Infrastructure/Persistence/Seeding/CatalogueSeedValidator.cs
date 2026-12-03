@@ -70,6 +70,8 @@ public static partial class CatalogueSeedValidator
             }
         }
 
+        CheckSourceReferences(skills, errors);
+
         var aliases = new Dictionary<string, string>(StringComparer.Ordinal); // normalized alias -> slug
         var edges = new List<(string Skill, string Prerequisite)>();
         foreach (var skill in skills)
@@ -139,6 +141,44 @@ public static partial class CatalogueSeedValidator
             if (!sorted.IsAcyclic)
             {
                 errors.Add($"Prerequisite cycle: {string.Join(" -> ", sorted.Cycle ?? [])}.");
+            }
+        }
+    }
+
+    public const string EscoSkillPrefix = "http://data.europa.eu/esco/skill/";
+
+    /// <summary>
+    /// A taxonomy concept maps to at most one skill; two skills claiming the same
+    /// ESCO URI or O*NET reference means one of the mappings is wrong.
+    /// </summary>
+    private static void CheckSourceReferences(IReadOnlyList<SkillSeed> skills, List<string> errors)
+    {
+        var esco = new Dictionary<string, string>(StringComparer.Ordinal);
+        var onet = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var skill in skills)
+        {
+            if (skill.Esco is { } uri)
+            {
+                if (!uri.StartsWith(EscoSkillPrefix, StringComparison.Ordinal) || uri.Length > 200)
+                {
+                    errors.Add($"Skill '{skill.Slug}' esco '{uri}' must be an ESCO skill URI ({EscoSkillPrefix}...).");
+                }
+                else if (!esco.TryAdd(uri, skill.Slug))
+                {
+                    errors.Add($"Skill '{skill.Slug}' esco '{uri}' is already mapped to '{esco[uri]}'.");
+                }
+            }
+
+            if (skill.Onet is { } reference)
+            {
+                if (string.IsNullOrWhiteSpace(reference) || reference.Length > 150)
+                {
+                    errors.Add($"Skill '{skill.Slug}' onet reference must be 1-150 characters.");
+                }
+                else if (!onet.TryAdd(reference.Trim(), skill.Slug))
+                {
+                    errors.Add($"Skill '{skill.Slug}' onet '{reference}' is already mapped to '{onet[reference.Trim()]}'.");
+                }
             }
         }
     }

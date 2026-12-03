@@ -7,7 +7,7 @@ namespace Masar.Api.Tests.Seeding;
 public class CatalogueSeedValidatorTests
 {
     private static CatalogueSeed With(IReadOnlyList<SkillSeed> skills, IReadOnlyList<QuestionSeed>? questions = null) => new(
-        new SkillsSeedFile("v1", skills),
+        new SkillsSeedFile("v1", null, skills),
         new CoursesSeedFile("v1", []),
         new AssessmentSeedFile("v1", questions ?? ValidQuestions()));
 
@@ -64,6 +64,23 @@ public class CatalogueSeedValidatorTests
         errors.Should().Contain(e => e.Contains("must be manual, onet or esco"));
         errors.Should().Contain(e => e.Contains("'linux' is not a known skill"));
         errors.Should().Contain(e => e.Contains("itself"));
+    }
+
+    [Fact]
+    public void Validate_FlagsMalformedAndSharedTaxonomyReferences()
+    {
+        const string uri = "http://data.europa.eu/esco/skill/0000";
+        var errors = CatalogueSeedValidator.Validate(With(
+        [
+            Skill("sql", "SQL") with { Esco = uri, Onet = "Structured query language SQL" },
+            Skill("mysql", "MySQL") with { Esco = uri, Onet = "structured query language sql" },
+            Skill("redis", "Redis") with { Esco = "https://example.com/redis" },
+        ]));
+
+        errors.Should().HaveCount(3);
+        errors.Should().Contain(e => e.Contains("esco") && e.Contains("already mapped to 'sql'"));
+        errors.Should().Contain(e => e.Contains("onet") && e.Contains("already mapped to 'sql'"));
+        errors.Should().Contain(e => e.Contains("must be an ESCO skill URI"));
     }
 
     [Fact]

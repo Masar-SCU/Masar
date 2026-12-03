@@ -16,6 +16,15 @@ public class Skill
     public short? TypicalLearningHours { get; private set; }
     public bool IsActive { get; private set; }
 
+    /// <summary>ESCO v1.2 skill concept URI this skill corresponds to, when there is a close one.</summary>
+    public string? EscoUri { get; private set; }
+
+    /// <summary>
+    /// The O*NET 29.0 Technology Skills example name (e.g. "PostgreSQL") or
+    /// Content Model element ID (e.g. "2.B.3.e") this skill corresponds to.
+    /// </summary>
+    public string? OnetReference { get; private set; }
+
     private Skill() { } // EF Core
 
     public static Skill Create(
@@ -23,10 +32,12 @@ public class Skill
         string canonicalName,
         SkillCategory category,
         string? description,
-        short? typicalLearningHours)
+        short? typicalLearningHours,
+        string? escoUri = null,
+        string? onetReference = null)
     {
         var skill = new Skill { Slug = Required(slug, nameof(slug)).ToLowerInvariant() };
-        skill.Update(canonicalName, category, description, typicalLearningHours);
+        skill.Update(canonicalName, category, description, typicalLearningHours, escoUri, onetReference);
         return skill;
     }
 
@@ -35,7 +46,9 @@ public class Skill
         string canonicalName,
         SkillCategory category,
         string? description,
-        short? typicalLearningHours)
+        short? typicalLearningHours,
+        string? escoUri = null,
+        string? onetReference = null)
     {
         if (typicalLearningHours is <= 0)
         {
@@ -43,18 +56,24 @@ public class Skill
         }
 
         canonicalName = Required(canonicalName, nameof(canonicalName));
-        description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        description = Optional(description);
+        escoUri = Optional(escoUri);
+        onetReference = Optional(onetReference);
 
         var changed = CanonicalName != canonicalName
             || Category != category
             || Description != description
             || TypicalLearningHours != typicalLearningHours
+            || EscoUri != escoUri
+            || OnetReference != onetReference
             || !IsActive;
 
         CanonicalName = canonicalName;
         Category = category;
         Description = description;
         TypicalLearningHours = typicalLearningHours;
+        EscoUri = escoUri;
+        OnetReference = onetReference;
         IsActive = true;
         return changed;
     }
@@ -73,6 +92,8 @@ public class Skill
         IsActive = false;
         return true;
     }
+
+    private static string? Optional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string Required(string value, string paramName) =>
         string.IsNullOrWhiteSpace(value)

@@ -29,6 +29,9 @@ public class SkillConfiguration : IEntityTypeConfiguration<Skill>
         builder.ToTable(Table, t => t.HasCheckConstraint(
             "ck_skills_typical_learning_hours", "\"TypicalLearningHours\" > 0"));
         builder.Property(s => s.IsActive).HasDefaultValue(true);
+
+        builder.Property(s => s.EscoUri).HasMaxLength(200);
+        builder.Property(s => s.OnetReference).HasMaxLength(150);
     }
 }
 

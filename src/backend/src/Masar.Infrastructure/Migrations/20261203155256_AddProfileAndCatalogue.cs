@@ -72,6 +72,8 @@ namespace Masar.Infrastructure.Migrations
                     Description = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     TypicalLearningHours = table.Column<short>(type: "smallint", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    EscoUri = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    OnetReference = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
                     NormalizedName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true, computedColumnSql: "lower(trim(\"CanonicalName\"))", stored: true)
                 },
                 constraints: table =>

@@ -1,5 +1,9 @@
 {
   "version": "v1",
+  "sources": {
+    "onet": "O*NET 29.0",
+    "esco": "ESCO v1.2.0"
+  },
   "skills": [
     {
       "slug": "programming-fundamentals",
@@ -7,6 +11,8 @@
       "category": "theory",
       "description": "Variables, control flow, functions and basic input/output in any language.",
       "typicalLearningHours": 40,
+      "esco": "http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97",
+      "onet": "2.B.3.e",
       "aliases": [
         {
           "alias": "Intro to Programming",
@@ -15,6 +21,10 @@
         {
           "alias": "Structured Programming",
           "source": "manual"
+        },
+        {
+          "alias": "Computer Programming",
+          "source": "esco"
         }
       ],
       "prerequisites": [],
@@ -51,10 +61,11 @@
       "category": "theory",
       "description": "Probability, distributions, estimation and hypothesis testing.",
       "typicalLearningHours": 35,
+      "esco": "http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833",
       "aliases": [
         {
           "alias": "Statistics",
-          "source": "manual"
+          "source": "esco"
         },
         {
           "alias": "Probability",
@@ -85,6 +96,7 @@
       "category": "theory",
       "description": "Sorting, searching, recursion, greedy and dynamic programming, and complexity analysis.",
       "typicalLearningHours": 45,
+      "esco": "http://data.europa.eu/esco/skill/54924a2c-daca-40d3-9716-4b38ceb04f38",
       "aliases": [
         {
           "alias": "Algorithm Design",
@@ -113,6 +125,7 @@
       "category": "theory",
       "description": "Classes, encapsulation, inheritance, polymorphism and interfaces.",
       "typicalLearningHours": 30,
+      "esco": "http://data.europa.eu/esco/skill/5b9cde20-f1b9-4adc-bfb3-dbf70b14138d",
       "aliases": [
         {
           "alias": "OOP",
@@ -137,6 +150,7 @@
       "category": "theory",
       "description": "Pure functions, immutability, higher-order functions and composition.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/d31fab87-2a7d-485c-b699-2901ca294b15",
       "aliases": [],
       "prerequisites": [
         {
@@ -167,6 +181,7 @@
       "category": "theory",
       "description": "Processes, threads, scheduling, memory management and file systems.",
       "typicalLearningHours": 35,
+      "esco": "http://data.europa.eu/esco/skill/f9a6f35b-01a7-40c9-8b61-b6ee46f97272",
       "aliases": [
         {
           "alias": "Operating System Concepts",
@@ -215,6 +230,7 @@
       "category": "theory",
       "description": "Threads, locks, async programming, race conditions and deadlocks.",
       "typicalLearningHours": 25,
+      "esco": "http://data.europa.eu/esco/skill/25b291b5-8245-4d9d-b391-86a8a31d7109",
       "aliases": [
         {
           "alias": "Multithreading",
@@ -226,6 +242,10 @@
         },
         {
           "alias": "Asynchronous Programming",
+          "source": "manual"
+        },
+        {
+          "alias": "Concurrent Programming",
           "source": "manual"
         }
       ],
@@ -247,7 +267,13 @@
       "category": "theory",
       "description": "Consistency, replication, partitioning and failure in multi-machine systems.",
       "typicalLearningHours": 35,
-      "aliases": [],
+      "esco": "http://data.europa.eu/esco/skill/897b393f-e7e0-4248-a40d-d77119694e83",
+      "aliases": [
+        {
+          "alias": "Distributed Computing",
+          "source": "esco"
+        }
+      ],
       "prerequisites": [
         {
           "skill": "computer-networks",
@@ -266,7 +292,13 @@
       "category": "theory",
       "description": "Hashing, symmetric and public-key encryption, signatures and TLS basics.",
       "typicalLearningHours": 20,
-      "aliases": [],
+      "esco": "http://data.europa.eu/esco/skill/d32db06e-bd06-4415-a7ab-1b0ee68caa9a",
+      "aliases": [
+        {
+          "alias": "ICT encryption",
+          "source": "esco"
+        }
+      ],
       "prerequisites": [
         {
           "skill": "discrete-mathematics",
@@ -300,6 +332,7 @@
       "category": "theory",
       "description": "Reusable object-oriented solutions such as factory, strategy, observer and adapter.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/2b7a79e5-84d8-4880-be66-3d9bb05bea17",
       "aliases": [
         {
           "alias": "Software Design Patterns",
@@ -320,6 +353,7 @@
       "category": "theory",
       "description": "Layering, clean and hexagonal architecture, modularity and architectural trade-offs.",
       "typicalLearningHours": 25,
+      "esco": "http://data.europa.eu/esco/skill/2450c3b3-e78e-435b-b84d-e05d984e71dc",
       "aliases": [
         {
           "alias": "Architecture Patterns",
@@ -340,6 +374,7 @@
       "category": "theory",
       "description": "Supervised and unsupervised learning, model evaluation and feature engineering.",
       "typicalLearningHours": 50,
+      "esco": "http://data.europa.eu/esco/skill/3a2d5b45-56e4-4f5a-a55a-4a4a65afdc43",
       "aliases": [
         {
           "alias": "ML",
@@ -368,6 +403,7 @@
       "category": "theory",
       "description": "Neural networks, backpropagation, CNNs, RNNs and transformers.",
       "typicalLearningHours": 45,
+      "esco": "http://data.europa.eu/esco/skill/ecc4552a-92c5-4222-b18d-faf5ac841080",
       "aliases": [
         {
           "alias": "Neural Networks",
@@ -393,6 +429,7 @@
       "category": "theory",
       "description": "Text processing, embeddings and language models.",
       "typicalLearningHours": 35,
+      "esco": "http://data.europa.eu/esco/skill/fff0e2cd-d0bd-4b02-9daf-158b79d9688a",
       "aliases": [
         {
           "alias": "NLP",
@@ -418,6 +455,7 @@
       "category": "theory",
       "description": "Image processing, feature extraction and visual recognition models.",
       "typicalLearningHours": 35,
+      "esco": "http://data.europa.eu/esco/skill/7b0d5000-00da-4864-b776-6de49a87a669",
       "aliases": [],
       "prerequisites": [
         {
@@ -438,6 +476,7 @@
       "category": "theory",
       "description": "Confidentiality, integrity, availability, threats and common controls.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44",
       "aliases": [
         {
           "alias": "Cybersecurity Fundamentals",
@@ -446,6 +485,10 @@
         {
           "alias": "InfoSec",
           "source": "manual"
+        },
+        {
+          "alias": "Cyber Security",
+          "source": "esco"
         }
       ],
       "prerequisites": [
@@ -462,6 +505,8 @@
       "category": "language",
       "description": "General-purpose language used for scripting, web back ends and data work.",
       "typicalLearningHours": 40,
+      "esco": "http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d",
+      "onet": "Python",
       "aliases": [
         {
           "alias": "Python 3",
@@ -486,6 +531,8 @@
       "category": "language",
       "description": "Statically typed object-oriented language for back-end and Android development.",
       "typicalLearningHours": 45,
+      "esco": "http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389",
+      "onet": "Oracle Java",
       "aliases": [
         {
           "alias": "Java (computer programming)",
@@ -494,6 +541,10 @@
         {
           "alias": "Java SE",
           "source": "manual"
+        },
+        {
+          "alias": "Oracle Java",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -510,6 +561,8 @@
       "category": "language",
       "description": "Microsoft's statically typed object-oriented language for .NET.",
       "typicalLearningHours": 40,
+      "esco": "http://data.europa.eu/esco/skill/4c016b68-4116-468c-9dc6-42710c239e4a",
+      "onet": "C#",
       "aliases": [
         {
           "alias": "C Sharp",
@@ -534,6 +587,7 @@
       "category": "language",
       "description": "Low-level systems language with manual memory management.",
       "typicalLearningHours": 35,
+      "onet": "C",
       "aliases": [
         {
           "alias": "C programming",
@@ -541,7 +595,7 @@
         },
         {
           "alias": "ANSI C",
-          "source": "manual"
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -558,6 +612,8 @@
       "category": "language",
       "description": "Systems language combining C-level control with object-oriented and generic programming.",
       "typicalLearningHours": 45,
+      "esco": "http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f",
+      "onet": "C++",
       "aliases": [
         {
           "alias": "CPP",
@@ -586,6 +642,8 @@
       "category": "language",
       "description": "The language of the web browser, also used on servers through Node.js.",
       "typicalLearningHours": 40,
+      "esco": "http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7",
+      "onet": "JavaScript",
       "aliases": [
         {
           "alias": "JS",
@@ -614,6 +672,8 @@
       "category": "language",
       "description": "JavaScript with a static type system.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68",
+      "onet": "TypeScript",
       "aliases": [
         {
           "alias": "TS",
@@ -639,6 +699,7 @@
       "category": "language",
       "description": "Concise JVM language and the preferred language for Android.",
       "typicalLearningHours": 30,
+      "onet": "Kotlin",
       "aliases": [],
       "prerequisites": [
         {
@@ -658,6 +719,8 @@
       "category": "language",
       "description": "Apple's language for iOS and macOS development.",
       "typicalLearningHours": 30,
+      "esco": "http://data.europa.eu/esco/skill/be80acfc-b6f2-4411-9b8d-b19d9cd2556a",
+      "onet": "Swift",
       "aliases": [
         {
           "alias": "Swift (computer programming)",
@@ -678,6 +741,7 @@
       "category": "language",
       "description": "Compiled language with built-in concurrency, common in cloud tooling.",
       "typicalLearningHours": 30,
+      "onet": "Go",
       "aliases": [
         {
           "alias": "Golang",
@@ -698,10 +762,15 @@
       "category": "language",
       "description": "Systems language with memory safety guaranteed at compile time.",
       "typicalLearningHours": 45,
+      "onet": "Rust programming language",
       "aliases": [
         {
           "alias": "Rust lang",
           "source": "manual"
+        },
+        {
+          "alias": "Rust programming language",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -718,6 +787,8 @@
       "category": "language",
       "description": "Language and environment for statistical computing.",
       "typicalLearningHours": 30,
+      "esco": "http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b",
+      "onet": "R",
       "aliases": [
         {
           "alias": "R programming",
@@ -746,10 +817,16 @@
       "category": "language",
       "description": "Server-side scripting language widely used for web applications.",
       "typicalLearningHours": 30,
+      "esco": "http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f",
+      "onet": "PHP",
       "aliases": [
         {
           "alias": "PHP 8",
           "source": "manual"
+        },
+        {
+          "alias": "Hypertext preprocessor PHP",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -781,10 +858,16 @@
       "category": "language",
       "description": "Querying and modifying relational data: joins, aggregation, subqueries.",
       "typicalLearningHours": 30,
+      "esco": "http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742",
+      "onet": "Structured query language SQL",
       "aliases": [
         {
           "alias": "Structured Query Language",
           "source": "manual"
+        },
+        {
+          "alias": "Structured query language SQL",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -801,10 +884,15 @@
       "category": "language",
       "description": "Markup for the structure and semantics of web pages.",
       "typicalLearningHours": 15,
+      "onet": "Hypertext markup language HTML",
       "aliases": [
         {
           "alias": "HTML5",
           "source": "manual"
+        },
+        {
+          "alias": "Hypertext markup language HTML",
+          "source": "onet"
         }
       ],
       "prerequisites": [],
@@ -816,6 +904,8 @@
       "category": "language",
       "description": "Styling and layout for web pages, including flexbox and grid.",
       "typicalLearningHours": 25,
+      "esco": "http://data.europa.eu/esco/skill/e5d1f825-60ed-4bdd-872a-e748c387f777",
+      "onet": "Cascading style sheets CSS",
       "aliases": [
         {
           "alias": "CSS3",
@@ -824,6 +914,10 @@
         {
           "alias": "Cascading Style Sheets",
           "source": "manual"
+        },
+        {
+          "alias": "Cascading style sheets CSS",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -840,6 +934,7 @@
       "category": "language",
       "description": "Shell scripting to automate tasks on Unix-like systems.",
       "typicalLearningHours": 15,
+      "onet": "Bash",
       "aliases": [
         {
           "alias": "Shell scripting",
@@ -850,8 +945,8 @@
           "source": "manual"
         },
         {
-          "alias": "Unix shell",
-          "source": "manual"
+          "alias": "UNIX Shell",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -873,6 +968,7 @@
       "category": "framework",
       "description": "Microsoft's cross-platform runtime and libraries for C# applications.",
       "typicalLearningHours": 30,
+      "onet": "Microsoft .NET Framework",
       "aliases": [
         {
           "alias": "dotnet",
@@ -885,6 +981,10 @@
         {
           "alias": ".NET Framework",
           "source": "manual"
+        },
+        {
+          "alias": "Microsoft .NET Framework",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -901,14 +1001,24 @@
       "category": "framework",
       "description": "Framework for building web APIs and web apps on .NET.",
       "typicalLearningHours": 35,
+      "esco": "http://data.europa.eu/esco/skill/56a7f561-1d55-43c9-9cd7-36a0a9bc6c50",
+      "onet": "Microsoft ASP.NET Core MVC",
       "aliases": [
         {
           "alias": "ASP.NET",
-          "source": "manual"
+          "source": "esco"
         },
         {
           "alias": "ASP.NET Web API",
           "source": "manual"
+        },
+        {
+          "alias": "Microsoft ASP.NET",
+          "source": "onet"
+        },
+        {
+          "alias": "Microsoft ASP.NET Core MVC",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -967,6 +1077,7 @@
       "category": "framework",
       "description": "Java framework for production-ready web services.",
       "typicalLearningHours": 40,
+      "onet": "Spring Boot",
       "aliases": [
         {
           "alias": "Spring",
@@ -974,7 +1085,7 @@
         },
         {
           "alias": "Spring Framework",
-          "source": "manual"
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -1000,6 +1111,7 @@
       "category": "framework",
       "description": "Batteries-included Python web framework.",
       "typicalLearningHours": 30,
+      "onet": "Django",
       "aliases": [],
       "prerequisites": [
         {
@@ -1024,6 +1136,7 @@
       "category": "framework",
       "description": "Lightweight Python web framework.",
       "typicalLearningHours": 15,
+      "onet": "Flask",
       "aliases": [],
       "prerequisites": [
         {
@@ -1076,6 +1189,7 @@
       "category": "framework",
       "description": "JavaScript runtime for servers and tooling.",
       "typicalLearningHours": 25,
+      "onet": "Node.js",
       "aliases": [
         {
           "alias": "Node",
@@ -1162,6 +1276,7 @@
       "category": "framework",
       "description": "Component-based library for building user interfaces.",
       "typicalLearningHours": 35,
+      "onet": "React",
       "aliases": [
         {
           "alias": "React.js",
@@ -1219,10 +1334,16 @@
       "category": "framework",
       "description": "TypeScript framework for large single-page applications.",
       "typicalLearningHours": 40,
+      "esco": "http://data.europa.eu/esco/skill/1ffac4ac-fda7-407d-8ed1-ca8f4a8dc146",
+      "onet": "Google Angular",
       "aliases": [
         {
           "alias": "Angular 2+",
           "source": "manual"
+        },
+        {
+          "alias": "Google Angular",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -1248,6 +1369,7 @@
       "category": "framework",
       "description": "Progressive JavaScript framework for user interfaces.",
       "typicalLearningHours": 25,
+      "onet": "Vue.js",
       "aliases": [
         {
           "alias": "Vue",
@@ -1314,6 +1436,7 @@
       "category": "framework",
       "description": "Builds native mobile apps with React.",
       "typicalLearningHours": 30,
+      "onet": "React Native",
       "aliases": [],
       "prerequisites": [
         {
@@ -1358,10 +1481,15 @@
       "category": "framework",
       "description": "Building native Android apps with the Android SDK and Jetpack.",
       "typicalLearningHours": 50,
+      "onet": "Google Android",
       "aliases": [
         {
           "alias": "Android",
           "source": "manual"
+        },
+        {
+          "alias": "Google Android",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -1378,10 +1506,15 @@
       "category": "framework",
       "description": "Building native iOS apps with SwiftUI and UIKit.",
       "typicalLearningHours": 50,
+      "onet": "Apple iOS",
       "aliases": [
         {
           "alias": "iOS",
           "source": "manual"
+        },
+        {
+          "alias": "Apple iOS",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -1398,6 +1531,7 @@
       "category": "framework",
       "description": "Numerical arrays and vectorised computation in Python.",
       "typicalLearningHours": 10,
+      "onet": "NumPy",
       "aliases": [],
       "prerequisites": [
         {
@@ -1418,6 +1552,7 @@
       "category": "framework",
       "description": "Tabular data manipulation and analysis in Python.",
       "typicalLearningHours": 20,
+      "onet": "pandas",
       "aliases": [],
       "prerequisites": [
         {
@@ -1442,6 +1577,7 @@
       "category": "framework",
       "description": "Classical machine-learning algorithms for Python.",
       "typicalLearningHours": 20,
+      "onet": "Scikit-learn",
       "aliases": [
         {
           "alias": "sklearn",
@@ -1475,6 +1611,7 @@
       "category": "framework",
       "description": "Google's deep-learning framework.",
       "typicalLearningHours": 30,
+      "onet": "TensorFlow",
       "aliases": [],
       "prerequisites": [
         {
@@ -1494,6 +1631,7 @@
       "category": "framework",
       "description": "Deep-learning framework with dynamic computation graphs.",
       "typicalLearningHours": 30,
+      "onet": "PyTorch",
       "aliases": [],
       "prerequisites": [
         {
@@ -1518,6 +1656,7 @@
       "category": "framework",
       "description": "Distributed engine for large-scale data processing.",
       "typicalLearningHours": 30,
+      "onet": "Apache Spark",
       "aliases": [
         {
           "alias": "Spark",
@@ -1525,7 +1664,7 @@
         },
         {
           "alias": "PySpark",
-          "source": "manual"
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -1623,6 +1762,8 @@
       "category": "database",
       "description": "Open-source relational database with rich SQL and extensions.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996",
+      "onet": "PostgreSQL",
       "aliases": [
         {
           "alias": "Postgres",
@@ -1660,6 +1801,8 @@
       "category": "database",
       "description": "Popular open-source relational database.",
       "typicalLearningHours": 15,
+      "esco": "http://data.europa.eu/esco/skill/4da171e5-779c-4983-a76f-91c16751e99f",
+      "onet": "MySQL",
       "aliases": [],
       "prerequisites": [
         {
@@ -1680,10 +1823,12 @@
       "category": "database",
       "description": "Microsoft's relational database and its T-SQL dialect.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/c062bab3-3ea0-4291-9220-a2d8fef4bead",
+      "onet": "Microsoft SQL Server",
       "aliases": [
         {
           "alias": "SQL Server",
-          "source": "manual"
+          "source": "esco"
         },
         {
           "alias": "MSSQL",
@@ -1713,6 +1858,7 @@
       "category": "database",
       "description": "Embedded, file-based relational database.",
       "typicalLearningHours": 5,
+      "onet": "SQLite",
       "aliases": [],
       "prerequisites": [
         {
@@ -1733,6 +1879,7 @@
       "category": "database",
       "description": "Document-oriented NoSQL database.",
       "typicalLearningHours": 15,
+      "onet": "MongoDB",
       "aliases": [
         {
           "alias": "Mongo",
@@ -1748,6 +1895,7 @@
       "category": "database",
       "description": "In-memory key-value store used for caching and queues.",
       "typicalLearningHours": 10,
+      "onet": "Redis",
       "aliases": [],
       "prerequisites": [],
       "relations": []
@@ -1758,6 +1906,7 @@
       "category": "database",
       "description": "Distributed search and analytics engine.",
       "typicalLearningHours": 15,
+      "onet": "Elasticsearch",
       "aliases": [
         {
           "alias": "Elastic Search",
@@ -1773,6 +1922,8 @@
       "category": "database",
       "description": "Data modelling, normalization, indexing and query performance.",
       "typicalLearningHours": 25,
+      "esco": "http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511",
+      "onet": "Database design software",
       "aliases": [
         {
           "alias": "Data Modeling",
@@ -1801,6 +1952,7 @@
       "category": "tooling",
       "description": "Distributed version control: commits, branches, merges and rebases.",
       "typicalLearningHours": 10,
+      "onet": "Git",
       "aliases": [
         {
           "alias": "Git version control",
@@ -1821,6 +1973,7 @@
       "category": "tooling",
       "description": "Hosting for Git repositories with pull requests and issues.",
       "typicalLearningHours": 5,
+      "onet": "GitHub",
       "aliases": [],
       "prerequisites": [
         {
@@ -1841,6 +1994,7 @@
       "category": "tooling",
       "description": "Using Linux from the command line: files, permissions, processes and packages.",
       "typicalLearningHours": 20,
+      "onet": "Linux",
       "aliases": [
         {
           "alias": "GNU/Linux",
@@ -1860,6 +2014,7 @@
       "category": "tooling",
       "description": "Packaging and running applications in containers.",
       "typicalLearningHours": 20,
+      "onet": "Docker",
       "aliases": [
         {
           "alias": "Docker containers",
@@ -1884,6 +2039,7 @@
       "category": "tooling",
       "description": "Orchestrating containers across a cluster.",
       "typicalLearningHours": 40,
+      "onet": "Kubernetes",
       "aliases": [
         {
           "alias": "K8s",
@@ -1909,6 +2065,7 @@
       "category": "tooling",
       "description": "Automated build, test and deployment pipelines.",
       "typicalLearningHours": 15,
+      "onet": "Continuous integration software",
       "aliases": [
         {
           "alias": "Continuous Integration",
@@ -1973,10 +2130,16 @@
       "category": "tooling",
       "description": "Self-hosted automation server for CI/CD.",
       "typicalLearningHours": 10,
+      "esco": "http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da",
+      "onet": "Jenkins CI",
       "aliases": [
         {
           "alias": "Jenkins CI",
           "source": "onet"
+        },
+        {
+          "alias": "Jenkins (tools for software configuration management)",
+          "source": "esco"
         }
       ],
       "prerequisites": [
@@ -1998,10 +2161,15 @@
       "category": "tooling",
       "description": "Infrastructure as code across cloud providers.",
       "typicalLearningHours": 20,
+      "onet": "IBM Terraform",
       "aliases": [
         {
           "alias": "HashiCorp Terraform",
           "source": "manual"
+        },
+        {
+          "alias": "IBM Terraform",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -2018,10 +2186,16 @@
       "category": "tooling",
       "description": "Agentless configuration management and automation.",
       "typicalLearningHours": 15,
+      "esco": "http://data.europa.eu/esco/skill/6f8a40d6-f9ce-43ec-a72f-d4213a53f3ed",
+      "onet": "Ansible software",
       "aliases": [
         {
           "alias": "Red Hat Ansible",
           "source": "manual"
+        },
+        {
+          "alias": "Ansible software",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -2057,6 +2231,7 @@
       "category": "tooling",
       "description": "Distributed event streaming platform.",
       "typicalLearningHours": 20,
+      "onet": "Apache Kafka",
       "aliases": [
         {
           "alias": "Kafka",
@@ -2077,6 +2252,7 @@
       "category": "tooling",
       "description": "Message broker for asynchronous communication between services.",
       "typicalLearningHours": 10,
+      "onet": "RabbitMQ",
       "aliases": [],
       "prerequisites": [
         {
@@ -2097,6 +2273,7 @@
       "category": "tooling",
       "description": "Collaborative interface design and prototyping tool.",
       "typicalLearningHours": 10,
+      "onet": "Figma",
       "aliases": [],
       "prerequisites": [
         {
@@ -2112,6 +2289,7 @@
       "category": "tooling",
       "description": "Spreadsheets, formulas and pivot tables for data work.",
       "typicalLearningHours": 10,
+      "onet": "Microsoft Excel",
       "aliases": [
         {
           "alias": "Excel",
@@ -2131,10 +2309,11 @@
       "category": "tooling",
       "description": "Microsoft's business intelligence and dashboard tool.",
       "typicalLearningHours": 15,
+      "onet": "Microsoft Power BI",
       "aliases": [
         {
           "alias": "Microsoft Power BI",
-          "source": "manual"
+          "source": "onet"
         },
         {
           "alias": "PowerBI",
@@ -2155,6 +2334,7 @@
       "category": "tooling",
       "description": "Interactive data visualisation and dashboard tool.",
       "typicalLearningHours": 15,
+      "onet": "Tableau",
       "aliases": [],
       "prerequisites": [
         {
@@ -2175,10 +2355,15 @@
       "category": "cloud",
       "description": "IaaS, PaaS, SaaS, regions, pricing and the shared responsibility model.",
       "typicalLearningHours": 15,
+      "esco": "http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0",
       "aliases": [
         {
           "alias": "Cloud Computing",
           "source": "manual"
+        },
+        {
+          "alias": "Cloud Technologies",
+          "source": "esco"
         }
       ],
       "prerequisites": [
@@ -2199,10 +2384,15 @@
       "category": "cloud",
       "description": "Amazon's cloud platform: compute, storage, networking and managed services.",
       "typicalLearningHours": 40,
+      "onet": "Amazon Web Services AWS software",
       "aliases": [
         {
           "alias": "AWS",
           "source": "manual"
+        },
+        {
+          "alias": "Amazon Web Services AWS software",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -2219,10 +2409,15 @@
       "category": "cloud",
       "description": "Microsoft's cloud platform.",
       "typicalLearningHours": 40,
+      "onet": "Microsoft Azure software",
       "aliases": [
         {
           "alias": "Azure",
           "source": "manual"
+        },
+        {
+          "alias": "Microsoft Azure software",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -2244,6 +2439,7 @@
       "category": "cloud",
       "description": "Google's cloud platform.",
       "typicalLearningHours": 40,
+      "onet": "Google Cloud software",
       "aliases": [
         {
           "alias": "GCP",
@@ -2252,6 +2448,10 @@
         {
           "alias": "Google Cloud",
           "source": "manual"
+        },
+        {
+          "alias": "Google Cloud software",
+          "source": "onet"
         }
       ],
       "prerequisites": [
@@ -2354,6 +2554,7 @@
       "category": "practice",
       "description": "Query language and runtime for client-driven APIs.",
       "typicalLearningHours": 15,
+      "onet": "GraphQL",
       "aliases": [],
       "prerequisites": [
         {
@@ -2402,6 +2603,7 @@
       "category": "practice",
       "description": "OWASP Top 10: injection, XSS, CSRF and secure coding practices.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/902fb91c-3113-4004-9b4f-79aa86b638b7",
       "aliases": [
         {
           "alias": "OWASP Top 10",
@@ -2445,6 +2647,7 @@
       "category": "practice",
       "description": "Authorised attack simulation to find and report vulnerabilities.",
       "typicalLearningHours": 40,
+      "onet": "Penetration testing software",
       "aliases": [
         {
           "alias": "Pentesting",
@@ -2477,6 +2680,8 @@
       "category": "practice",
       "description": "Writing fast, isolated automated tests for individual units of code.",
       "typicalLearningHours": 15,
+      "esco": "http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899",
+      "onet": "Unit testing software",
       "aliases": [
         {
           "alias": "Unit Tests",
@@ -2497,6 +2702,8 @@
       "category": "practice",
       "description": "Testing components together against real dependencies.",
       "typicalLearningHours": 15,
+      "esco": "http://data.europa.eu/esco/skill/ea412de3-9d7a-4943-8d8c-c6d3c7495d0e",
+      "onet": "Integration testing software",
       "aliases": [],
       "prerequisites": [
         {
@@ -2541,6 +2748,8 @@
       "category": "practice",
       "description": "Reproducing, isolating and fixing defects with debuggers and logs.",
       "typicalLearningHours": 10,
+      "esco": "http://data.europa.eu/esco/skill/2522a6ce-3202-4ac8-9f5b-b9cb5a3a83a1",
+      "onet": "Debugging software",
       "aliases": [],
       "prerequisites": [
         {
@@ -2571,6 +2780,7 @@
       "category": "practice",
       "description": "Reviewing and responding to review of changes through pull requests.",
       "typicalLearningHours": 5,
+      "esco": "http://data.europa.eu/esco/skill/9d1b08b3-ba1e-41f6-a466-1ac1e62eb5f0",
       "aliases": [],
       "prerequisites": [
         {
@@ -2586,6 +2796,7 @@
       "category": "practice",
       "description": "Iterative delivery with sprints, backlogs and retrospectives.",
       "typicalLearningHours": 8,
+      "esco": "http://data.europa.eu/esco/skill/dba46f87-0831-49cd-a1c7-340a653c0221",
       "aliases": [
         {
           "alias": "Scrum",
@@ -2594,6 +2805,10 @@
         {
           "alias": "Agile methodologies",
           "source": "manual"
+        },
+        {
+          "alias": "Agile development",
+          "source": "esco"
         }
       ],
       "prerequisites": [],
@@ -2605,6 +2820,7 @@
       "category": "practice",
       "description": "Splitting systems into independently deployable services.",
       "typicalLearningHours": 25,
+      "onet": "Microservices Architecture",
       "aliases": [
         {
           "alias": "Microservices",
@@ -2633,6 +2849,7 @@
       "category": "practice",
       "description": "Designing scalable systems: caching, queues, load balancing and data stores.",
       "typicalLearningHours": 30,
+      "esco": "http://data.europa.eu/esco/skill/fae27053-8924-4bfd-b565-c9fe502044c9",
       "aliases": [],
       "prerequisites": [
         {
@@ -2700,6 +2917,7 @@
       "category": "practice",
       "description": "Building interfaces usable by everyone, following WCAG.",
       "typicalLearningHours": 10,
+      "esco": "http://data.europa.eu/esco/skill/3e23db60-0c3d-498a-a6ac-ffbed0ecb033",
       "aliases": [
         {
           "alias": "WCAG",
@@ -2747,6 +2965,8 @@
       "category": "practice",
       "description": "Choosing and building charts that communicate data honestly.",
       "typicalLearningHours": 15,
+      "esco": "http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389",
+      "onet": "Data visualization software",
       "aliases": [
         {
           "alias": "Data Visualisation",
@@ -2767,6 +2987,7 @@
       "category": "practice",
       "description": "Extracting, transforming and loading data between systems.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/9d0d89be-bffa-4393-b6f6-8d05bea49051",
       "aliases": [
         {
           "alias": "ETL",
@@ -2795,10 +3016,12 @@
       "category": "practice",
       "description": "Dimensional modelling and analytical data stores.",
       "typicalLearningHours": 20,
+      "esco": "http://data.europa.eu/esco/skill/3ec2e4d6-7000-4905-bf1a-c5b1679416de",
+      "onet": "Data warehouse software",
       "aliases": [
         {
           "alias": "Data Warehouse",
-          "source": "manual"
+          "source": "esco"
         },
         {
           "alias": "DWH",
@@ -2841,6 +3064,7 @@
       "name": "Communication",
       "category": "soft",
       "description": "Explaining technical ideas clearly to technical and non-technical audiences.",
+      "esco": "http://data.europa.eu/esco/skill/15d76317-c71a-4fa2-aadc-2ecc34e627b7",
       "aliases": [
         {
           "alias": "Communication Skills",
@@ -2855,6 +3079,7 @@
       "name": "Teamwork",
       "category": "soft",
       "description": "Collaborating effectively within a team.",
+      "esco": "http://data.europa.eu/esco/skill/a5b0cd5c-e13a-4ab3-8d93-4d242adcfb01",
       "aliases": [
         {
           "alias": "Collaboration",
@@ -2869,10 +3094,16 @@
       "name": "Problem Solving",
       "category": "soft",
       "description": "Breaking down unfamiliar problems and reasoning to a solution.",
+      "esco": "http://data.europa.eu/esco/skill/adc6dc11-3376-467b-96c5-9b0a21edc869",
+      "onet": "2.B.2.i",
       "aliases": [
         {
           "alias": "Analytical Problem Solving",
           "source": "manual"
+        },
+        {
+          "alias": "Complex Problem Solving",
+          "source": "onet"
         }
       ],
       "prerequisites": [],
@@ -2883,6 +3114,8 @@
       "name": "Technical Writing",
       "category": "soft",
       "description": "Writing documentation, design docs and clear reports.",
+      "esco": "http://data.europa.eu/esco/skill/941364b9-1375-4add-9889-d67bae99bc8c",
+      "onet": "2.A.1.c",
       "aliases": [
         {
           "alias": "Documentation",
@@ -2897,6 +3130,8 @@
       "name": "Time Management",
       "category": "soft",
       "description": "Planning work and meeting deadlines.",
+      "esco": "http://data.europa.eu/esco/skill/d9013e0e-e937-43d5-ab71-0e917ee882b8",
+      "onet": "2.B.5.a",
       "aliases": [],
       "prerequisites": [],
       "relations": []

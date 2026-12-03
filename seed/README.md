@@ -52,8 +52,22 @@ Enum values are written exactly as the database stores them:
 
 ## Sources and licences
 
-Skills and aliases are curated against the O\*NET 29.0 Technology Skills
-(CC BY 4.0) and ESCO v1.2 skill labels (European Commission). Aliases tagged
-`onet` or `esco` record a label as it appears in that taxonomy; everything else
-is `manual`. See [§9 of the data model](../docs/04-data-model.md#9-seed-data-sources-and-licences)
+Skills are mapped to two taxonomies, recorded per skill and stored on `skills`:
+
+- `onet`: an [O\*NET 29.0](https://www.onetcenter.org/database.html) Technology
+  Skills example name (`PostgreSQL`, `Oracle Java`), or a Content Model element
+  ID for skills O\*NET models that way (`2.B.3.e` Programming,
+  `2.B.2.i` Complex Problem Solving). Licence: CC BY 4.0.
+- `esco`: the URI of the closest [ESCO v1.2.0](https://esco.ec.europa.eu/) skill
+  concept. Only exact or near-exact concepts are recorded; a broader concept
+  (Docker to "manage ICT virtualisation environments") is left unmapped.
+
+Each concept maps to at most one skill, which the loader enforces. Source
+labels that differ from the canonical name and read as nouns are kept as
+aliases tagged `onet` or `esco`; all other aliases are `manual`.
+
+About three quarters of the skills are mapped. The rest are either newer tools
+neither taxonomy lists yet (NestJS, FastAPI, GitHub Actions, MLOps) or CS
+concepts ESCO does not model (Data Structures, Computer Networks); they are
+curated by hand. See [§9 of the data model](../docs/04-data-model.md#9-seed-data-sources-and-licences)
 for attribution duties.
