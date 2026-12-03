@@ -1,5 +1,6 @@
 using System.Reflection;
 using Masar.Domain.Entities;
+using Masar.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Masar.Infrastructure.Persistence;
@@ -37,6 +38,15 @@ public class MasarDbContext : DbContext
         // automatically — adding a new entity later means adding a
         // configuration file, not editing this method.
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // Pgvector types exist only for Npgsql. Other providers (the in-memory
+        // test database) keep the plain float[] they can store.
+        if (Database.IsNpgsql())
+        {
+            modelBuilder.Entity<SkillEmbedding>()
+                .Property(e => e.Embedding)
+                .HasEmbeddingConversion(SkillEmbedding.Dimensions);
+        }
 
         base.OnModelCreating(modelBuilder);
     }

@@ -111,7 +111,8 @@ public class SkillEmbeddingConfiguration : IEntityTypeConfiguration<SkillEmbeddi
         builder.ToTable("skill_embeddings");
         builder.HasKey(e => e.SkillId);
 
-        builder.Property(e => e.Embedding).HasEmbeddingConversion(SkillEmbedding.Dimensions);
+        // The vector(384) mapping is Npgsql-only; MasarDbContext applies it.
+        builder.Property(e => e.Embedding).IsRequired();
         builder.Property(e => e.ModelName).HasMaxLength(100).IsRequired();
         builder.Property(e => e.ModelVersion).HasMaxLength(50).IsRequired();
         builder.Property(e => e.GeneratedAt).IsRequired();
