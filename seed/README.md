@@ -21,7 +21,7 @@ dotnet run --project src/backend/src/Masar.Api -- seed --dir path/to/seed
 ```
 
 It uses the same connection settings as the API (`DATABASE_URL` or
-`ConnectionStrings:MasarDb`). Re-running is safe: rows are matched on `slug` or
+`ConnectionStrings:MasarDb`) and nothing else: no JWT or CORS settings are needed. Re-running is safe: rows are matched on `slug` or
 `code` and updated in place, all in one transaction. Skills and questions
 removed from a file are deactivated, not deleted, because student data refers
 to them. Aliases that the extraction pipeline adds at runtime are left alone.

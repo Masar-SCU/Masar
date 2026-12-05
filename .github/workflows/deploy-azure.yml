@@ -54,8 +54,6 @@ jobs:
       - name: Load catalogue seed into Neon (unpooled)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
-          Jwt__Secret: ${{ secrets.JWT_SECRET }}
-          Cors__AllowedOrigins__0: https://placeholder.local
         run: |
           dotnet run --project src/backend/src/Masar.Api --configuration Release \
             -- seed --dir "$GITHUB_WORKSPACE/seed"

@@ -66,6 +66,16 @@ if (!string.IsNullOrEmpty(portEnv) && string.IsNullOrEmpty(Environment.GetEnviro
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// `dotnet run -- seed`: load the catalogue snapshot, then exit without serving.
+// Placed before the web stack is configured because seeding needs only the
+// database: no Jwt:Secret or Cors:AllowedOrigins required.
+if (args.FirstOrDefault() == CatalogueSeedCommand.Name)
+{
+    await using var seedHost = builder.Build();
+    Environment.ExitCode = await CatalogueSeedCommand.RunAsync(seedHost.Services, args[1..]);
+    return;
+}
+
 // ---- MVC / OpenAPI ----
 builder
     .Services.AddControllers()
@@ -342,13 +352,6 @@ if (!app.Environment.IsDevelopment() && !emailOptions.IsBrevo)
         "Email:Provider is '{Provider}': verification and password-reset emails will NOT be delivered. " +
         "Set Email:Provider=Brevo with Email:ApiKey, Email:FromAddress and Email:AppBaseUrl (R-25).",
         emailOptions.Provider);
-}
-
-// `dotnet run -- seed`: load the catalogue snapshot, then exit without serving.
-if (args.FirstOrDefault() == CatalogueSeedCommand.Name)
-{
-    Environment.ExitCode = await CatalogueSeedCommand.RunAsync(app.Services, args[1..]);
-    return;
 }
 
 // Apply migrations on startup if configured (Development or Staging)
