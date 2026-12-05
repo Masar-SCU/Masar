@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Masar mascot cold-start loading">
+  <title>Masar mascot — Cold-Start Loading</title>
+  <g stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="120" cy="120" r="104" fill="none" stroke="#E2E8F0" stroke-width="8"/>
+    <path d="M120 16 a104 104 0 0 1 90 52" fill="none" stroke="#0D9488" stroke-width="8"/>
+    <ellipse cx="120" cy="132" rx="58" ry="62" fill="#0D9488"/>
+    <ellipse cx="120" cy="150" rx="38" ry="38" fill="#14B8A6" stroke="none"/>
+    <path d="M78 102 Q120 82 162 102 L158 116 Q120 100 82 116 Z" fill="#D97706"/>
+    <circle cx="102" cy="124" r="10" fill="#FFFFFF"/>
+    <circle cx="138" cy="124" r="10" fill="#FFFFFF"/>
+    <circle cx="104" cy="126" r="4" fill="#0F172A" stroke="none"/>
+    <circle cx="136" cy="126" r="4" fill="#0F172A" stroke="none"/>
+    <path d="M110 150 Q120 158 130 150" fill="none"/>
+    <ellipse cx="96" cy="192" rx="15" ry="8" fill="#0F766E"/>
+    <ellipse cx="144" cy="192" rx="15" ry="8" fill="#0F766E"/>
+    <g fill="#D97706" stroke="none">
+      <circle cx="206" cy="150" r="5"/>
+      <circle cx="34" cy="150" r="5"/>
+    </g>
+  </g>
+</svg>

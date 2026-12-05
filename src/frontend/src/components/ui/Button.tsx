@@ -32,7 +32,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'inline-flex items-center justify-center font-semibold rounded-lg transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
     const variants = {
-      primary: 'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm',
+      primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-800 shadow-sm',
       secondary: 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-500/20',
       outline: 'border border-brand-600 text-brand-700 bg-transparent hover:bg-brand-50 active:bg-brand-100',
       destructive: 'bg-error-700 text-white hover:bg-error-800 active:bg-error-900 shadow-sm focus-visible:ring-error-700',

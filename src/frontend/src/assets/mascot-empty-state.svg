@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Masar mascot empty state">
+  <title>Masar mascot — Empty State</title>
+  <g stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="120" cy="150" rx="62" ry="66" fill="#0D9488"/>
+    <ellipse cx="120" cy="168" rx="40" ry="40" fill="#14B8A6" stroke="none"/>
+    <path d="M74 118 Q120 96 166 118 L162 132 Q120 116 78 132 Z" fill="#D97706"/>
+    <circle cx="100" cy="140" r="11" fill="#FFFFFF"/>
+    <circle cx="140" cy="140" r="11" fill="#FFFFFF"/>
+    <circle cx="102" cy="142" r="4.5" fill="#0F172A" stroke="none"/>
+    <circle cx="138" cy="142" r="4.5" fill="#0F172A" stroke="none"/>
+    <path d="M108 168 Q120 160 132 168" fill="none"/>
+    <ellipse cx="92" cy="214" rx="16" ry="9" fill="#0F766E"/>
+    <ellipse cx="148" cy="214" rx="16" ry="9" fill="#0F766E"/>
+    <circle cx="176" cy="150" r="22" fill="#FFFFFF"/>
+    <path d="M191 166 l18 18" fill="none"/>
+    <path d="M170 150 q6 -8 12 0" fill="none" stroke="#94A3B8"/>
+  </g>
+</svg>

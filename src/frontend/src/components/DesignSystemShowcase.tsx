@@ -18,8 +18,17 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  PathNode,
+  UnitBanner,
+  UnitCheckpoint,
+  StageCapstone,
 } from './ui';
 import { Sparkles, Trash2, ArrowRight } from 'lucide-react';
+import mascotCelebration from '../assets/mascot-celebration.svg';
+import mascotEncouragement from '../assets/mascot-encouragement.svg';
+import mascotEmptyState from '../assets/mascot-empty-state.svg';
+import mascotColdStart from '../assets/mascot-cold-start-loading.svg';
+import type { AtomDisplayState } from '../types/api';
 
 export function DesignSystemShowcase() {
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -232,6 +241,75 @@ export function DesignSystemShowcase() {
           description="Your profile, skills, and roadmap will be permanently deleted within 30 days. This action cannot be undone."
           confirmText="Delete Account"
         />
+      </section>
+
+      {/* 6. Atomic Path Nodes (6 display states — icon + border + ARIA, never color-only) */}
+      <section className="space-y-4">
+        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">
+          6. Atomic Path Nodes (6 States)
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {(
+            [
+              { state: 'learned', title: 'Tables & Keys' },
+              { state: 'assumed', title: 'Primary vs Foreign' },
+              { state: 'current', title: 'One-to-Many Relationships' },
+              { state: 'available', title: 'Many-to-Many & Joins' },
+              { state: 'shaky', title: 'Normalization 1NF-3NF' },
+              { state: 'locked', title: 'Indexing Strategies' },
+            ] as Array<{ state: AtomDisplayState; title: string }>
+          ).map((node) => (
+            <PathNode
+              key={node.state}
+              state={node.state}
+              title={node.title}
+              prerequisites={node.state === 'locked' ? ['Normalization 1NF-3NF'] : undefined}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 7. Unit Banner, Unit Checkpoint & Stage Capstone */}
+      <section className="space-y-4">
+        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">
+          7. Unit Banner, Checkpoint & Capstone
+        </h2>
+        <UnitBanner
+          title="Unit 1: Relational Modeling"
+          description="Model real-world data with tables, keys and normalization."
+          atomsDone={4}
+          atomsTotal={8}
+        />
+        <div className="flex flex-wrap items-center gap-8 pt-2">
+          <div className="flex flex-col items-center gap-1">
+            <UnitCheckpoint state="passed" title="SQL Basics" />
+            <span className="text-caption text-neutral-500">Checkpoint</span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <StageCapstone status="in_progress" title="Build a REST API" />
+            <span className="text-caption text-neutral-500">Stage Capstone</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Original Mascot (OD-3) — 4 initial SVG states */}
+      <section className="space-y-4">
+        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">
+          8. Original Mascot (OD-3)
+        </h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { src: mascotCelebration, label: 'Celebrating' },
+            { src: mascotEncouragement, label: 'Encouraging' },
+            { src: mascotEmptyState, label: 'Empty State' },
+            { src: mascotColdStart, label: 'Cold-Start Loading' },
+          ].map((m) => (
+            <figure key={m.label} className="flex flex-col items-center gap-2 rounded-lg border border-neutral-border bg-neutral-surface p-4">
+              <img src={m.src} alt={`Masar mascot — ${m.label}`} className="h-28 w-28 motion-reduce:animate-none" />
+              <figcaption className="text-caption font-medium text-neutral-600">{m.label}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
     </div>
   );
