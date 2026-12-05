@@ -8,6 +8,8 @@ namespace Masar.Domain.Entities;
 /// </summary>
 public class SkillAlias
 {
+    public const int AliasMaxLength = 100;
+
     public int Id { get; private set; }
     public int SkillId { get; private set; }
     public string Alias { get; private set; } = default!;

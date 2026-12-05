@@ -108,12 +108,12 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Id).UseIdentityAlwaysColumn();
 
-        builder.Property(c => c.Code).HasMaxLength(16).IsRequired();
-        builder.HasNormalizedUniqueKey(nameof(Course.Code), "NormalizedCode", 16);
+        builder.Property(c => c.Code).HasMaxLength(Course.CodeMaxLength).IsRequired();
+        builder.HasNormalizedUniqueKey(nameof(Course.Code), "NormalizedCode", Course.CodeMaxLength);
         builder.Property(c => c.Title).HasMaxLength(Course.TitleMaxLength).IsRequired();
         builder.Property(c => c.TitleAr).HasMaxLength(Course.TitleMaxLength);
 
-        builder.HasRangeCheck(Table, nameof(Course.CreditHours), 0, 12);
+        builder.HasRangeCheck(Table, nameof(Course.CreditHours), 0, Course.MaxCreditHours);
         builder.HasRangeCheck(Table, nameof(Course.AcademicYear), 1, 5);
         builder.HasRangeCheck(Table, nameof(Course.Term), 1, 3);
         builder.Property(c => c.IsElective).HasDefaultValue(false);

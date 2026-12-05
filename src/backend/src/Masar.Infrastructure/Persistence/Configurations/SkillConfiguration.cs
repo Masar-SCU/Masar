@@ -15,23 +15,23 @@ public class SkillConfiguration : IEntityTypeConfiguration<Skill>
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).UseIdentityAlwaysColumn();
 
-        builder.Property(s => s.CanonicalName).HasMaxLength(100).IsRequired();
-        builder.HasNormalizedUniqueKey(nameof(Skill.CanonicalName), "NormalizedName", 100);
+        builder.Property(s => s.CanonicalName).HasMaxLength(Skill.NameMaxLength).IsRequired();
+        builder.HasNormalizedUniqueKey(nameof(Skill.CanonicalName), "NormalizedName", Skill.NameMaxLength);
 
-        builder.Property(s => s.Slug).HasMaxLength(100).IsRequired();
+        builder.Property(s => s.Slug).HasMaxLength(Skill.SlugMaxLength).IsRequired();
         builder.HasIndex(s => s.Slug).IsUnique();
         builder.ToTable(Table, t => t.HasCheckConstraint(
             "ck_skills_slug", "\"Slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"));
 
         builder.HasEnumCheck(s => s.Category, Table);
-        builder.Property(s => s.Description).HasMaxLength(1000);
+        builder.Property(s => s.Description).HasMaxLength(Skill.DescriptionMaxLength);
         builder.Property(s => s.TypicalLearningHours);
         builder.ToTable(Table, t => t.HasCheckConstraint(
             "ck_skills_typical_learning_hours", "\"TypicalLearningHours\" > 0"));
         builder.Property(s => s.IsActive).HasDefaultValue(true);
 
-        builder.Property(s => s.EscoUri).HasMaxLength(200);
-        builder.Property(s => s.OnetReference).HasMaxLength(150);
+        builder.Property(s => s.EscoUri).HasMaxLength(Skill.EscoUriMaxLength);
+        builder.Property(s => s.OnetReference).HasMaxLength(Skill.OnetReferenceMaxLength);
     }
 }
 
@@ -45,8 +45,8 @@ public class SkillAliasConfiguration : IEntityTypeConfiguration<SkillAlias>
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Id).UseIdentityAlwaysColumn();
 
-        builder.Property(a => a.Alias).HasMaxLength(100).IsRequired();
-        builder.HasNormalizedUniqueKey(nameof(SkillAlias.Alias), "NormalizedAlias", 100);
+        builder.Property(a => a.Alias).HasMaxLength(SkillAlias.AliasMaxLength).IsRequired();
+        builder.HasNormalizedUniqueKey(nameof(SkillAlias.Alias), "NormalizedAlias", SkillAlias.AliasMaxLength);
         builder.HasEnumCheck(a => a.Source, Table);
 
         builder.HasOne<Skill>()

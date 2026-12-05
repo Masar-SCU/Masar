@@ -50,6 +50,10 @@ public static partial class CatalogueSeedValidator
                 errors.Add($"Skill slug '{skill.Slug}' is duplicated.");
             }
 
+            CheckLength(errors, $"Skill '{slug}' slug", skill.Slug, Skill.SlugMaxLength);
+            CheckLength(errors, $"Skill '{slug}' name", skill.Name, Skill.NameMaxLength);
+            CheckLength(errors, $"Skill '{slug}' description", skill.Description, Skill.DescriptionMaxLength);
+
             if (string.IsNullOrWhiteSpace(skill.Name))
             {
                 errors.Add($"Skill '{skill.Slug}' has no name.");
@@ -84,6 +88,8 @@ public static partial class CatalogueSeedValidator
                     errors.Add($"Skill '{skill.Slug}' has an empty alias.");
                     continue;
                 }
+
+                CheckLength(errors, $"Alias '{alias.Alias}' of '{skill.Slug}'", alias.Alias, SkillAlias.AliasMaxLength);
 
                 if (!SeedEnum<AliasSource>.TryParse(alias.Source, out var source) || source == AliasSource.Extraction)
                 {
@@ -183,6 +189,33 @@ public static partial class CatalogueSeedValidator
         }
     }
 
+    // Field checks mirror the domain guards and column lengths, so a bad value is
+    // reported with the rest instead of surfacing later as an exception mid-seed.
+
+    private static void CheckRequired(List<string> errors, string what, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            errors.Add($"{what} is required.");
+        }
+    }
+
+    private static void CheckLength(List<string> errors, string what, string? value, int maxLength)
+    {
+        if (value is not null && value.Trim().Length > maxLength)
+        {
+            errors.Add($"{what} is longer than {maxLength} characters.");
+        }
+    }
+
+    private static void CheckRange(List<string> errors, string what, int? value, int min, int max)
+    {
+        if (value is { } v && (v < min || v > max))
+        {
+            errors.Add($"{what} must be between {min} and {max}, found {v}.");
+        }
+    }
+
     private static bool CheckTarget(
         string from, string? to, string what, HashSet<string> slugs, HashSet<string> seen, List<string> errors)
     {
@@ -220,6 +253,18 @@ public static partial class CatalogueSeedValidator
             {
                 errors.Add($"Course code '{course.Code}' is duplicated.");
             }
+            else
+            {
+                CheckLength(errors, $"Course '{course.Code}' code", Course.NormalizeCode(course.Code), Course.CodeMaxLength);
+            }
+
+            var what = $"Course '{course.Code}'";
+            CheckRequired(errors, $"{what} title", course.Title);
+            CheckLength(errors, $"{what} title", course.Title, Course.TitleMaxLength);
+            CheckLength(errors, $"{what} titleAr", course.TitleAr, Course.TitleMaxLength);
+            CheckRange(errors, $"{what} creditHours", course.CreditHours, 0, Course.MaxCreditHours);
+            CheckRange(errors, $"{what} academicYear", course.AcademicYear, 1, 5);
+            CheckRange(errors, $"{what} term", course.Term, 1, 3);
         }
     }
 
@@ -233,6 +278,15 @@ public static partial class CatalogueSeedValidator
             {
                 errors.Add($"Assessment question code '{question.Code}' is missing or duplicated.");
             }
+
+            var what = $"Question '{question.Code}'";
+            CheckLength(errors, $"{what} code", question.Code, AssessmentQuestion.CodeMaxLength);
+            CheckRequired(errors, $"{what} prompt", question.Prompt);
+            CheckLength(errors, $"{what} prompt", question.Prompt, AssessmentQuestion.PromptMaxLength);
+            CheckRequired(errors, $"{what} minLabel", question.MinLabel);
+            CheckLength(errors, $"{what} minLabel", question.MinLabel, AssessmentQuestion.LabelMaxLength);
+            CheckRequired(errors, $"{what} maxLabel", question.MaxLabel);
+            CheckLength(errors, $"{what} maxLabel", question.MaxLabel, AssessmentQuestion.LabelMaxLength);
 
             if (SeedEnum<AssessmentCategory>.TryParse(question.Category, out var category))
             {

@@ -8,6 +8,12 @@ namespace Masar.Domain.Entities;
 /// </summary>
 public class Skill
 {
+    public const int NameMaxLength = 100;
+    public const int SlugMaxLength = 100;
+    public const int DescriptionMaxLength = 1000;
+    public const int EscoUriMaxLength = 200;
+    public const int OnetReferenceMaxLength = 150;
+
     public int Id { get; private set; }
     public string CanonicalName { get; private set; } = default!;
     public string Slug { get; private set; } = default!;

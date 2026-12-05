@@ -5,6 +5,10 @@ namespace Masar.Domain.Entities;
 /// <summary>One of the 22 canonical Likert items (docs/05-features-mvp.md §5.3).</summary>
 public class AssessmentQuestion
 {
+    public const int CodeMaxLength = 32;
+    public const int PromptMaxLength = 300;
+    public const int LabelMaxLength = 64;
+
     public int Id { get; private set; }
     public string Code { get; private set; } = default!;
     public AssessmentCategory Category { get; private set; }

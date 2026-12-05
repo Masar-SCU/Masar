@@ -14,12 +14,12 @@ public class AssessmentQuestionConfiguration : IEntityTypeConfiguration<Assessme
         builder.HasKey(q => q.Id);
         builder.Property(q => q.Id).UseIdentityAlwaysColumn();
 
-        builder.Property(q => q.Code).HasMaxLength(32).IsRequired();
+        builder.Property(q => q.Code).HasMaxLength(AssessmentQuestion.CodeMaxLength).IsRequired();
         builder.HasIndex(q => q.Code).IsUnique();
         builder.HasEnumCheck(q => q.Category, Table);
-        builder.Property(q => q.Prompt).HasMaxLength(300).IsRequired();
-        builder.Property(q => q.MinLabel).HasMaxLength(64).IsRequired();
-        builder.Property(q => q.MaxLabel).HasMaxLength(64).IsRequired();
+        builder.Property(q => q.Prompt).HasMaxLength(AssessmentQuestion.PromptMaxLength).IsRequired();
+        builder.Property(q => q.MinLabel).HasMaxLength(AssessmentQuestion.LabelMaxLength).IsRequired();
+        builder.Property(q => q.MaxLabel).HasMaxLength(AssessmentQuestion.LabelMaxLength).IsRequired();
         builder.Property(q => q.IsActive).HasDefaultValue(true);
 
         // Display order is unique among live items; retired ones keep theirs.

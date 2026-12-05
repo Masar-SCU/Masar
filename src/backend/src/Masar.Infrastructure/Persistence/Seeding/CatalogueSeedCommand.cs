@@ -42,7 +42,9 @@ public static class CatalogueSeedCommand
                 directory);
             return 0;
         }
-        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException)
+        // ArgumentException: a domain guard the validator does not mirror yet.
+        // Either way the transaction rolls back, so nothing was written.
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or ArgumentException)
         {
             logger.LogError("{Message}", ex.Message);
             return 1;

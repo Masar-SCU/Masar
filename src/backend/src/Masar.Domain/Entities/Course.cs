@@ -5,7 +5,9 @@ public class Course
 {
     public int Id { get; private set; }
     public string Code { get; private set; } = default!;
+    public const int CodeMaxLength = 16;
     public const int TitleMaxLength = 200;
+    public const short MaxCreditHours = 12;
 
     public string Title { get; private set; } = default!;
 
@@ -50,7 +52,7 @@ public class Course
             throw new ArgumentException("Title is required.", nameof(title));
         }
 
-        if (creditHours is < 0 or > 12)
+        if (creditHours is < 0 or > MaxCreditHours)
         {
             throw new ArgumentOutOfRangeException(nameof(creditHours), creditHours, "Must be between 0 and 12.");
         }

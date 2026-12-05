@@ -6,9 +6,12 @@ namespace Masar.Api.Tests.Seeding;
 
 public class CatalogueSeedValidatorTests
 {
-    private static CatalogueSeed With(IReadOnlyList<SkillSeed> skills, IReadOnlyList<QuestionSeed>? questions = null) => new(
+    private static CatalogueSeed With(
+        IReadOnlyList<SkillSeed> skills,
+        IReadOnlyList<QuestionSeed>? questions = null,
+        IReadOnlyList<CourseSeed>? courses = null) => new(
         new SkillsSeedFile("v1", null, skills),
-        new CoursesSeedFile("v1", []),
+        new CoursesSeedFile("v1", courses ?? []),
         new AssessmentSeedFile("v1", questions ?? ValidQuestions()));
 
     private static IReadOnlyList<QuestionSeed> ValidQuestions() =>
@@ -81,6 +84,45 @@ public class CatalogueSeedValidatorTests
         errors.Should().Contain(e => e.Contains("esco") && e.Contains("already mapped to 'sql'"));
         errors.Should().Contain(e => e.Contains("onet") && e.Contains("already mapped to 'sql'"));
         errors.Should().Contain(e => e.Contains("must be an ESCO skill URI"));
+    }
+
+    [Fact]
+    public void Validate_ReportsOutOfRangeCourseFieldsInsteadOfThrowingLater()
+    {
+        var errors = CatalogueSeedValidator.Validate(With(
+            [Skill("sql", "SQL")],
+            courses:
+            [
+                new CourseSeed("CSD101", "Digital Logic Design", null, 15, 1, null, false),
+                new CourseSeed("CSD102", " ", null, 3, 6, 7, false),
+                new CourseSeed("CSD103-EXTRA-LONG-CODE", new string('x', 201), null, 3, 1, 1, false),
+            ]));
+
+        errors.Should().BeEquivalentTo(
+            "Course 'CSD101' creditHours must be between 0 and 12, found 15.",
+            "Course 'CSD102' title is required.",
+            "Course 'CSD102' academicYear must be between 1 and 5, found 6.",
+            "Course 'CSD102' term must be between 1 and 3, found 7.",
+            "Course 'CSD103-EXTRA-LONG-CODE' code is longer than 16 characters.",
+            "Course 'CSD103-EXTRA-LONG-CODE' title is longer than 200 characters.");
+    }
+
+    [Fact]
+    public void Validate_ReportsMissingOrOverlongQuestionAndSkillText()
+    {
+        var questions = ValidQuestions().ToList();
+        questions[0] = questions[0] with { Prompt = new string('x', 301) };
+        questions[1] = questions[1] with { MinLabel = "" };
+
+        var errors = CatalogueSeedValidator.Validate(With(
+            [Skill("sql", "SQL", new AliasSeed(new string('a', 101), "manual")) with { Description = new string('d', 1001) }],
+            questions));
+
+        errors.Should().BeEquivalentTo(
+            "Question 'i1' prompt is longer than 300 characters.",
+            "Question 'i2' minLabel is required.",
+            "Skill 'sql' description is longer than 1000 characters.",
+            $"Alias '{new string('a', 101)}' of 'sql' is longer than 100 characters.");
     }
 
     [Fact]
