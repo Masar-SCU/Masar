@@ -27,7 +27,7 @@
 
 ## Rehearse a restore in Neon
 
-Use Bash with the [Neon CLI](https://neon.com/docs/cli/install-and-connect)
+Use Bash with the [Neon CLI](https://neon.com/docs/cli/install)
 authenticated and a PostgreSQL client at least as recent as the dump's
 `pg_dump` version. The commands use a temporary schema-only branch and a new
 database on it. Close out the rehearsal by deleting that branch even if a
