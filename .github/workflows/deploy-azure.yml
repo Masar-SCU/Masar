@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'seed/**'
       - '.github/workflows/deploy-azure.yml'
   workflow_dispatch:
 
@@ -46,6 +47,16 @@ jobs:
           dotnet ef database update \
             --project src/backend/src/Masar.Infrastructure \
             --startup-project src/backend/src/Masar.Api
+
+      # Idempotent: rows are matched on slug/code, so re-running on every
+      # deploy changes nothing unless seed/ changed. Fails the deploy if the
+      # snapshot is invalid (e.g. a prerequisite cycle), before any app ships.
+      - name: Load catalogue seed into Neon (unpooled)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+        run: |
+          dotnet run --project src/backend/src/Masar.Api --configuration Release \
+            -- seed --dir "$GITHUB_WORKSPACE/seed"
 
   deploy-backend-and-ai:
     name: Build & Deploy Backend + AI Service

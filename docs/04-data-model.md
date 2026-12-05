@@ -122,7 +122,8 @@ Rules:
 ```text
 SKILL
   id, canonical_name, slug, category, description,
-  typical_learning_hours, is_active
+  typical_learning_hours, is_active,
+  esco_uri NULL, onet_reference NULL
 
 SKILL_ALIAS
   id, skill_id, alias, source     -- source: 'manual' | 'onet' | 'esco' | 'extraction'
@@ -133,9 +134,10 @@ SKILL_RELATION
 
 - `canonical_name` is the single name shown in the UI. **"PostgreSQL", never "Postgres".**
 - `slug` is the stable machine key used in seed files and tests (`postgresql`), so renaming a display name never breaks a fixture.
-- Aliases are the extraction pipeline's join key. Uniqueness is case-insensitive on `lower(alias)`.
+- Aliases are the extraction pipeline's join key. Uniqueness is case-insensitive on `lower(trim(alias))` (F-13); `canonical_name` is unique the same way.
 - `SKILL_RELATION` handles alias-ambiguity and hierarchical context (e.g. "PostgreSQL" implies "SQL"; "Go", "R", "C", "Spring" require technical co-occurrence rules).
-- `category` groups skills for display: `Language`, `Framework`, `Database`, `Tooling`, `Cloud`, `Practice`, `Theory`, `Soft`.
+- `category` groups skills for display: `Language`, `Framework`, `Database`, `Tooling`, `Cloud`, `Practice`, `Theory`, `Soft`. Like every enumerated column, it is stored in lowercase `snake_case` under a `CHECK` constraint (`'language'`, `'part_of'`, `'in_progress'`).
+- `esco_uri` and `onet_reference` record where a skill comes from: the closest ESCO v1.2.0 skill concept URI, and the O\*NET 29.0 Technology Skills example name (`PostgreSQL`) or Content Model element ID (`2.B.3.e`). Each concept maps to at most one skill; skills neither taxonomy lists yet (e.g. NestJS) leave both null. The mapping rules live in [`seed/README.md`](../seed/README.md).
 - `typical_learning_hours` is retained only as an optional authoring sanity target (expected total atom minutes per skill). It is **superseded in roadmap scheduling logic** by the sum of atom `estimated_minutes` (see [§7.3](#73-hour-estimates)).
 
 **Target size for the MVP: 120–160 canonical skills.** Fewer looks thin; more cannot be curated
@@ -291,6 +293,8 @@ STUDENT_PROFILE
   onboarding_completed_at TIMESTAMP NULL,
   consent_advisor_visibility BOOL DEFAULT false,
   consent_research_use     BOOL DEFAULT false,
+  email_streak_reminders   BOOL DEFAULT false,
+  email_weekly_digest      BOOL DEFAULT false,
   created_at, updated_at
 
 STUDENT_GAME_STATE
@@ -414,7 +418,8 @@ CONTENT_REPORT
 
 ```text
 COURSE
-  id, code, title, credit_hours, academic_year, term, is_elective
+  id, code, title, title_ar NULL, credit_hours, academic_year, term, is_elective
+  -- title_ar: the official Arabic title; title: its English translation
   -- e.g. 'CS302', 'Database Systems'
 
 COURSE_SKILL
@@ -575,7 +580,7 @@ CHECK (calibrated_level  BETWEEN 0 AND 5)
 CHECK (required_level    BETWEEN 0 AND 5)
 CHECK (importance        BETWEEN 0 AND 1)
 CHECK (confidence        BETWEEN 0 AND 1)
-CHECK (hours_per_week    BETWEEN 1 AND 60)
+CHECK (hours_per_week    BETWEEN 1 AND 20)
 CHECK (daily_goal_minutes BETWEEN 10 AND 60)
 CHECK (onboarding_step   BETWEEN 1 AND 5)
 CHECK (band              BETWEEN 1 AND 5)

@@ -1,0 +1,159 @@
+{
+  "version": "v1",
+  "questions": [
+    {
+      "code": "int-web",
+      "category": "interest",
+      "prompt": "Building websites and web applications that people use every day.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-mobile",
+      "category": "interest",
+      "prompt": "Creating apps for phones and tablets.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-backend",
+      "category": "interest",
+      "prompt": "Designing the servers, APIs and databases behind an application.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-data",
+      "category": "interest",
+      "prompt": "Analysing data to find patterns and answer questions.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-ai",
+      "category": "interest",
+      "prompt": "Training machine-learning models that make predictions or understand language and images.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-security",
+      "category": "interest",
+      "prompt": "Finding and fixing security weaknesses before attackers do.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-cloud",
+      "category": "interest",
+      "prompt": "Automating how software is built, deployed and run in the cloud.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "int-design",
+      "category": "interest",
+      "prompt": "Designing interfaces that are easy and pleasant to use.",
+      "minLabel": "Not interested",
+      "maxLabel": "Very interested"
+    },
+    {
+      "code": "ws-team",
+      "category": "work_style",
+      "prompt": "I do my best work as part of a team rather than on my own.",
+      "minLabel": "Prefer working solo",
+      "maxLabel": "Prefer working in a team"
+    },
+    {
+      "code": "ws-depth",
+      "category": "work_style",
+      "prompt": "I would rather master one area deeply than know a little about many.",
+      "minLabel": "Prefer breadth",
+      "maxLabel": "Prefer depth"
+    },
+    {
+      "code": "ws-research",
+      "category": "work_style",
+      "prompt": "I am drawn more to research questions than to shipping products.",
+      "minLabel": "Prefer building products",
+      "maxLabel": "Prefer research"
+    },
+    {
+      "code": "ws-pace",
+      "category": "work_style",
+      "prompt": "I enjoy a fast pace with frequent releases more than slow, careful work.",
+      "minLabel": "Prefer slow and careful",
+      "maxLabel": "Prefer fast-paced"
+    },
+    {
+      "code": "pt-systems",
+      "category": "problem_type",
+      "prompt": "I enjoy understanding how systems work under the hood: memory, processes, performance.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "pt-data",
+      "category": "problem_type",
+      "prompt": "I enjoy cleaning, combining and querying messy data.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "pt-visual",
+      "category": "problem_type",
+      "prompt": "I enjoy problems where the result is something I can see and interact with.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "pt-security",
+      "category": "problem_type",
+      "prompt": "I enjoy thinking like an attacker to find how something could break.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "pt-infra",
+      "category": "problem_type",
+      "prompt": "I enjoy setting up servers, networks and deployment pipelines.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "pt-algorithms",
+      "category": "problem_type",
+      "prompt": "I enjoy puzzles that need a clever algorithm or a mathematical insight.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "pt-cloud",
+      "category": "problem_type",
+      "prompt": "I enjoy designing systems that scale to many users across many machines.",
+      "minLabel": "Strongly disagree",
+      "maxLabel": "Strongly agree"
+    },
+    {
+      "code": "ci-employment",
+      "category": "career_intent",
+      "prompt": "After graduating I plan to look for a job rather than continue to postgraduate study.",
+      "minLabel": "Postgraduate study",
+      "maxLabel": "Employment"
+    },
+    {
+      "code": "ci-regional",
+      "category": "career_intent",
+      "prompt": "I want to work for companies in Egypt or the region rather than abroad or remotely for foreign companies.",
+      "minLabel": "Abroad or remote",
+      "maxLabel": "Egypt or the region"
+    },
+    {
+      "code": "ci-timeline",
+      "category": "career_intent",
+      "prompt": "I want to be ready for an internship or junior role within the next six months.",
+      "minLabel": "No rush",
+      "maxLabel": "As soon as possible"
+    }
+  ]
+}

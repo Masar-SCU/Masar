@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Pgvector;
 
 #nullable disable
 
@@ -20,7 +21,184 @@ namespace Masar.Infrastructure.Migrations
                 .HasAnnotation("ProductVersion", "10.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Masar.Domain.Entities.AssessmentAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<short>("LikertScore")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_answers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_assessment_answers_likert_score", "\"LikertScore\" BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.AssessmentAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId");
+
+                    b.ToTable("assessment_attempts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_assessment_attempts_status", "\"Status\" IN ('in_progress', 'completed', 'abandoned')");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.AssessmentQuestion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("MaxLabel")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("MinLabel")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<short>("Sequence")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Sequence")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\"");
+
+                    b.ToTable("assessment_questions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_assessment_questions_category", "\"Category\" IN ('interest', 'work_style', 'problem_type', 'career_intent')");
+
+                            t.HasCheckConstraint("ck_assessment_questions_sequence", "\"Sequence\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<short?>("AcademicYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<short>("CreditHours")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsElective")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("NormalizedCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasComputedColumnSql("lower(trim(\"Code\"))", true);
+
+                    b.Property<short?>("Term")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("TitleAr")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedCode")
+                        .IsUnique();
+
+                    b.ToTable("courses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_courses_academic_year", "\"AcademicYear\" BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("ck_courses_credit_hours", "\"CreditHours\" BETWEEN 0 AND 12");
+
+                            t.HasCheckConstraint("ck_courses_term", "\"Term\" BETWEEN 1 AND 3");
+                        });
+                });
 
             modelBuilder.Entity("Masar.Domain.Entities.RefreshToken", b =>
                 {
@@ -57,6 +235,361 @@ namespace Masar.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("refresh_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.Skill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CanonicalName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("EscoUri")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("NormalizedName")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComputedColumnSql("lower(trim(\"CanonicalName\"))", true);
+
+                    b.Property<string>("OnetReference")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<short?>("TypicalLearningHours")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("skills", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_skills_category", "\"Category\" IN ('language', 'framework', 'database', 'tooling', 'cloud', 'practice', 'theory', 'soft')");
+
+                            t.HasCheckConstraint("ck_skills_slug", "\"Slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
+
+                            t.HasCheckConstraint("ck_skills_typical_learning_hours", "\"TypicalLearningHours\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillAlias", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Alias")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NormalizedAlias")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComputedColumnSql("lower(trim(\"Alias\"))", true);
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedAlias")
+                        .IsUnique();
+
+                    b.HasIndex("SkillId");
+
+                    b.ToTable("skill_aliases", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_skill_aliases_source", "\"Source\" IN ('manual', 'onet', 'esco', 'extraction')");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillEmbedding", b =>
+                {
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<Vector>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("vector(384)");
+
+                    b.Property<DateTimeOffset>("GeneratedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ModelName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("SkillId");
+
+                    b.ToTable("skill_embeddings", (string)null);
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillPrerequisite", b =>
+                {
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PrerequisiteSkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("MinLevel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)2);
+
+                    b.Property<string>("Strength")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.HasKey("SkillId", "PrerequisiteSkillId");
+
+                    b.HasIndex("PrerequisiteSkillId");
+
+                    b.ToTable("skill_prerequisites", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_skill_prerequisites_min_level", "\"MinLevel\" BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("ck_skill_prerequisites_not_self", "\"SkillId\" <> \"PrerequisiteSkillId\"");
+
+                            t.HasCheckConstraint("ck_skill_prerequisites_strength", "\"Strength\" IN ('hard', 'soft')");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillRelation", b =>
+                {
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RelatedSkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)");
+
+                    b.HasKey("SkillId", "RelatedSkillId");
+
+                    b.HasIndex("RelatedSkillId");
+
+                    b.ToTable("skill_relations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_skill_relations_kind", "\"Kind\" IN ('implies', 'part_of', 'alternative_to')");
+
+                            t.HasCheckConstraint("ck_skill_relations_not_self", "\"SkillId\" <> \"RelatedSkillId\"");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentCourse", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProfileId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("student_courses", (string)null);
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentInterest", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Interest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProfileId", "Interest");
+
+                    b.ToTable("student_interests", (string)null);
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<short?>("AcademicYear")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("CareerGoalText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("ConsentAdvisorVisibility")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("ConsentResearchUse")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("EmailStreakReminders")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("EmailWeeklyDigest")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<short>("HoursPerWeek")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)5);
+
+                    b.Property<DateTimeOffset?>("OnboardingCompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<short>("OnboardingStep")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)1);
+
+                    b.Property<string>("Timezone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasDefaultValue("Africa/Cairo");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("student_profiles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_student_profiles_academic_year", "\"AcademicYear\" BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("ck_student_profiles_hours_per_week", "\"HoursPerWeek\" BETWEEN 1 AND 20");
+
+                            t.HasCheckConstraint("ck_student_profiles_onboarding_step", "\"OnboardingStep\" BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<short?>("CalibratedLevel")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("EvidenceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<bool>("EvidenceVerified")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<short>("SelfLevel")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SkillId");
+
+                    b.HasIndex("ProfileId", "SkillId")
+                        .IsUnique();
+
+                    b.ToTable("student_skills", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_student_skills_calibrated_level", "\"CalibratedLevel\" BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("ck_student_skills_self_level", "\"SelfLevel\" BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("ck_student_skills_source", "\"Source\" IN ('self', 'placement', 'course_map')");
+                        });
                 });
 
             modelBuilder.Entity("Masar.Domain.Entities.User", b =>
@@ -124,6 +657,30 @@ namespace Masar.Infrastructure.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Masar.Domain.Entities.AssessmentAnswer", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.AssessmentAttempt", null)
+                        .WithMany("Answers")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Masar.Domain.Entities.AssessmentQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.AssessmentAttempt", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Masar.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Masar.Domain.Entities.User", "User")
@@ -133,6 +690,107 @@ namespace Masar.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillAlias", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillEmbedding", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithOne()
+                        .HasForeignKey("Masar.Domain.Entities.SkillEmbedding", "SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillPrerequisite", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("PrerequisiteSkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.SkillRelation", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedSkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentCourse", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Masar.Domain.Entities.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentInterest", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentProfile", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.User", null)
+                        .WithOne()
+                        .HasForeignKey("Masar.Domain.Entities.StudentProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.StudentSkill", b =>
+                {
+                    b.HasOne("Masar.Domain.Entities.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Masar.Domain.Entities.Skill", null)
+                        .WithMany()
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Masar.Domain.Entities.AssessmentAttempt", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("Masar.Domain.Entities.User", b =>
