@@ -25,6 +25,16 @@ jobs:
     name: Apply EF Core Migrations (Neon Direct)
     runs-on: ubuntu-latest
     steps:
+      - name: Check transactional email configuration
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_FROM_ADDRESS: ${{ vars.BREVO_FROM_ADDRESS }}
+        run: |
+          if [[ -z "${BREVO_API_KEY//[[:space:]]/}" || -z "${BREVO_FROM_ADDRESS//[[:space:]]/}" ]]; then
+            echo '::error::Configure the BREVO_API_KEY secret and BREVO_FROM_ADDRESS repository variable before deployment.'
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - name: Setup .NET 10 SDK
@@ -146,13 +156,35 @@ jobs:
           fi
 
       - name: Deploy or update masar-api (External)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          AI_SERVICE_KEY: ${{ secrets.AI_SERVICE_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_FROM_ADDRESS: ${{ vars.BREVO_FROM_ADDRESS }}
+          WEB_URL: ${{ steps.urls.outputs.web_url }}
         run: |
           IMAGE="${{ env.IMAGE_PREFIX }}/masar-api:${{ github.sha }}"
+          REVISION_SUFFIX="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          EMAIL_ENV=(
+            Email__Provider=Brevo
+            Email__ApiKey=secretref:brevo-api-key
+            "Email__FromAddress=$BREVO_FROM_ADDRESS"
+            "Email__AppBaseUrl=$WEB_URL"
+          )
           if az containerapp show --name masar-api --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" >/dev/null 2>&1; then
+            az containerapp secret set \
+              --name masar-api \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --secrets "brevo-api-key=$BREVO_API_KEY" \
+              --output none
             az containerapp update \
               --name masar-api \
               --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
-              --image "$IMAGE"
+              --image "$IMAGE" \
+              --revision-suffix "$REVISION_SUFFIX" \
+              --set-env-vars "${EMAIL_ENV[@]}" \
+              --output none
           else
             az containerapp create \
               --name masar-api \
@@ -166,9 +198,10 @@ jobs:
               --min-replicas 0 \
               --max-replicas 1 \
               --secrets \
-                db-url="${{ secrets.DATABASE_URL }}" \
-                jwt-secret="${{ secrets.JWT_SECRET }}" \
-                ai-key="${{ secrets.AI_SERVICE_KEY }}" \
+                "db-url=$DATABASE_URL" \
+                "jwt-secret=$JWT_SECRET" \
+                "ai-key=$AI_SERVICE_KEY" \
+                "brevo-api-key=$BREVO_API_KEY" \
               --env-vars \
                 ASPNETCORE_ENVIRONMENT=Production \
                 Database__MigrateOnStartup=false \
@@ -178,7 +211,9 @@ jobs:
                 Jwt__Audience=MasarProd \
                 AiService__BaseUrl="${{ steps.urls.outputs.ai_url }}" \
                 AiService__Key=secretref:ai-key \
-                Cors__AllowedOrigins__0="${{ steps.urls.outputs.web_url }}"
+                "Cors__AllowedOrigins__0=$WEB_URL" \
+                "${EMAIL_ENV[@]}" \
+              --output none
           fi
 
   deploy-frontend:
