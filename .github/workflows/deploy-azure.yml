@@ -6,6 +6,8 @@ on:
     paths:
       - 'src/**'
       - 'seed/**'
+      - 'content/**'
+      - 'tools/content-factory/**'
       - '.github/workflows/deploy-azure.yml'
   workflow_dispatch:
 
@@ -222,6 +224,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up Python for content compilation
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/content-factory/requirements.txt
+
+      - name: Compile static lesson bundles
+        run: |
+          python -m pip install -r tools/content-factory/requirements.txt
+          python tools/content-factory/cli.py build
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

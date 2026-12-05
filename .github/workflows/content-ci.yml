@@ -1,0 +1,46 @@
+name: Content CI
+
+on:
+  pull_request:
+    paths:
+      - 'content/**'
+      - 'tools/content-factory/**'
+      - '.github/workflows/content-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'tools/content-factory/**'
+      - '.github/workflows/content-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate and compile content
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/content-factory/requirements*.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r tools/content-factory/requirements-dev.txt
+
+      - name: Lint Content Factory
+        run: ruff check tools/content-factory
+
+      - name: Run Content Factory tests
+        run: python -m pytest tools/content-factory
+
+      - name: Validate authoring data and compile bundles
+        run: |
+          python tools/content-factory/cli.py validate
+          python tools/content-factory/cli.py build

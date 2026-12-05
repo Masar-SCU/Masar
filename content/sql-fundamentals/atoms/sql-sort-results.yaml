@@ -1,0 +1,30 @@
+atomId: a1b2c3d4-0000-0000-0000-000000000004
+slug: sql-sort-results
+title: Sorting Rows with ORDER BY
+summary: ORDER BY controls the order in which rows appear in a query result.
+key_concepts:
+  - ASC sorts ascending.
+  - DESC sorts descending.
+contentMd: Use `ORDER BY title ASC` to sort a result by title in ascending order.
+estimatedMinutes: 5
+status: draft
+prerequisites: [sql-select-where]
+exercises:
+  - exerciseId: 51100000-0000-4000-8000-000000000401
+    type: multiple_choice
+    prompt: Which modifier sorts from largest to smallest?
+    options: ["ASC", "DESC"]
+    answerKey: 1
+    explanation: DESC sorts in descending order.
+  - exerciseId: 51100000-0000-4000-8000-000000000402
+    type: reorder_tokens
+    prompt: Arrange the clauses to select titles alphabetically.
+    tokens: ["ORDER BY title", "FROM books", "SELECT title"]
+    answerKey: ["SELECT title", "FROM books", "ORDER BY title"]
+    explanation: SELECT lists columns, FROM selects a table, and ORDER BY sorts the result.
+  - exerciseId: 51100000-0000-4000-8000-000000000403
+    type: true_false_code
+    prompt: Does this query guarantee ascending order by page count?
+    code: SELECT title FROM books ORDER BY pages ASC;
+    answerKey: true
+    explanation: The query explicitly sorts in ascending order by pages.

@@ -1,0 +1,37 @@
+{
+  "atomId": "a1b2c3d4-0000-0000-0000-000000000001",
+  "slug": "sql-select-where",
+  "title": "Filtering Rows with WHERE",
+  "summary": "A WHERE clause limits the result to rows whose condition evaluates to true.",
+  "key_concepts": ["Place WHERE after FROM.", "A comparison is evaluated separately for each row."],
+  "contentMd": "A WHERE clause keeps only rows that match a condition. For example, SELECT title FROM books WHERE pages > 100; returns the titles of books with more than 100 pages.\n\n[PostgreSQL tutorial](https://www.postgresql.org/docs/16/tutorial-select.html)",
+  "estimatedMinutes": 5,
+  "status": "approved",
+  "prerequisites": [],
+  "exercises": [
+    {
+      "exerciseId": "51100000-0000-4000-8000-000000000101",
+      "type": "multiple_choice",
+      "prompt": "Which clause filters rows?",
+      "options": ["FROM", "WHERE", "SELECT"],
+      "answerKey": 1,
+      "explanation": "WHERE is where the row condition goes."
+    },
+    {
+      "exerciseId": "51100000-0000-4000-8000-000000000102",
+      "type": "true_false_code",
+      "prompt": "Will a book with exactly 100 pages appear in the result?",
+      "code": "SELECT title FROM books WHERE pages > 100;",
+      "answerKey": false,
+      "explanation": "The strict greater-than comparison excludes 100."
+    },
+    {
+      "exerciseId": "51100000-0000-4000-8000-000000000103",
+      "type": "spot_defect",
+      "prompt": "The query should include books with exactly 100 pages. Which line needs to change?",
+      "codeLines": ["SELECT title", "FROM books", "WHERE pages > 100;"],
+      "answerKey": 3,
+      "explanation": "The comparison on line 3 must be changed to >=."
+    }
+  ]
+}
