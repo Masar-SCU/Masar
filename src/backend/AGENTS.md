@@ -55,6 +55,9 @@ dotnet test src/backend/Masar.sln --configuration Release --verbosity normal
 dotnet ef database update \
   --project src/backend/src/Masar.Infrastructure \
   --startup-project src/backend/src/Masar.Api
+
+# Load the catalogue snapshot from seed/ (idempotent; run after migrations)
+dotnet run --project src/backend/src/Masar.Api -- seed
 ```
 
 ---

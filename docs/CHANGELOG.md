@@ -6,6 +6,18 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 
 ---
 
+## Slice 1 Schema & Catalogue Seed (2026-12-03)
+
+Implements the Slice 1 database layer ([#66](https://github.com/Masar-SCU/Masar/issues/66)) and syncs `docs/04-data-model.md` with it:
+
+1. **§4.1 `SKILL`:** Added `esco_uri` and `onet_reference`, recording each skill's ESCO v1.2.0 concept and O\*NET 29.0 reference; documented `lower(trim(...))` uniqueness on aliases and canonical names (`F-13`) and lowercase `snake_case` storage for enumerated columns.
+2. **§6 `STUDENT_PROFILE`:** Added the `email_streak_reminders` and `email_weekly_digest` opt-in flags already exposed by `PUT /api/profile/notifications`.
+3. **§7.1 `COURSE`:** Added `title_ar` for the official Arabic course title alongside the English `title`.
+4. **§10 Constraints:** Corrected `hours_per_week` to `BETWEEN 1 AND 20`, matching §6 and Contract v2.1.0.
+5. **Seed snapshots:** Added `seed/` with the frozen `v1` skill taxonomy (127 skills), FCI course catalogue (52 courses) and 22-item assessment, loaded by an idempotent `dotnet run -- seed` command that the deploy workflow runs after migrations.
+
+---
+
 ## Custom Domains & Documentation Sync (2026-12-02)
 
 1. **Custom Domains on `cae-masar-prod` ([PR #73](https://github.com/Masar-SCU/Masar/pull/73)):** Updated `.github/workflows/deploy-azure.yml` for `AZURE_CONTAINER_ENV: cae-masar-prod`, serving the SPA at `https://masar.megahed.tech` and the API at `https://api.masar.megahed.tech` so both sit on the same `megahed.tech` site for `HttpOnly` refresh cookies (`R-26`).

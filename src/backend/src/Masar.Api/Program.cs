@@ -10,6 +10,7 @@ using Masar.Application.Common.Exceptions; // for ErrorDetail
 using Masar.Infrastructure;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
+using Masar.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Mvc; // for BadRequestObjectResult
 using Masar.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -64,6 +65,16 @@ if (!string.IsNullOrEmpty(portEnv) && string.IsNullOrEmpty(Environment.GetEnviro
 // ---- Layer registrations: Api composes Application + Infrastructure ----
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// `dotnet run -- seed`: load the catalogue snapshot, then exit without serving.
+// Placed before the web stack is configured because seeding needs only the
+// database: no Jwt:Secret or Cors:AllowedOrigins required.
+if (args.FirstOrDefault() == CatalogueSeedCommand.Name)
+{
+    await using var seedHost = builder.Build();
+    Environment.ExitCode = await CatalogueSeedCommand.RunAsync(seedHost.Services, args[1..]);
+    return;
+}
 
 // ---- MVC / OpenAPI ----
 builder
