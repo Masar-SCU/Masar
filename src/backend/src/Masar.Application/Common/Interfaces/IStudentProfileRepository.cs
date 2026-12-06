@@ -15,6 +15,9 @@ public interface IStudentProfileRepository
     /// </summary>
     Task<StudentProfile> GetOrCreateAsync(Guid userId, CancellationToken ct = default);
 
+    /// <summary>Stages a new profile; it is saved with the rest of the unit of work.</summary>
+    void Add(StudentProfile profile);
+
     Task<List<StudentInterest>> GetInterestsAsync(Guid profileId, CancellationToken ct = default);
     void AddInterest(StudentInterest interest);
     void RemoveInterest(StudentInterest interest);

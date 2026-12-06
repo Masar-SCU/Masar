@@ -34,16 +34,25 @@ public class StudentProfile
 
     private StudentProfile() { } // EF Core
 
-    public static StudentProfile Create(Guid userId, DateTimeOffset now) => new()
+    public static StudentProfile Create(Guid userId, DateTimeOffset now, short? academicYear = null)
     {
-        Id = Guid.NewGuid(),
-        UserId = userId,
-        HoursPerWeek = DefaultHoursPerWeek,
-        Timezone = DefaultTimezone,
-        OnboardingStep = 1,
-        CreatedAt = now,
-        UpdatedAt = now,
-    };
+        if (academicYear is < 1 or > 5)
+        {
+            throw new ArgumentOutOfRangeException(nameof(academicYear), academicYear, "Must be between 1 and 5.");
+        }
+
+        return new StudentProfile
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            AcademicYear = academicYear,
+            HoursPerWeek = DefaultHoursPerWeek,
+            Timezone = DefaultTimezone,
+            OnboardingStep = 1,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+    }
 
     public void UpdateDetails(
         short? academicYear,

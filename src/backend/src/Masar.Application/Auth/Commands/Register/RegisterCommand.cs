@@ -25,6 +25,7 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterResponse>
 {
     private readonly IUserRepository _users;
+    private readonly IStudentProfileRepository _profiles;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IOneTimeTokenService _oneTimeTokens;
     private readonly IEmailSender _emailSender;
@@ -32,12 +33,14 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
 
     public RegisterCommandHandler(
         IUserRepository users,
+        IStudentProfileRepository profiles,
         IPasswordHasher passwordHasher,
         IOneTimeTokenService oneTimeTokens,
         IEmailSender emailSender,
         TimeProvider clock)
     {
         _users = users;
+        _profiles = profiles;
         _passwordHasher = passwordHasher;
         _oneTimeTokens = oneTimeTokens;
         _emailSender = emailSender;
@@ -59,13 +62,18 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
         var passwordHash = _passwordHasher.Hash(request.Password);
         var verification = _oneTimeTokens.Create();
 
+        var now = _clock.GetUtcNow();
         var user = User.Register(
             normalizedEmail,
             passwordHash,
             verification.Hash,
-            _clock.GetUtcNow().Add(AuthTokenLifetimes.EmailVerification));
+            now.Add(AuthTokenLifetimes.EmailVerification));
 
         await _users.AddAsync(user, ct);
+
+        // The academic year asked for at sign-up lives on the profile; both
+        // rows share one DbContext, so they are saved together or not at all.
+        _profiles.Add(StudentProfile.Create(user.Id, now, (short)request.AcademicYear));
         await _users.SaveChangesAsync(ct);
 
         await _emailSender.SendVerificationEmailAsync(user.Email, verification.RawValue, ct);

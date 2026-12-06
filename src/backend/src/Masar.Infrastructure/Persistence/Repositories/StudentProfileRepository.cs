@@ -38,6 +38,8 @@ public class StudentProfileRepository(MasarDbContext context, TimeProvider clock
         }
     }
 
+    public void Add(StudentProfile profile) => context.StudentProfiles.Add(profile);
+
     public Task<List<StudentInterest>> GetInterestsAsync(Guid profileId, CancellationToken ct = default) =>
         context.StudentInterests.Where(i => i.ProfileId == profileId).ToListAsync(ct);
 

@@ -22,12 +22,13 @@ public class ProfileEndpointsTests : StudentApiTestBase
     }
 
     [Fact]
-    public async Task GetProfile_FirstCall_ReturnsSpecDefaults()
+    public async Task GetProfile_AfterRegistration_HasTheSignUpYearAndSpecDefaults()
     {
         using var student = await SignInStudentAsync("omar@ci.suez.edu.eg");
 
         var profile = await ReadJsonAsync(await student.GetAsync("/api/profile"), HttpStatusCode.OK);
 
+        profile.GetProperty("academicYear").GetInt32().Should().Be(3, "the student registered as a third-year");
         profile.GetProperty("hoursPerWeek").GetInt32().Should().Be(5);
         profile.GetProperty("dailyGoalMinutes").GetInt32().Should().Be(43);
         profile.GetProperty("timezone").GetString().Should().Be("Africa/Cairo");
@@ -94,9 +95,9 @@ public class ProfileEndpointsTests : StudentApiTestBase
         using var student = await SignInStudentAsync("omar@ci.suez.edu.eg");
 
         var fresh = await ReadJsonAsync(await student.GetAsync("/api/profile/completeness"), HttpStatusCode.OK);
-        fresh.GetProperty("percentage").GetInt32().Should().Be(15, "only the defaulted weekly goal is set");
+        fresh.GetProperty("percentage").GetInt32().Should().Be(30, "the sign-up year and the default weekly goal are set");
         fresh.GetProperty("missing").EnumerateArray().Select(m => m.GetString()).Should().Equal(
-            "skills", "interests", "academicYear", "courses", "verifiedSkills");
+            "skills", "interests", "courses", "verifiedSkills");
 
         await student.PutAsJsonAsync("/api/profile", new
         {
