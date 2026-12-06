@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Masar.Api.Auth;
 using Masar.Api.Contracts;
 using Masar.Application.Auth.Commands.ChangePassword;
@@ -149,7 +148,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
     {
         var result = await _mediator.Send(
-            new ChangePasswordCommand(CurrentUserId(), request.CurrentPassword, request.NewPassword),
+            new ChangePasswordCommand(User.GetUserId(), request.CurrentPassword, request.NewPassword),
             ct);
 
         // All other sessions are revoked; this browser gets a fresh one.
@@ -165,16 +164,9 @@ public class AuthController : ControllerBase
         CancellationToken ct
     )
     {
-        await _mediator.Send(new DeleteAccountCommand(CurrentUserId(), request.Password), ct);
+        await _mediator.Send(new DeleteAccountCommand(User.GetUserId(), request.Password), ct);
 
         _refreshCookie.Delete(Response);
         return Accepted();
     }
-
-    // Identity comes from the caller's own token, never from the body or a
-    // route parameter — see the contract note on /api/profile.
-    private Guid CurrentUserId() =>
-        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
-            ? id
-            : throw new UnauthenticatedException("Session is no longer valid.");
 }
