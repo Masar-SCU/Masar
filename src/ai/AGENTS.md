@@ -100,7 +100,7 @@ docker build -t masar-ai:latest .
   * **Offline Authoring (Engine D)**: Operates strictly on developer authoring keys and local CLI scripts. It must never consume runtime student service quotas.
 * **Engine D Ownership & Responsibilities**:
   * **AI Generation Lead (Ahmed Yousef)**: Prompt engineering, batch generation strategy, blind-solve harness, overall AI technical decisions.
-  * **Tooling Lead (Mohamed Salah)**: `tools/content-cli`, CI validation workflow, packaging pipeline.
+  * **Tooling Lead (Mohamed Salah)**: `tools/content-factory`, CI validation workflow, packaging pipeline.
   * **Educational Review Lead (Osama Mohammed)**: Pedagogical sequencing, curriculum verification, final approval before publication.
 * **Exercise Blind-Solve Protocol**:
   * Offline-generated assessment exercises must undergo automated blind-solve verification before ingestion into the content catalog.

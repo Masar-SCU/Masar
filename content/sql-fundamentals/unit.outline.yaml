@@ -1,0 +1,17 @@
+unitId: 51100000-0000-4000-8000-000000000001
+slug: sql-fundamentals
+title: SQL Fundamentals
+guidebook: Practice reading and summarizing rows with PostgreSQL.
+version: 1
+skillSlug: sql
+proficiencyBand: 1
+prerequisites: []
+objectives:
+  - atomSlug: sql-select-where
+    objective: Filter rows using a WHERE clause.
+  - atomSlug: sql-joins-inner
+    objective: Join tables on a shared key.
+  - atomSlug: sql-aggregations
+    objective: Count rows per group with GROUP BY.
+  - atomSlug: sql-sort-results
+    objective: Sort query results with ORDER BY.

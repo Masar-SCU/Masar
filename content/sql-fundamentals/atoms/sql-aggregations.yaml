@@ -1,0 +1,39 @@
+atomId: a1b2c3d4-0000-0000-0000-000000000003
+slug: sql-aggregations
+title: Aggregations with GROUP BY
+summary: GROUP BY forms groups so a function such as COUNT can return a value for each group.
+key_concepts:
+  - GROUP BY defines the groups.
+  - COUNT(*) counts the input rows in each group.
+contentMd: >-
+  Use `SELECT genre, COUNT(*) FROM books GROUP BY genre;` to get one row per
+  genre with the number of books in that genre.
+estimatedMinutes: 5
+status: approved
+prerequisites: [sql-joins-inner]
+exercises:
+  - exerciseId: 51100000-0000-4000-8000-000000000301
+    type: predict_output
+    prompt: What count is returned for the fiction genre?
+    code: >-
+      SELECT genre, COUNT(*) FROM (VALUES ('fiction'), ('fiction'), ('history'))
+      AS books(genre) GROUP BY genre;
+    options: ["1", "2", "3"]
+    answerKey: 1
+    explanation: Two input rows belong to the fiction group.
+  - exerciseId: 51100000-0000-4000-8000-000000000302
+    type: multi_select
+    prompt: Which statements about the grouped query are true?
+    options:
+      - It returns one row per genre.
+      - COUNT(*) counts each group separately.
+      - The rows are guaranteed to appear alphabetically.
+    answerKey: [0, 1]
+    explanation: GROUP BY groups rows by genre. Use ORDER BY for a guaranteed output order.
+  - exerciseId: 51100000-0000-4000-8000-000000000303
+    type: fill_blank_tokens
+    prompt: Complete the clause that groups books by genre.
+    codeTemplate: SELECT genre, COUNT(*) FROM books ___ genre;
+    tokens: ["ORDER BY", "GROUP BY", "WHERE"]
+    answerKey: [1]
+    explanation: GROUP BY genre puts all rows of the same genre into a group.
