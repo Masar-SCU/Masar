@@ -892,7 +892,7 @@ export interface KeylessTrueFalseCodeExercise extends BaseKeylessExercise {
 
 export interface KeylessReorderTokensExercise extends BaseKeylessExercise {
   type: 'reorder_tokens';
-  tokens: string[];
+  tokens: Array<{ tokenId: string; text: string }>;
 }
 
 export interface MatchPairLeftItem {

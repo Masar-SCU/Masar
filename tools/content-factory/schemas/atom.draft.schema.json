@@ -19,15 +19,16 @@
     "atomId": {"$ref":"#/$defs/id"},
     "slug": {"$ref":"#/$defs/slug"},
     "title": {"type":"string","pattern":"\\S","maxLength":60},
-    "summary": {"type":"string","pattern":"^\\s*(?:\\S+\\s+){0,149}\\S+\\s*(?![\\s\\S])"},
+    "summary": {"$ref":"#/$defs/lessonText"},
     "key_concepts": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"maxItems":4,"uniqueItems":true},
-    "contentMd": {"$ref":"#/$defs/text"},
-    "estimatedMinutes": {"type":"integer","minimum":1},
+    "contentMd": {"$ref":"#/$defs/lessonText"},
+    "estimatedMinutes": {"type":"integer","minimum":3,"maximum":8},
     "status": {"enum":["draft","reviewed","approved"]},
     "prerequisites": {"type":"array","items":{"$ref":"#/$defs/slug"},"uniqueItems":true},
     "exercises": {"type":"array","items":{"$ref":"#/$defs/exercise"},"minItems":3,"maxItems":6}
   },
   "$defs": {
+    "lessonText": {"type":"string","pattern":"^\\s*(?:\\S+\\s+){0,149}\\S+\\s*(?![\\s\\S])"},
     "id": {"type":"string","pattern":"^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"},
     "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])","maxLength":100},
     "text": {"type":"string","pattern":"\\S"},
@@ -127,8 +128,15 @@
         "type": {"const":"reorder_tokens"},
         "prompt": {"$ref":"#/$defs/text"},
         "explanation": {"$ref":"#/$defs/text"},
-        "tokens": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"uniqueItems":true},
-        "answerKey": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"uniqueItems":true}
+        "tokens": {
+          "type": "array", "minItems": 4, "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["tokenId", "text"],
+            "properties": {"tokenId":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/text"}}
+          }
+        },
+        "answerKey": {"type":"array","items":{"$ref":"#/$defs/identifier"},"minItems":4,"maxItems":6,"uniqueItems":true}
       }
     },
     "match_pairs": {
@@ -198,7 +206,7 @@
         "type": {"const":"spot_defect"},
         "prompt": {"$ref":"#/$defs/text"},
         "explanation": {"$ref":"#/$defs/text"},
-        "codeLines": {"type":"array","items":{"type":"string"},"minItems":1},
+        "codeLines": {"type":"array","items":{"allOf":[{"$ref":"#/$defs/text"},{"not":{"pattern":"[\\r\\n]"}}]},"minItems":4,"maxItems":8},
         "answerKey": {"type":"integer","minimum":1}
       }
     },

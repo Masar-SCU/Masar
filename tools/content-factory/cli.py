@@ -119,11 +119,19 @@ def validate_answer(exercise, path):
         case "multi_select":
             valid = max(answer) < len(exercise["options"])
         case "fill_blank_tokens":
+            if exercise["codeTemplate"].count("___") != len(answer):
+                raise ContentError(
+                    f"{path}: exercise {exercise['exerciseId']} needs one answerKey index "
+                    "per ___ blank in codeTemplate"
+                )
             valid = max(answer) < len(exercise["tokens"])
         case "true_false_code":
             valid = True
         case "reorder_tokens":
-            valid = set(answer) == set(exercise["tokens"])
+            token_ids = [token["tokenId"] for token in exercise["tokens"]]
+            if len(set(token_ids)) != len(token_ids):
+                raise ContentError(f"{path}: duplicate tokenId in exercise {exercise['exerciseId']}")
+            valid = set(answer) == set(token_ids)
         case "spot_defect":
             valid = answer <= len(exercise["codeLines"])
         case "match_pairs":
@@ -231,6 +239,7 @@ def build_bundles(units, atoms, output_dir):
                 "exercises": atom["exercises"],
             })
 
+    manifests = {unit["version"]: {} for unit in units}
     for unit in units:
         slug = unit["slug"]
         if slug not in approved:
@@ -257,7 +266,20 @@ def build_bundles(units, atoms, output_dir):
                 temp_path = Path(temporary) / destination.name
                 temp_path.write_bytes(data)
                 temp_path.replace(destination)
-        print(f"/content/{relative_path.as_posix()}")
+        url = f"/content/{relative_path.as_posix()}"
+        manifests[version][slug] = url
+        print(url)
+
+    # Publish each index only after every referenced bundle exists.
+    for version, entries in manifests.items():
+        directory = output_dir / f"v{version}"
+        directory.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=directory) as temporary:
+            manifest = Path(temporary) / "manifest.json"
+            manifest.write_text(
+                json.dumps(entries, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n"
+            )
+            manifest.replace(directory / manifest.name)
 
 
 def main():

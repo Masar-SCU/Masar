@@ -40,6 +40,9 @@ def test_pilot_formats_and_types():
         ("key_concepts", ["Only one concept"]),
         ("key_concepts", ["one", "two", "three", "four", "five"]),
         ("exercises", []),
+        ("estimatedMinutes", 2),
+        ("estimatedMinutes", 9),
+        ("contentMd", " ".join(["word"] * 151)),
     ],
 )
 def test_atom_schema_rejects_out_of_bounds_fields(catalogue, field, value):
@@ -48,8 +51,10 @@ def test_atom_schema_rejects_out_of_bounds_fields(catalogue, field, value):
         cli.load_catalogue(catalogue)
 
 
-def test_accepts_maximum_title_and_summary(catalogue):
-    edit_first_atom(catalogue, title="T" * 60, summary="\n".join(["word"] * 150))
+@pytest.mark.parametrize("minutes", [3, 8])
+def test_accepts_documented_limits(catalogue, minutes):
+    limit = "\n".join(["word"] * 150)
+    edit_first_atom(catalogue, title="T" * 60, summary=limit, contentMd=limit, estimatedMinutes=minutes)
     cli.load_catalogue(catalogue)
 
 
@@ -134,11 +139,73 @@ def test_rejects_ambiguous_source_files(tmp_path, name, text, error):
         cli.read_data(path)
 
 
+@pytest.mark.parametrize(
+    ("exercise_type", "fields", "valid"),
+    [
+        ("fill_blank_tokens", {"codeTemplate": "no blanks", "answerKey": [0]}, False),
+        ("fill_blank_tokens", {"codeTemplate": "___ and ___", "answerKey": [1]}, False),
+        ("fill_blank_tokens", {"codeTemplate": "___", "answerKey": [0, 1]}, False),
+        ("fill_blank_tokens", {"codeTemplate": "___", "answerKey": [3]}, False),
+        ("fill_blank_tokens", {"codeTemplate": "___ and ___", "answerKey": [1, 1]}, True),
+        ("spot_defect", {"answerKey": 0}, False),
+        ("spot_defect", {"answerKey": 5}, False),
+        ("spot_defect", {"answerKey": 1}, True),
+        ("spot_defect", {"answerKey": 4}, True),
+        ("spot_defect", {"codeLines": ["a"] * 3}, False),
+        ("spot_defect", {"codeLines": ["a"] * 8, "answerKey": 8}, True),
+        ("spot_defect", {"codeLines": ["a"] * 9}, False),
+        ("spot_defect", {"codeLines": ["a", "b", "  ", "d"]}, False),
+        ("spot_defect", {"codeLines": ["a", "b", "c\nd", "e"]}, False),
+        ("reorder_tokens", {"answerKey": ["columns", "source", "sort", "sort"]}, False),
+        ("reorder_tokens", {"answerKey": ["SELECT title", "FROM books", "ORDER BY title", "ASC"]}, False),
+        ("reorder_tokens", {"answerKey": ["columns", "source", "sort", "unknown"]}, False),
+    ],
+)
+def test_pilot_exercise_rules(catalogue, exercise_type, fields, valid):
+    folder = catalogue / "sql-fundamentals/atoms"
+    for path in folder.iterdir():
+        atom = cli.read_data(path)
+        for exercise in atom["exercises"]:
+            if exercise["type"] == exercise_type:
+                exercise.update(fields)
+                # JSON is accepted by both the JSON and YAML loaders.
+                path.write_text(json.dumps(atom), encoding="utf-8")
+                if valid:
+                    cli.load_catalogue(catalogue)
+                else:
+                    with pytest.raises(cli.ContentError):
+                        cli.load_catalogue(catalogue)
+                return
+    pytest.fail(f"pilot has no {exercise_type} fixture")
+
+
+@pytest.mark.parametrize(("count", "duplicate_id", "valid"), [
+    (3, False, False), (4, False, True), (6, False, True), (7, False, False), (4, True, False),
+])
+def test_reorder_uses_ids_even_when_labels_repeat(catalogue, count, duplicate_id, valid):
+    path = catalogue / "sql-fundamentals/atoms/sql-sort-results.yaml"
+    atom = cli.read_data(path)
+    exercise = next(item for item in atom["exercises"] if item["type"] == "reorder_tokens")
+    ids = [f"t{i}" for i in range(count)]
+    exercise["tokens"] = [{"tokenId": token_id, "text": "repeat"} for token_id in ids]
+    exercise["answerKey"] = ids[::-1]
+    if duplicate_id:
+        exercise["tokens"][0]["tokenId"] = ids[1]
+    path.write_text(json.dumps(atom), encoding="utf-8")
+    if valid:
+        cli.load_catalogue(catalogue)
+    else:
+        with pytest.raises(cli.ContentError):
+            cli.load_catalogue(catalogue)
+
+
 def test_bundle_contract_and_hash(catalogue, tmp_path, capsys):
     public_content = tmp_path / "public" / "content"
     units, atoms = cli.load_catalogue(catalogue)
     cli.build_bundles(units, atoms, public_content)
-    url = capsys.readouterr().out.strip()
+    manifest = public_content / "v1/manifest.json"
+    url = cli.read_data(manifest)["sql-fundamentals"]
+    assert capsys.readouterr().out.strip() == url
     assert re.fullmatch(r"/content/v1/units/sql-fundamentals\.[a-f0-9]{8}\.json", url)
     bundle_path = public_content.parent / url.lstrip("/")
     data = bundle_path.read_bytes()
@@ -160,8 +227,23 @@ def test_bundle_contract_and_hash(catalogue, tmp_path, capsys):
 
     edit_first_atom(catalogue, contentMd="Use WHERE to filter rows.")
     cli.build_bundles(*cli.load_catalogue(catalogue), public_content)
-    assert capsys.readouterr().out.strip() != url
+    new_url = cli.read_data(manifest)["sql-fundamentals"]
+    assert new_url != url
+    assert (public_content.parent / new_url.lstrip("/")).is_file()
+    assert capsys.readouterr().out.strip() == new_url
     assert bundle_path.read_bytes() == data
+
+
+def test_manifests_separate_versions_and_remove_unpublished_units(tmp_path):
+    units, atoms = cli.load_catalogue(PILOT_DIR)
+    pilot = units[0]
+    other = {**pilot, "version": 2, "slug": "other"}
+    entries = [(other["slug"], objective, atom) for _, objective, atom in atoms]
+    cli.build_bundles([pilot, other], atoms + entries, tmp_path)
+    assert set(cli.read_data(tmp_path / "v1/manifest.json")) == {pilot["slug"]}
+    assert set(cli.read_data(tmp_path / "v2/manifest.json")) == {"other"}
+    cli.build_bundles([pilot, other], atoms, tmp_path)
+    assert cli.read_data(tmp_path / "v2/manifest.json") == {}
 
 
 def test_bundle_never_overwrites_a_conflicting_file(tmp_path, capsys):

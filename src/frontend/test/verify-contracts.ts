@@ -15,6 +15,8 @@ import type {
   CohortAtomsResponse,
   StudentListResponse,
   CreateLessonSessionResponse,
+  PathResponse,
+  PathUnitDetail,
   SystemMetaResponse,
   AuthResponse,
   RegisterResponse,
@@ -182,7 +184,7 @@ for (const row of mockGapAnalysis.rows) {
 }
 console.log('✓ Gap Analysis mock & monotone severity invariants verified.');
 
-// 11. Verify Atomic Roadmap Path mock & canonical bundleUrl regex
+// 11. Verify Atomic Roadmap Path mock
 const bundleUrlRegex = /^\/content\/v\d+\/units\/[a-z0-9-]+\.[a-f0-9]{8}\.json$/;
 const validDisplayStates = ['learned', 'assumed', 'current', 'available', 'shaky', 'locked'];
 
@@ -194,10 +196,6 @@ for (const stage of mockPath.stages) {
   assert.ok(stage.units.length > 0);
   for (const unit of stage.units) {
     assert.ok(
-      bundleUrlRegex.test(unit.bundleUrl),
-      `Unit ${unit.slug} bundleUrl ${unit.bundleUrl} does not match canonical pattern /content/v{n}/units/{slug}.{hash}.json`
-    );
-    assert.ok(
       validDisplayStates.includes(unit.displayState),
       `Unit ${unit.slug} has invalid displayState: ${unit.displayState}`
     );
@@ -206,10 +204,10 @@ for (const stage of mockPath.stages) {
     assert.ok(['locked', 'available', 'passed'].includes(unit.checkpointState));
   }
 }
-console.log('✓ Atomic Roadmap Path & canonical bundleUrl regex verified.');
+console.log('✓ Atomic Roadmap Path fixture verified.');
 
 // 12. Verify Unit Detail mock
-assert.strictEqual(mockUnitDetail.unitId, 'u1111111-0000-0000-0000-000000000001');
+assert.strictEqual(mockUnitDetail.unitId, mockPath.stages[0].units[0].unitId);
 assert.ok(mockUnitDetail.atoms.length > 0);
 for (const atom of mockUnitDetail.atoms) {
   assert.ok(
@@ -405,12 +403,38 @@ assert.strictEqual(loginResponse.status, 200, 'POST /api/auth/login must return 
 assert.ok(loginResponse.data.accessToken);
 
 // 18e. Lesson Creation returns 201 Created with bundleUrl (Finding 6 & 14)
+const originalFetch = globalThis.fetch;
+const publishedUrl = '/content/v1/units/sql-fundamentals.deadbeef.json';
+globalThis.fetch = async (url) => {
+  assert.strictEqual(url, '/content/v1/manifest.json');
+  return Response.json({ 'sql-fundamentals': publishedUrl });
+};
+const pathResponse = await apiClient.get<PathResponse>('/api/path');
+assert.strictEqual(pathResponse.data.stages[0].units[0].bundleUrl, publishedUrl);
+for (const stage of pathResponse.data.stages) {
+  for (const unit of stage.units) {
+    assert.match(unit.bundleUrl, bundleUrlRegex);
+  }
+}
+const detailResponse = await apiClient.get<PathUnitDetail>(`/api/path/units/${mockUnitDetail.unitId}`);
+assert.strictEqual(detailResponse.data.bundleUrl, publishedUrl);
 const lessonResponse = await apiClient.post<CreateLessonSessionResponse>('/api/lessons', {
   kind: 'lesson',
-  atomId: 'a1111111-0000-0000-0000-000000000001',
+  atomId: mockUnitDetail.atoms[0].atomId,
 });
 assert.strictEqual(lessonResponse.status, 201, 'POST /api/lessons must return 201 Created');
-assert.ok(lessonResponse.data.bundleUrl, 'Lesson session response must contain bundleUrl');
+assert.strictEqual(lessonResponse.data.bundleUrl, publishedUrl);
+for (const manifest of [{}, { 'sql-fundamentals': 'https://example.org/lesson.json' }]) {
+  globalThis.fetch = async () => Response.json(manifest);
+  await assert.rejects(apiClient.get('/api/path'), (error) =>
+    error instanceof ApiClientError && error.code === 'CONTENT_UNAVAILABLE'
+  );
+}
+for (const kind of ['checkpoint', 'test_out']) {
+  await assert.rejects(apiClient.post('/api/lessons', { kind, unitId: mockUnitDetail.unitId }),
+    (error) => error instanceof ApiClientError && error.code === 'MOCK_NOT_FOUND');
+}
+globalThis.fetch = originalFetch;
 assert.strictEqual(lessonResponse.data.contentVersion, 1);
 
 // 18f. Deprecated Legacy Route returns 410 Gone

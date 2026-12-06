@@ -27,7 +27,6 @@ import type {
   RecommendationResponseDto,
   GapAnalysisResponse,
   SystemMetaResponse,
-  PathResponse,
   PathUnitDetail,
   GameSummaryResponse,
   ReviewsDueResponse,
@@ -49,8 +48,9 @@ export const mockRecommendations: RecommendationResponseDto =
 export const mockGapAnalysis: GapAnalysisResponse =
   gapAnalysisMock as unknown as GapAnalysisResponse;
 export const mockMeta: SystemMetaResponse = metaMock as SystemMetaResponse;
-export const mockPath: PathResponse = pathMock as PathResponse;
-export const mockUnitDetail: PathUnitDetail = unitDetailMock as PathUnitDetail;
+// The mock adapter fills the SQL pilot's bundleUrl from the published manifest.
+export const mockPath = pathMock;
+export const mockUnitDetail = unitDetailMock as Omit<PathUnitDetail, 'bundleUrl'>;
 export const mockGameSummary: GameSummaryResponse = gameSummaryMock as GameSummaryResponse;
 export const mockReviewsDue: ReviewsDueResponse = reviewsDueMock as ReviewsDueResponse;
 export const mockProjects: StudentProjectDto[] = projectsMock as StudentProjectDto[];

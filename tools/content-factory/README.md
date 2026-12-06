@@ -38,6 +38,17 @@ no bundle. The deploy workflow compiles a fresh checkout before building the
 web image. Use `--content-dir` to validate another catalogue and
 `--output-dir` to build into a scratch directory.
 
+Before using the SQL pilot in the local web app, run the build command above.
+Look up `sql-fundamentals` in `/content/v1/manifest.json` on the web origin,
+then fetch the returned URL. Each version has its own index. Clients revalidate
+the index and can cache hashed bundles for a year. The mock path, unit detail
+and lesson session use the index for the pilot.
+
+Each atom takes 3–8 minutes. Both the summary and lesson body allow up to 150
+whitespace-separated words each. Reorder exercises have 4–6 tokens with unique
+IDs. Spot-the-defect exercises have 4–8 nonblank lines and use 1-based line
+numbers. Fill-in-the-blank keys have one zero-based token index per `___`.
+
 Run the same checks as Content CI locally.
 
 ```bash

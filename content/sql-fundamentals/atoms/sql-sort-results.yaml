@@ -19,8 +19,12 @@ exercises:
   - exerciseId: 51100000-0000-4000-8000-000000000402
     type: reorder_tokens
     prompt: Arrange the clauses to select titles alphabetically.
-    tokens: ["ORDER BY title", "FROM books", "SELECT title"]
-    answerKey: ["SELECT title", "FROM books", "ORDER BY title"]
+    tokens:
+      - {tokenId: sort, text: "ORDER BY title"}
+      - {tokenId: source, text: "FROM books"}
+      - {tokenId: direction, text: "ASC"}
+      - {tokenId: columns, text: "SELECT title"}
+    answerKey: [columns, source, sort, direction]
     explanation: SELECT lists columns, FROM selects a table, and ORDER BY sorts the result.
   - exerciseId: 51100000-0000-4000-8000-000000000403
     type: true_false_code
