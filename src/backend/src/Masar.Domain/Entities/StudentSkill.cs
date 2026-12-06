@@ -21,6 +21,12 @@ public class StudentSkill
     public bool EvidenceVerified { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>
+    /// Backed by something other than the student's word: a placement result
+    /// or reviewed evidence. Counts toward profile completeness (§5.1).
+    /// </summary>
+    public bool IsVerified => CalibratedLevel is not null || EvidenceVerified;
+
     private StudentSkill() { } // EF Core
 
     public static StudentSkill Claim(
