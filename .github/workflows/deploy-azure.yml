@@ -27,16 +27,6 @@ jobs:
     name: Apply EF Core Migrations (Neon Direct)
     runs-on: ubuntu-latest
     steps:
-      - name: Check transactional email configuration
-        env:
-          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          BREVO_FROM_ADDRESS: ${{ vars.BREVO_FROM_ADDRESS }}
-        run: |
-          if [[ -z "${BREVO_API_KEY//[[:space:]]/}" || -z "${BREVO_FROM_ADDRESS//[[:space:]]/}" ]]; then
-            echo '::error::Configure the BREVO_API_KEY secret and BREVO_FROM_ADDRESS repository variable before deployment.'
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
 
       - name: Setup .NET 10 SDK
@@ -166,6 +156,10 @@ jobs:
           BREVO_FROM_ADDRESS: ${{ vars.BREVO_FROM_ADDRESS }}
           WEB_URL: ${{ steps.urls.outputs.web_url }}
         run: |
+          if [[ -z "${BREVO_API_KEY//[[:space:]]/}" || -z "${BREVO_FROM_ADDRESS//[[:space:]]/}" ]]; then
+            echo '::error::Configure the BREVO_API_KEY secret and BREVO_FROM_ADDRESS repository variable before deployment.'
+            exit 1
+          fi
           IMAGE="${{ env.IMAGE_PREFIX }}/masar-api:${{ github.sha }}"
           REVISION_SUFFIX="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           EMAIL_ENV=(
