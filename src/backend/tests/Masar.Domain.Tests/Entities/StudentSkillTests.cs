@@ -52,4 +52,18 @@ public class StudentSkillTests
         claim.EvidenceVerified.Should().BeTrue();
         claim.SelfLevel.Should().Be(4);
     }
+
+    [Fact]
+    public void IsVerified_OnlyWhenCalibratedOrEvidenceReviewed()
+    {
+        var selfRated = StudentSkill.Claim(Guid.NewGuid(), 1, 3, SkillClaimSource.Self, "https://github.com/a/b", Now);
+        selfRated.IsVerified.Should().BeFalse("a link nobody has reviewed is still only the student's word");
+
+        var calibrated = StudentSkill.Claim(Guid.NewGuid(), 1, 3, SkillClaimSource.Self, null, Now);
+        calibrated.Calibrate(2, Now);
+        calibrated.IsVerified.Should().BeTrue();
+
+        selfRated.VerifyEvidence(Now);
+        selfRated.IsVerified.Should().BeTrue();
+    }
 }

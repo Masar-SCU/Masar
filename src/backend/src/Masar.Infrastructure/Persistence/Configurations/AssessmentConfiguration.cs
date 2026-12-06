@@ -31,6 +31,7 @@ public class AssessmentQuestionConfiguration : IEntityTypeConfiguration<Assessme
 public class AssessmentAttemptConfiguration : IEntityTypeConfiguration<AssessmentAttempt>
 {
     public const string Table = "assessment_attempts";
+    public const string OneInProgressIndex = "ux_assessment_attempts_one_in_progress";
 
     public void Configure(EntityTypeBuilder<AssessmentAttempt> builder)
     {
@@ -44,6 +45,12 @@ public class AssessmentAttemptConfiguration : IEntityTypeConfiguration<Assessmen
             .HasForeignKey(a => a.ProfileId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(a => a.ProfileId);
+
+        // At most one attempt in progress per student: two tabs starting the
+        // assessment at once must resume the same attempt, not fork it.
+        builder.HasIndex(a => a.ProfileId, OneInProgressIndex)
+            .IsUnique()
+            .HasFilter("\"Status\" = 'in_progress'");
 
         builder.HasMany(a => a.Answers)
             .WithOne()

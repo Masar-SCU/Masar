@@ -66,6 +66,7 @@ public class StudentSkillConfiguration : IEntityTypeConfiguration<StudentSkill>
         builder.Property(s => s.EvidenceUrl).HasMaxLength(StudentSkill.EvidenceUrlMaxLength);
         builder.Property(s => s.EvidenceVerified).HasDefaultValue(false);
         builder.Property(s => s.UpdatedAt).IsRequired();
+        builder.Ignore(s => s.IsVerified);
 
         builder.HasOne<StudentProfile>()
             .WithMany()
