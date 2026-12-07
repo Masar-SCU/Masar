@@ -108,6 +108,22 @@ public class CatalogueSeedValidatorTests
     }
 
     [Fact]
+    public void Validate_RejectsCourseCodesThatDifferOnlyInPunctuation()
+    {
+        var errors = CatalogueSeedValidator.Validate(With(
+            [Skill("sql", "SQL")],
+            courses:
+            [
+                new CourseSeed("CSD445", "Introduction to Machine Learning", null, 3, 4, null, true),
+                new CourseSeed("csd-445", "Introduction to Machine Learning", null, 3, 4, null, true),
+                new CourseSeed("CSD449-1", "Graduation Project 1", null, 3, 4, 1, false),
+                new CourseSeed("CSD449-2", "Graduation Project 2", null, 3, 4, 2, false),
+            ]));
+
+        errors.Should().BeEquivalentTo("Course codes 'CSD445' and 'csd-445' differ only in punctuation.");
+    }
+
+    [Fact]
     public void Validate_ReportsMissingOrOverlongQuestionAndSkillText()
     {
         var questions = ValidQuestions().ToList();
