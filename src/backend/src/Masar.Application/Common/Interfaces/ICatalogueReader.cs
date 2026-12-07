@@ -22,6 +22,12 @@ public interface ICatalogueReader
     /// <summary>The skills with these ids, retired ones included.</summary>
     Task<Dictionary<int, Skill>> GetSkillsAsync(IEnumerable<int> ids, CancellationToken ct = default);
 
+    /// <summary>
+    /// Every course, by academic year, term, then code. Courses without a year
+    /// or term (unplaced electives) come after the placed ones.
+    /// </summary>
+    Task<List<Course>> ListCoursesAsync(CancellationToken ct = default);
+
     Task<Dictionary<int, Course>> GetCoursesAsync(IEnumerable<int> ids, CancellationToken ct = default);
 
     /// <summary>The live questionnaire, in display order.</summary>

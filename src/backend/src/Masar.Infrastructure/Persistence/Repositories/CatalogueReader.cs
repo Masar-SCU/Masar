@@ -73,6 +73,16 @@ public class CatalogueReader(MasarDbContext context) : ICatalogueReader
         return await context.Skills.AsNoTracking().Where(s => wanted.Contains(s.Id)).ToDictionaryAsync(s => s.Id, ct);
     }
 
+    // Nulls are ordered explicitly: providers disagree on where they sort.
+    public Task<List<Course>> ListCoursesAsync(CancellationToken ct = default) =>
+        context.Courses.AsNoTracking()
+            .OrderBy(c => c.AcademicYear == null)
+            .ThenBy(c => c.AcademicYear)
+            .ThenBy(c => c.Term == null)
+            .ThenBy(c => c.Term)
+            .ThenBy(c => c.Code)
+            .ToListAsync(ct);
+
     public async Task<Dictionary<int, Course>> GetCoursesAsync(IEnumerable<int> ids, CancellationToken ct = default)
     {
         var wanted = ids.Distinct().ToList();
