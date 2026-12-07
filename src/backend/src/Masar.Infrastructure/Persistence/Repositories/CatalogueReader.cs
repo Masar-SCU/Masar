@@ -73,15 +73,21 @@ public class CatalogueReader(MasarDbContext context) : ICatalogueReader
         return await context.Skills.AsNoTracking().Where(s => wanted.Contains(s.Id)).ToDictionaryAsync(s => s.Id, ct);
     }
 
-    // Nulls are ordered explicitly: providers disagree on where they sort.
-    public Task<List<Course>> ListCoursesAsync(CancellationToken ct = default) =>
-        context.Courses.AsNoTracking()
-            .OrderBy(c => c.AcademicYear == null)
+    // Sorted here, not in SQL: the order must not depend on the database's
+    // collation (en_US ignores the hyphen in "CSD-445"; ordinal does not) or
+    // on where the provider puts nulls. The catalogue is a few dozen rows.
+    public async Task<List<Course>> ListCoursesAsync(CancellationToken ct = default) =>
+        (await context.Courses.AsNoTracking().ToListAsync(ct))
+            .OrderBy(c => c.AcademicYear is null)
             .ThenBy(c => c.AcademicYear)
-            .ThenBy(c => c.Term == null)
+            .ThenBy(c => c.Term is null)
             .ThenBy(c => c.Term)
-            .ThenBy(c => c.Code)
-            .ToListAsync(ct);
+            .ThenBy(c => CourseCodeSortKey(c.Code), StringComparer.Ordinal)
+            .ThenBy(c => c.Code, StringComparer.Ordinal)
+            .ToList();
+
+    /// <summary>The code without punctuation, so "CSD-445" sorts between CSD444 and CSD447.</summary>
+    internal static string CourseCodeSortKey(string code) => string.Concat(code.Where(char.IsLetterOrDigit));
 
     public async Task<Dictionary<int, Course>> GetCoursesAsync(IEnumerable<int> ids, CancellationToken ct = default)
     {

@@ -11,7 +11,7 @@ namespace Masar.Api.Tests.Integration;
 public class CatalogueCachingTests : StudentApiTestBase
 {
     [Fact]
-    public async Task Courses_ListsEverySeededCourse_ByYearTermThenCode()
+    public async Task Courses_ListsEverySeededCourse_ByYearTermThenCodeIgnoringPunctuation()
     {
         var courses = (await ReadJsonAsync(await Anonymous.GetAsync("/api/courses"), HttpStatusCode.OK))
             .EnumerateArray().ToList();
@@ -32,7 +32,9 @@ public class CatalogueCachingTests : StudentApiTestBase
             var byYear = CompareNullsLast(a.Year, b.Year);
             if (byYear != 0) return byYear;
             var byTerm = CompareNullsLast(a.Term, b.Term);
-            return byTerm != 0 ? byTerm : string.CompareOrdinal(a.Code, b.Code);
+            if (byTerm != 0) return byTerm;
+            var byCode = string.CompareOrdinal(SortKey(a.Code), SortKey(b.Code));
+            return byCode != 0 ? byCode : string.CompareOrdinal(a.Code, b.Code);
         }));
     }
 
@@ -104,6 +106,18 @@ public class CatalogueCachingTests : StudentApiTestBase
 
         databases.Headers.ETag.Should().NotBe(languages.Headers.ETag);
     }
+
+    [Fact]
+    public async Task Courses_SortHyphenatedCodesAmongTheirNeighbours()
+    {
+        var codes = (await ReadJsonAsync(await Anonymous.GetAsync("/api/courses"), HttpStatusCode.OK))
+            .EnumerateArray().Select(c => c.GetProperty("code").GetString()).ToList();
+
+        codes.IndexOf("CSD-445").Should().BeGreaterThan(codes.IndexOf("CSD444"))
+            .And.BeLessThan(codes.IndexOf("CSD447"));
+    }
+
+    private static string SortKey(string code) => string.Concat(code.Where(char.IsLetterOrDigit));
 
     private static short? NullableShort(JsonElement element, string name) =>
         element.GetProperty(name).ValueKind == JsonValueKind.Null ? null : element.GetProperty(name).GetInt16();
