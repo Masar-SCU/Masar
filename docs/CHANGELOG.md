@@ -1,8 +1,19 @@
 # Masar Documentation Revision Changelog
 
-**Revision Date:** 2026-12-02 · **Baseline Specification Version:** 2.1.0 · **Lead Architect:** Abdelrahman Megahed
+**Revision Date:** 2026-12-07 · **Baseline Specification Version:** 2.1.0 · **Lead Architect:** Abdelrahman Megahed
 
 This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
+
+---
+
+## Slice 1 Profile, Catalogue & Assessment API Reconciliation (2026-12-07)
+
+Reconciles `docs/07-api-contract.md` (§5–§7 and §13) with the live Slice 1 backend endpoints delivered in [#67](https://github.com/Masar-SCU/Masar/issues/67) ([PR #82](https://github.com/Masar-SCU/Masar/pull/82)), tracked under [#84](https://github.com/Masar-SCU/Masar/issues/84):
+
+1. **§5 Profile, Skills, Courses & Preferences:** Concretized the exact implemented JSON shapes (`StudentProfile`, `ProfileCompleteness`, `SkillClaim`, `SkillClaimInput`, `SaveSkillClaimsResult`, `CourseRecord`, `CourseRecordInput`, `ConsentPreferences`, `NotificationPreferences`), the 8 canonical `interests` codes (`web`, `mobile`, `backend`, `data`, `ai`, `security`, `cloud`, `design`), validation limits (`200` skills, `100` courses, `500`-char `careerGoalText`), `source` preservation on skill re-rating, and pending follow-up status for `/api/profile/courses/derive-skills` and `/api/profile/onboarding*`.
+2. **§6 Catalogue:** Specified `PagedResult<SkillSummary>` (`pageSize` `1..100`, `hasNextPage`) and the 8 `SkillCategory` wire values on `GET /api/skills`, noting `Cache-Control: public, max-age=3600` is emitted while strong `ETag`/`304` and `GET /api/courses` are tracked in [#81](https://github.com/Masar-SCU/Masar/issues/81).
+3. **§7 Assessment:** Documented `POST /api/assessments` `201` (new) vs `200` (resume active `in_progress`) and `503 DEPENDENCY_UNAVAILABLE` behavior alongside `SaveAssessmentAnswersResult`, `1..50` answer batch limits, and `404`/`409` guards.
+4. **Client Alignment (`2.1.0`):** Kept contract version `2.1.0` ahead of the W9 freeze and noted the Slice 0 placeholder drift in `src/frontend/src/types/api.ts` for Slice 1 frontend integration ([#63](https://github.com/Masar-SCU/Masar/issues/63)) ahead of CI OpenAPI-to-TypeScript generation.
 
 ---
 
