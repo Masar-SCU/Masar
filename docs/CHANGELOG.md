@@ -4,6 +4,10 @@
 
 This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
 
+## Encrypted database backups (2026-12-08)
+
+- Weekly backups are encrypted with the `BACKUP_PASSPHRASE` repository secret before upload, because artifacts in this public repository can be downloaded by any signed-in GitHub user. Decryption is covered in the [operations runbook](16-operations-runbook.md).
+
 ## Content Factory and demo operations (2026-12-06)
 
 - The Content Factory validates authoring limits and exercise answers, builds approved SQL lessons, and publishes a revalidated version index alongside immutable bundles. The [API contract](07-api-contract.md) specifies token IDs and 1-based defect lines.

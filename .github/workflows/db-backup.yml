@@ -25,18 +25,26 @@ jobs:
 
       - name: Execute pg_dump
         id: dump
+        shell: bash
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           if [ -z "$DATABASE_URL_UNPOOLED" ]; then
             echo '::error::Configure the DATABASE_URL_UNPOOLED repository secret for Neon backups.'
+            exit 1
+          fi
+          # The repository is public, so its artifacts are too: only an encrypted dump may be uploaded.
+          if [ "${#BACKUP_PASSPHRASE}" -lt 32 ]; then
+            echo '::error::Configure the BACKUP_PASSPHRASE repository secret (at least 32 characters).'
             exit 1
           fi
 
           mkdir -p backups
           TIMESTAMP=$(date -u +%Y%m%d_%H%M%S)
           SQL_FILE="backups/masardb_backup_${TIMESTAMP}.sql"
-          BACKUP_FILE="${SQL_FILE}.gz"
+          GZIP_FILE="${SQL_FILE}.gz"
+          BACKUP_FILE="${GZIP_FILE}.gpg"
 
           pg_dump --dbname="$DATABASE_URL_UNPOOLED" --no-owner --no-privileges --file="$SQL_FILE"
           if [ ! -s "$SQL_FILE" ]; then
@@ -44,9 +52,16 @@ jobs:
             exit 1
           fi
           gzip -- "$SQL_FILE"
-          gzip -t -- "$BACKUP_FILE"
+          gzip -t -- "$GZIP_FILE"
 
-          echo "Verified database backup: ${BACKUP_FILE} ($(wc -c < "$BACKUP_FILE") bytes)."
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output "$BACKUP_FILE" -- "$GZIP_FILE" \
+            <<< "$BACKUP_PASSPHRASE"
+          rm -f -- "$GZIP_FILE"
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 \
+            --decrypt -- "$BACKUP_FILE" 3<<< "$BACKUP_PASSPHRASE" | gzip -t
+
+          echo "Verified encrypted database backup: ${BACKUP_FILE} ($(wc -c < "$BACKUP_FILE") bytes)."
           echo "backup_file=${BACKUP_FILE}" >> "$GITHUB_OUTPUT"
           echo "timestamp=${TIMESTAMP}" >> "$GITHUB_OUTPUT"
 
