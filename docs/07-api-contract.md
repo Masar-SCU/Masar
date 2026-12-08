@@ -99,12 +99,12 @@ All errors conform to **RFC 9457 ProblemDetails** (`application/problem+json`):
 | PUT | `/api/profile` | `{ academicYear, hoursPerWeek, timezone, careerGoalText?, interests }` | `200` `StudentProfile` | Required fields: `academicYear` (`1..5`), `hoursPerWeek` (`1..20`; initial profile defaults to `5`), valid IANA `timezone` (max `64`), and `interests` array of unique canonical codes (`[]` allowed); `careerGoalText` is optional/nullable (max `500`) |
 | GET | `/api/profile/completeness` | — | `200` `ProfileCompleteness` | Onboarding progress (`{ percentage, missing[] }`); `hoursPerWeek` always counts toward baseline completeness |
 | GET | `/api/profile/skills` | — | `200` `SkillClaim[]` | Rated skills |
-| PUT | `/api/profile/skills` | `SkillClaimInput[]` | `200` `SaveSkillClaimsResult` | Full replace (`0..200` items; `{ updated, skills }`); unknown or inactive new `skillId` returns `400`. Preserves existing `source` on re-rate; new claims get `"self"` |
+| PUT | `/api/profile/skills` | `SkillClaimInput[]` | `200` `SaveSkillClaimsResult` | Full replace (`0..200` items; `{ updated, skills }`); unknown or inactive new `skillId` returns `400` |
 | PATCH | `/api/profile/skills` | `SkillClaimInput[]` | `200` `SaveSkillClaimsResult` | Partial bulk upsert (`0..200` items; `{ updated, skills }`); unknown or inactive new `skillId` returns `400` |
 | DELETE | `/api/profile/skills/{skillId}` | — | `204` | Removes a single claim; returns `404` if not rated |
 | GET | `/api/profile/courses` | — | `200` `CourseRecord[]` | Completed academic courses |
 | PUT | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Full replace (`0..100` unique positive `courseId`s); unknown `courseId` returns `400` |
-| PATCH | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Partial bulk upsert (`0..100` unique positive `courseId`s); unknown `courseId` returns `400` |
+| PATCH | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Adds courses (merge, leaving existing courses untouched; `0..100` unique positive `courseId`s); unknown `courseId` returns `400` |
 | POST | `/api/profile/courses/derive-skills` | — | `200` `SkillProposal[]` | Pending follow-up slice; unverified proposals without persisting (US-11 AC2) |
 | GET | `/api/profile/onboarding` | — | `200` `OnboardingProgress` | Pending follow-up slice; current onboarding state |
 | PUT | `/api/profile/onboarding/step` | `{ step: 1..5 }` | `200` `OnboardingProgress` | Pending follow-up slice; step-gated, returns `422` if prerequisites unmet (F-30) |
@@ -112,6 +112,8 @@ All errors conform to **RFC 9457 ProblemDetails** (`application/problem+json`):
 | PUT | `/api/profile/consent` | `{ advisorVisibility, researchUse }` | `200` `ConsentPreferences` | Both booleans required non-null (F-31) |
 | GET | `/api/profile/notifications` | — | `200` `NotificationPreferences` | Opt-in notification flags |
 | PUT | `/api/profile/notifications` | `{ emailStreakReminders, emailWeeklyDigest }` | `200` `NotificationPreferences` | Both booleans required non-null; defaults `false` per OD-4 & [ADR-0009](adr/0009-gamification-and-engagement-ethics.md) |
+
+> **Skill claim provenance:** Both `PUT` and `PATCH` on `/api/profile/skills` preserve an existing claim's `source` (`"self" | "placement" | "course_map"`) when re-rated; new claims get `"self"`.
 
 ### S1 Profile DTO schemas
 
@@ -194,17 +196,17 @@ interface NotificationPreferences {
 
 ## 6. Catalogue
 
-Public cacheable reference data (`Cache-Control: public, max-age=3600`). In Slice 1, `GET /api/skills` emits `Cache-Control: public, max-age=3600`; strong `ETag` / `304 Not Modified` handling and `GET /api/courses` (along with the remaining catalogue endpoints) are tracked in `#81`.
+Public cacheable reference data (`Cache-Control: public, max-age=3600`). In Slice 1, `GET /api/skills` emits `Cache-Control: public, max-age=3600`; strong `ETag` / `304 Not Modified` handling and `GET /api/courses` are tracked in `#81`.
 
 | Method | Path | Returns | Notes |
 |---|---|---|---|
 | GET | `/api/skills?search=&category=&page=1&pageSize=20` | `200` `PagedResult<SkillSummary>` | Search (max `100` chars) matches canonical names and aliases (case-insensitive); `pageSize` `1..100` (default `20`); `category` in `language \| framework \| database \| tooling \| cloud \| practice \| theory \| soft` |
-| GET | `/api/skills/{id}` | `200` `SkillDetail` | Includes prerequisites and related skills (pending `#81`) |
-| GET | `/api/careers` | `200` `CareerSummary[]` | All 6 careers with summaries (pending `#81`) |
-| GET | `/api/careers/{id}` | `200` `CareerDetail` | Includes tracks and requirement groups (pending `#81`) |
-| GET | `/api/careers/{id}/requirements?trackId=` | `200` `CareerRequirement[]` | Requirements with importance and rationale (pending `#81`) |
-| GET | `/api/courses` | `200` `CourseSummary[]` | Faculty course catalogue (pending `#81`) |
-| GET | `/api/projects?careerId=&difficulty=` | `200` `ProjectSummary[]` | Stage project catalogue (pending `#81`) |
+| GET | `/api/skills/{id}` | `200` | Includes prerequisites and related skills (pending a later slice) |
+| GET | `/api/careers` | `200` | All 6 careers with summaries (pending a later slice) |
+| GET | `/api/careers/{id}` | `200` | Includes tracks and requirement groups (pending a later slice) |
+| GET | `/api/careers/{id}/requirements?trackId=` | `200` | Requirements with importance and rationale (pending a later slice) |
+| GET | `/api/courses` | `200` | Faculty course catalogue (pending `#81`) |
+| GET | `/api/projects?careerId=&difficulty=` | `200` | Stage project catalogue (pending a later slice) |
 
 ### S1 Catalogue DTO schemas
 
