@@ -32,6 +32,7 @@ The whole snapshot is checked before anything is written. It is rejected if:
 
 - a slug is not lowercase kebab-case, or a slug, skill name, alias or course
   code repeats (names and aliases are compared on `lower(trim(...))`);
+- two course codes differ only in punctuation (`CSD445` and `CSD-445`);
 - an alias equals any skill's canonical name, or its `source` is not `manual`,
   `onet` or `esco`;
 - a prerequisite or relation points at an unknown skill or at itself;

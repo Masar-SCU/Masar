@@ -243,6 +243,10 @@ public static partial class CatalogueSeedValidator
     private static void ValidateCourses(IReadOnlyList<CourseSeed> courses, List<string> errors)
     {
         var codes = new HashSet<string>(StringComparer.Ordinal);
+
+        // CSD445 and CSD-445 are distinct rows to the database but the same
+        // course to a student, so codes must also differ in a letter or digit.
+        var bareCodes = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var course in courses)
         {
             if (string.IsNullOrWhiteSpace(course.Code))
@@ -252,6 +256,11 @@ public static partial class CatalogueSeedValidator
             else if (!codes.Add(Course.NormalizeCode(course.Code)))
             {
                 errors.Add($"Course code '{course.Code}' is duplicated.");
+            }
+            else if (!bareCodes.TryAdd(BareCode(course.Code), course.Code))
+            {
+                errors.Add(
+                    $"Course codes '{bareCodes[BareCode(course.Code)]}' and '{course.Code}' differ only in punctuation.");
             }
             else
             {
@@ -267,6 +276,9 @@ public static partial class CatalogueSeedValidator
             CheckRange(errors, $"{what} term", course.Term, 1, 3);
         }
     }
+
+    private static string BareCode(string code) =>
+        string.Concat(code.Where(char.IsLetterOrDigit)).ToUpperInvariant();
 
     private static void ValidateQuestions(IReadOnlyList<QuestionSeed> questions, List<string> errors)
     {
