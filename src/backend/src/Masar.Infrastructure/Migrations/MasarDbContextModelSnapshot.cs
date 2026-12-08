@@ -79,6 +79,10 @@ namespace Masar.Infrastructure.Migrations
 
                     b.HasIndex("ProfileId");
 
+                    b.HasIndex(new[] { "ProfileId" }, "ux_assessment_attempts_one_in_progress")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'in_progress'");
+
                     b.ToTable("assessment_attempts", null, t =>
                         {
                             t.HasCheckConstraint("ck_assessment_attempts_status", "\"Status\" IN ('in_progress', 'completed', 'abandoned')");

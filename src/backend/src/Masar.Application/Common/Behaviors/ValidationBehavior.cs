@@ -44,10 +44,7 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
         if (failures.Count > 0)
         {
             var details = failures
-                .Select(f => new ErrorDetail(
-                    JsonNamingPolicy.CamelCase.ConvertName(f.PropertyName),
-                    f.ErrorMessage
-                ))
+                .Select(f => new ErrorDetail(ToFieldPath(f.PropertyName), f.ErrorMessage))
                 .ToList();
 
             throw new ValidationException(details);
@@ -55,4 +52,9 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
 
         return await next();
     }
+
+    // "Claims[0].SkillId" -> "claims[0].skillId": every segment of a nested
+    // path is camelCased, matching the JSON the client sent.
+    private static string ToFieldPath(string propertyName) =>
+        string.Join('.', propertyName.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName));
 }

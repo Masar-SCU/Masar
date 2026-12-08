@@ -25,6 +25,16 @@ public class StudentProfileTests
     }
 
     [Theory]
+    [InlineData((short)0)]
+    [InlineData((short)6)]
+    public void Create_RejectsAnAcademicYearOutsideOneToFive(short year)
+    {
+        var act = () => StudentProfile.Create(Guid.NewGuid(), Now, year);
+
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(21)]
     public void UpdateDetails_RejectsHoursOutsideOneToTwenty(short hours)
