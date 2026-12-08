@@ -1,0 +1,64 @@
+name: Content CI
+
+on:
+  pull_request:
+    paths:
+      - 'content/**'
+      - 'tools/content-factory/**'
+      - 'src/frontend/nginx.conf'
+      - '.github/workflows/content-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'tools/content-factory/**'
+      - 'src/frontend/nginx.conf'
+      - '.github/workflows/content-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate and compile content
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/content-factory/requirements*.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r tools/content-factory/requirements-dev.txt
+
+      - name: Lint Content Factory
+        run: ruff check tools/content-factory
+
+      - name: Run Content Factory tests
+        run: python -m pytest tools/content-factory
+
+      - name: Validate authoring data and compile bundles
+        run: |
+          python tools/content-factory/cli.py validate
+          python tools/content-factory/cli.py build
+
+      - name: Verify published SQL bundle and cache headers
+        shell: bash
+        run: |
+          docker run --detach --rm --name content-web --publish 127.0.0.1:5173:5173 \
+            --volume "$PWD/src/frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            --volume "$PWD/src/frontend/public/content:/usr/share/nginx/html/content:ro" nginx:alpine
+          trap 'docker stop content-web >/dev/null' EXIT
+          origin=http://127.0.0.1:5173
+          bundle=$(curl --fail --silent --show-error --retry 10 --retry-connrefused \
+            --dump-header "$RUNNER_TEMP/manifest.headers" "$origin/content/v1/manifest.json" \
+            | jq -er '."sql-fundamentals"')
+          grep -Eiq '^Cache-Control: no-cache[[:space:]]*$' "$RUNNER_TEMP/manifest.headers"
+          curl --fail --silent --show-error --dump-header "$RUNNER_TEMP/bundle.headers" "$origin$bundle" \
+            | jq -e '.version == 1 and (.atoms | length > 0)'
+          grep -Eiq '^Cache-Control: .*immutable[[:space:]]*$' "$RUNNER_TEMP/bundle.headers"
