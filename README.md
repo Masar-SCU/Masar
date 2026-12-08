@@ -134,7 +134,10 @@ docker compose up -d
 
 ### 4. Database Migrations
 
-`docker compose up -d` applies EF Core migrations on startup (`Database__MigrateOnStartup=true`). To run migrations manually from the host:
+`docker compose up -d` applies EF Core migrations on startup (`Database__MigrateOnStartup=true`), then loads the
+catalogue snapshot from [`seed/`](seed/README.md) (`Database__SeedOnStartup=true`, mounted read-only at `/seed`).
+Seeding is idempotent, so restarts change nothing, and it never runs in Production, where the deploy workflow seeds
+as its own step. To run migrations manually from the host:
 
 ```bash
 dotnet ef database update --project src/backend/src/Masar.Infrastructure --startup-project src/backend/src/Masar.Api

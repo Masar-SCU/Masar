@@ -354,15 +354,23 @@ if (!app.Environment.IsDevelopment() && !emailOptions.IsBrevo)
         emailOptions.Provider);
 }
 
-// Apply migrations on startup if configured (Development or Staging)
-if ((app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging"))
-    && app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+// Startup database chores are opt-in and never run in Production, where the
+// deploy workflow migrates and seeds as explicit steps.
+var startupDatabaseChoresAllowed = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging");
+
+if (startupDatabaseChoresAllowed && app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<MasarDbContext>();
     app.Logger.LogInformation("Applying database migrations on startup...");
     await db.Database.MigrateAsync();
     app.Logger.LogInformation("Database migrations applied.");
+}
+
+// Runs after migrations so a fresh Docker Compose volume has tables to fill.
+if (startupDatabaseChoresAllowed && app.Configuration.GetValue<bool>(CatalogueStartupSeed.EnabledKey))
+{
+    await CatalogueStartupSeed.RunAsync(app.Services, app.Configuration[CatalogueStartupSeed.DirectoryKey]);
 }
 
 app.UseForwardedHeaders();
