@@ -4,6 +4,12 @@
 
 This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
 
+## Local catalogue auto-seed (2026-12-08)
+
+- `docker compose up` now loads the `seed/` catalogue snapshot after migrations ([#83](https://github.com/Masar-SCU/Masar/issues/83)). The folder is mounted read-only at `/seed`, and the opt-in `Database:SeedOnStartup` setting runs the idempotent seeder in Development and Staging only. Production still seeds from the deploy workflow ([architecture §9](03-architecture.md#9-environments-and-configuration), [`seed/README.md`](../seed/README.md#loading)).
+
+---
+
 ## Content Factory and demo operations (2026-12-06)
 
 - The Content Factory validates authoring limits and exercise answers, builds approved SQL lessons, and publishes a revalidated version index alongside immutable bundles. The [API contract](07-api-contract.md) specifies token IDs and 1-based defect lines.

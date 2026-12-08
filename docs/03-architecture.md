@@ -388,7 +388,7 @@ flowchart TB
 | Static Bundles | Local Vite dev server | Same origin as SPA (`masar-web` nginx `/content/v{contentVersion}/*.json`) |
 | LLM Provider | Mock by default; real key if supplied | Real free tier |
 | Embeddings | Local CPU (`all-MiniLM-L6-v2`) | Real CPU |
-| Seed Data | Full, resettable via CLI | Full, resettable via EF migrations / seed scripts (staging); seeded once (production) |
+| Seed Data | Full; loaded on `docker compose up` (`Database__SeedOnStartup`), resettable via CLI | Full, resettable via EF migrations / seed scripts (staging); seeded once (production) |
 | Demo Mode | Supported (`MASAR_DEMO_MODE=true`) | Supported |
 | Log Level | Debug | Information / Warning |
 
