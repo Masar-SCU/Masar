@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Masar atom draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "atomId",
+    "slug",
+    "title",
+    "summary",
+    "key_concepts",
+    "contentMd",
+    "estimatedMinutes",
+    "status",
+    "prerequisites",
+    "exercises"
+  ],
+  "properties": {
+    "atomId": {"$ref":"#/$defs/id"},
+    "slug": {"$ref":"#/$defs/slug"},
+    "title": {"type":"string","pattern":"\\S","maxLength":60},
+    "summary": {"$ref":"#/$defs/lessonText"},
+    "key_concepts": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"maxItems":4,"uniqueItems":true},
+    "contentMd": {"$ref":"#/$defs/lessonText"},
+    "estimatedMinutes": {"type":"integer","minimum":3,"maximum":8},
+    "status": {"enum":["draft","reviewed","approved"]},
+    "prerequisites": {"type":"array","items":{"$ref":"#/$defs/slug"},"uniqueItems":true},
+    "exercises": {"type":"array","items":{"$ref":"#/$defs/exercise"},"minItems":3,"maxItems":6}
+  },
+  "$defs": {
+    "lessonText": {"type":"string","pattern":"^\\s*(?:\\S+\\s+){0,149}\\S+\\s*(?![\\s\\S])"},
+    "id": {"type":"string","pattern":"^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"},
+    "slug": {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])","maxLength":100},
+    "text": {"type":"string","pattern":"\\S"},
+    "identifier": {"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9_-]*(?![\\s\\S])"},
+    "exercise": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "multiple_choice", "fill_blank_tokens", "true_false_code", "reorder_tokens",
+            "match_pairs", "predict_output", "spot_defect", "multi_select"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "multiple_choice"}}},
+          "then": {"$ref": "#/$defs/multiple_choice"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "fill_blank_tokens"}}},
+          "then": {"$ref": "#/$defs/fill_blank_tokens"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "true_false_code"}}},
+          "then": {"$ref": "#/$defs/true_false_code"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "reorder_tokens"}}},
+          "then": {"$ref": "#/$defs/reorder_tokens"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "match_pairs"}}},
+          "then": {"$ref": "#/$defs/match_pairs"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "predict_output"}}},
+          "then": {"$ref": "#/$defs/predict_output"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "spot_defect"}}},
+          "then": {"$ref": "#/$defs/spot_defect"}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "multi_select"}}},
+          "then": {"$ref": "#/$defs/multi_select"}
+        }
+      ]
+    },
+    "multiple_choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","options","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"multiple_choice"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "options": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"uniqueItems":true},
+        "answerKey": {"type":"integer","minimum":0}
+      }
+    },
+    "fill_blank_tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","codeTemplate","tokens","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"fill_blank_tokens"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "codeTemplate": {"$ref":"#/$defs/text"},
+        "tokens": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"uniqueItems":true},
+        "answerKey": {"type":"array","items":{"type":"integer","minimum":0},"minItems":1}
+      }
+    },
+    "true_false_code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","code","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"true_false_code"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "code": {"$ref":"#/$defs/text"},
+        "answerKey": {"type":"boolean"}
+      }
+    },
+    "reorder_tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","tokens","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"reorder_tokens"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "tokens": {
+          "type": "array", "minItems": 4, "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["tokenId", "text"],
+            "properties": {"tokenId":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/text"}}
+          }
+        },
+        "answerKey": {"type":"array","items":{"$ref":"#/$defs/identifier"},"minItems":4,"maxItems":6,"uniqueItems":true}
+      }
+    },
+    "match_pairs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","leftItems","rightItems","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"match_pairs"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "leftItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["leftId","text"],
+            "properties": {"leftId":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/text"}}
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "rightItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rightId","text"],
+            "properties": {"rightId":{"$ref":"#/$defs/identifier"},"text":{"$ref":"#/$defs/text"}}
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "answerKey": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["leftId","rightId"],
+            "properties": {"leftId":{"$ref":"#/$defs/identifier"},"rightId":{"$ref":"#/$defs/identifier"}}
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        }
+      }
+    },
+    "predict_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","code","options","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"predict_output"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "code": {"$ref":"#/$defs/text"},
+        "options": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"uniqueItems":true},
+        "answerKey": {"type":"integer","minimum":0}
+      }
+    },
+    "spot_defect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","codeLines","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"spot_defect"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "codeLines": {"type":"array","items":{"allOf":[{"$ref":"#/$defs/text"},{"not":{"pattern":"[\\r\\n]"}}]},"minItems":4,"maxItems":8},
+        "answerKey": {"type":"integer","minimum":1}
+      }
+    },
+    "multi_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exerciseId","type","prompt","explanation","options","answerKey"],
+      "properties": {
+        "exerciseId": {"$ref":"#/$defs/id"},
+        "type": {"const":"multi_select"},
+        "prompt": {"$ref":"#/$defs/text"},
+        "explanation": {"$ref":"#/$defs/text"},
+        "options": {"type":"array","items":{"$ref":"#/$defs/text"},"minItems":2,"uniqueItems":true},
+        "answerKey": {"type":"array","items":{"type":"integer","minimum":0},"minItems":1,"uniqueItems":true}
+      }
+    }
+  }
+}

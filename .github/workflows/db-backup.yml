@@ -13,6 +13,7 @@ jobs:
   backup:
     name: Weekly PostgreSQL Backup (pg_dump)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -25,32 +26,31 @@ jobs:
       - name: Execute pg_dump
         id: dump
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED || secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
         run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "DATABASE_URL secret is not configured in repository secrets."
-            echo "Skipping automated database dump."
-            exit 0
+          if [ -z "$DATABASE_URL_UNPOOLED" ]; then
+            echo '::error::Configure the DATABASE_URL_UNPOOLED repository secret for Neon backups.'
+            exit 1
           fi
 
-          BACKUP_DIR="backups"
-          mkdir -p "$BACKUP_DIR"
-          TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-          BACKUP_FILE="${BACKUP_DIR}/masardb_backup_${TIMESTAMP}.sql.gz"
+          mkdir -p backups
+          TIMESTAMP=$(date -u +%Y%m%d_%H%M%S)
+          SQL_FILE="backups/masardb_backup_${TIMESTAMP}.sql"
+          BACKUP_FILE="${SQL_FILE}.gz"
 
-          echo "Initiating pg_dump to ${BACKUP_FILE}..."
-          # Strip unsupported query params if present, e.g. channel_binding
-          CLEAN_URL=$(echo "$DATABASE_URL" | sed 's/[?&]channel_binding=[^&]*//g')
+          pg_dump --dbname="$DATABASE_URL_UNPOOLED" --no-owner --no-privileges --file="$SQL_FILE"
+          if [ ! -s "$SQL_FILE" ]; then
+            echo '::error::pg_dump did not produce a non-empty SQL file.'
+            exit 1
+          fi
+          gzip -- "$SQL_FILE"
+          gzip -t -- "$BACKUP_FILE"
 
-          pg_dump "$CLEAN_URL" --no-owner --no-privileges | gzip > "$BACKUP_FILE"
-
-          FILESIZE=$(stat -c%s "$BACKUP_FILE")
-          echo "Database backup completed successfully (${FILESIZE} bytes)."
+          echo "Verified database backup: ${BACKUP_FILE} ($(wc -c < "$BACKUP_FILE") bytes)."
           echo "backup_file=${BACKUP_FILE}" >> "$GITHUB_OUTPUT"
           echo "timestamp=${TIMESTAMP}" >> "$GITHUB_OUTPUT"
 
       - name: Upload Backup Artifact
-        if: steps.dump.outputs.backup_file != ''
         uses: actions/upload-artifact@v4
         with:
           name: database-backup-${{ steps.dump.outputs.timestamp }}
