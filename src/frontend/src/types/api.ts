@@ -578,7 +578,8 @@ export interface PathUnitSummary {
   title: string;
   state: UnitState;
   displayState: AtomDisplayState;
-  bundleUrl: string;
+  /** Omitted in local mock mode when the bundle is unavailable. */
+  bundleUrl?: string;
   canTestOut: boolean;
   atomsTotal: number;
   atomsDone: number;
@@ -618,7 +619,8 @@ export interface PathUnitDetail {
   title: string;
   state: UnitState;
   displayState: AtomDisplayState;
-  bundleUrl: string;
+  /** Omitted in local mock mode when the bundle is unavailable. */
+  bundleUrl?: string;
   canTestOut: boolean;
   atoms: PathAtomNode[];
   checkpointState: CheckpointState;

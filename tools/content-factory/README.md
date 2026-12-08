@@ -38,7 +38,9 @@ no bundle. The deploy workflow compiles a fresh checkout before building the
 web image. Use `--content-dir` to validate another catalogue and
 `--output-dir` to build into a scratch directory.
 
-Before using the SQL pilot in the local web app, run the build command above.
+Run the build command above before starting a SQL lesson in local mock mode.
+The mock path and unit details can be browsed before building. They omit the SQL
+pilot's `bundleUrl` until a valid entry is available in the index.
 Look up `sql-fundamentals` in `/content/v1/manifest.json` on the web origin,
 then fetch the returned URL. Each version has its own index. Clients revalidate
 the index and can cache hashed bundles for a year. The mock path, unit detail

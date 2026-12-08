@@ -402,8 +402,10 @@ const loginResponse = await apiClient.post<AuthResponse>('/api/auth/login', {
 assert.strictEqual(loginResponse.status, 200, 'POST /api/auth/login must return 200 OK');
 assert.ok(loginResponse.data.accessToken);
 
-// 18e. Lesson Creation returns 201 Created with bundleUrl (Finding 6 & 14)
+// 18e. The path and unit can be browsed before the SQL lesson bundle is built.
 const originalFetch = globalThis.fetch;
+const unitDetailPath = `/api/path/units/${mockUnitDetail.unitId}`;
+const lessonRequest = { kind: 'lesson', atomId: mockUnitDetail.atoms[0].atomId };
 const publishedUrl = '/content/v1/units/sql-fundamentals.deadbeef.json';
 globalThis.fetch = async (url) => {
   assert.strictEqual(url, '/content/v1/manifest.json');
@@ -413,21 +415,40 @@ const pathResponse = await apiClient.get<PathResponse>('/api/path');
 assert.strictEqual(pathResponse.data.stages[0].units[0].bundleUrl, publishedUrl);
 for (const stage of pathResponse.data.stages) {
   for (const unit of stage.units) {
+    assert.ok(typeof unit.bundleUrl === 'string', `Expected a bundle URL for ${unit.slug}`);
     assert.match(unit.bundleUrl, bundleUrlRegex);
   }
 }
-const detailResponse = await apiClient.get<PathUnitDetail>(`/api/path/units/${mockUnitDetail.unitId}`);
+const detailResponse = await apiClient.get<PathUnitDetail>(unitDetailPath);
 assert.strictEqual(detailResponse.data.bundleUrl, publishedUrl);
-const lessonResponse = await apiClient.post<CreateLessonSessionResponse>('/api/lessons', {
-  kind: 'lesson',
-  atomId: mockUnitDetail.atoms[0].atomId,
-});
+const lessonResponse = await apiClient.post<CreateLessonSessionResponse>('/api/lessons', lessonRequest);
 assert.strictEqual(lessonResponse.status, 201, 'POST /api/lessons must return 201 Created');
 assert.strictEqual(lessonResponse.data.bundleUrl, publishedUrl);
-for (const manifest of [{}, { 'sql-fundamentals': 'https://example.org/lesson.json' }]) {
-  globalThis.fetch = async () => Response.json(manifest);
-  await assert.rejects(apiClient.get('/api/path'), (error) =>
-    error instanceof ApiClientError && error.code === 'CONTENT_UNAVAILABLE'
+const unavailableManifests = [
+  () => new Response(null, { status: 404 }),
+  () => Promise.reject(new TypeError('Failed to fetch')),
+  () => new Response('<html>SPA fallback</html>', { headers: { 'Content-Type': 'text/html' } }),
+  () => new Response('{', { headers: { 'Content-Type': 'application/json' } }),
+  () => Response.json({}),
+  () => Response.json({ 'sql-fundamentals': 'https://example.org/lesson.json' }),
+];
+for (const manifestResponse of unavailableManifests) {
+  globalThis.fetch = async () => manifestResponse();
+
+  const pathWithoutBundle = await apiClient.get<PathResponse>('/api/path');
+  const unitWithoutBundle = await apiClient.get<PathUnitDetail>(unitDetailPath);
+  assert.strictEqual(pathWithoutBundle.status, 200);
+  assert.strictEqual(unitWithoutBundle.status, 200);
+  assert.strictEqual(pathWithoutBundle.data.stages[0].units[0].unitId, mockUnitDetail.unitId);
+  assert.deepStrictEqual(unitWithoutBundle.data.atoms, mockUnitDetail.atoms);
+  assert.ok(!Object.hasOwn(pathWithoutBundle.data.stages[0].units[0], 'bundleUrl'));
+  assert.ok(!Object.hasOwn(unitWithoutBundle.data, 'bundleUrl'));
+
+  await assert.rejects(apiClient.post('/api/lessons', lessonRequest), (error) =>
+    error instanceof ApiClientError &&
+    error.status === 503 &&
+    error.code === 'CONTENT_UNAVAILABLE' &&
+    error.message.includes('python tools/content-factory/cli.py build')
   );
 }
 for (const kind of ['checkpoint', 'test_out']) {
