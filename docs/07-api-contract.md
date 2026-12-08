@@ -1,6 +1,6 @@
 # 07 — API Contract
 
-**Document owner:** Abdelrahman Megahed · **Status:** Revised <2026-11-19> (pre-W9 freeze target <2027-01-18>) · **Contract Version:** `2.1.0`
+**Document owner:** Abdelrahman Megahed · **Status:** Revised <2026-12-07> (pre-W9 freeze target <2027-01-18>) · **Contract Version:** `2.1.0`
 
 This document specifies the public and internal HTTP API contracts for Masar. Contract version
 `2.1.0` transitions the roadmap from 40-hour phase scheduling to the **Atomic Roadmap** and
@@ -95,39 +95,140 @@ All errors conform to **RFC 9457 ProblemDetails** (`application/problem+json`):
 
 | Method | Path | Body / Query | Returns | Notes |
 |---|---|---|---|---|
-| GET | `/api/profile` | — | `200` `StudentProfile` | Includes `hoursPerWeek` and derived `dailyGoalMinutes` |
-| PUT | `/api/profile` | `{ academicYear, hoursPerWeek, timezone, careerGoalText, interests }` | `200` `StudentProfile` | `hoursPerWeek` (`1..20`, presets `2, 3, 5, 10`, default `5`) is authoritative; `dailyGoalMinutes` is derived |
-| GET | `/api/profile/completeness` | — | `200` `{ percentage, missing[] }` | Onboarding progress |
+| GET | `/api/profile` | — | `200` `StudentProfile` | Auto-provisions default profile on first access; includes `hoursPerWeek` (`5`) and derived `dailyGoalMinutes` |
+| PUT | `/api/profile` | `{ academicYear, hoursPerWeek, timezone, careerGoalText?, interests }` | `200` `StudentProfile` | Required fields: `academicYear` (`1..5`), `hoursPerWeek` (`1..20`; initial profile defaults to `5`), valid IANA `timezone` (max `64`), and `interests` array of unique canonical codes (`[]` allowed); `careerGoalText` is optional/nullable (max `500`) |
+| GET | `/api/profile/completeness` | — | `200` `ProfileCompleteness` | Onboarding progress (`{ percentage, missing[] }`); `hoursPerWeek` always counts toward baseline completeness |
 | GET | `/api/profile/skills` | — | `200` `SkillClaim[]` | Rated skills |
-| PUT | `/api/profile/skills` | `SkillClaimInput[]` | `200` `{ updated, skills }` | Full replace of student skill claims |
-| PATCH | `/api/profile/skills` | `SkillClaimInput[]` | `200` `{ updated, skills }` | Partial bulk upsert of skill claims |
-| DELETE | `/api/profile/skills/{skillId}` | — | `204` | Removes a single claim |
+| PUT | `/api/profile/skills` | `SkillClaimInput[]` | `200` `SaveSkillClaimsResult` | Full replace (`0..200` items; `{ updated, skills }`); unknown or inactive new `skillId` returns `400` |
+| PATCH | `/api/profile/skills` | `SkillClaimInput[]` | `200` `SaveSkillClaimsResult` | Partial bulk upsert (`0..200` items; `{ updated, skills }`); unknown or inactive new `skillId` returns `400` |
+| DELETE | `/api/profile/skills/{skillId}` | — | `204` | Removes a single claim; returns `404` if not rated |
 | GET | `/api/profile/courses` | — | `200` `CourseRecord[]` | Completed academic courses |
-| PUT | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Full replace of completed courses |
-| PATCH | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Partial bulk upsert of completed courses |
-| POST | `/api/profile/courses/derive-skills` | — | `200` `SkillProposal[]` | Unverified proposals without persisting (US-11 AC2) |
-| GET | `/api/profile/onboarding` | — | `200` `OnboardingProgress` | Current onboarding state |
-| PUT | `/api/profile/onboarding/step` | `{ step: 1..5 }` | `200` `OnboardingProgress` | Step-gated; returns 422 if prerequisites unmet (F-30) |
+| PUT | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Full replace (`0..100` unique positive `courseId`s); unknown `courseId` returns `400` |
+| PATCH | `/api/profile/courses` | `CourseRecordInput[]` | `200` `CourseRecord[]` | Adds courses (merge, leaving existing courses untouched; `0..100` unique positive `courseId`s); unknown `courseId` returns `400` |
+| POST | `/api/profile/courses/derive-skills` | — | `200` `SkillProposal[]` | Pending follow-up slice; unverified proposals without persisting (US-11 AC2) |
+| GET | `/api/profile/onboarding` | — | `200` `OnboardingProgress` | Pending follow-up slice; current onboarding state |
+| PUT | `/api/profile/onboarding/step` | `{ step: 1..5 }` | `200` `OnboardingProgress` | Pending follow-up slice; step-gated, returns `422` if prerequisites unmet (F-30) |
 | GET | `/api/profile/consent` | — | `200` `ConsentPreferences` | Current consent flags |
-| PUT | `/api/profile/consent` | `{ advisorVisibility, researchUse }` | `200` `ConsentPreferences` | Updates consent flags (F-31) |
+| PUT | `/api/profile/consent` | `{ advisorVisibility, researchUse }` | `200` `ConsentPreferences` | Both booleans required non-null (F-31) |
 | GET | `/api/profile/notifications` | — | `200` `NotificationPreferences` | Opt-in notification flags |
-| PUT | `/api/profile/notifications` | `{ emailStreakReminders, emailWeeklyDigest }` | `200` `NotificationPreferences` | Defaults `false` per OD-4 & [ADR-0009](adr/0009-gamification-and-engagement-ethics.md) |
+| PUT | `/api/profile/notifications` | `{ emailStreakReminders, emailWeeklyDigest }` | `200` `NotificationPreferences` | Both booleans required non-null; defaults `false` per OD-4 & [ADR-0009](adr/0009-gamification-and-engagement-ethics.md) |
+
+> **Skill claim provenance:** Both `PUT` and `PATCH` on `/api/profile/skills` preserve an existing claim's `source` (`"self" | "placement" | "course_map"`) when re-rated; new claims get `"self"`.
+
+### S1 Profile DTO schemas
+
+Canonical `InterestCode` values: `"web" | "mobile" | "backend" | "data" | "ai" | "security" | "cloud" | "design"`.
+
+```ts
+type InterestCode =
+  | "web" | "mobile" | "backend" | "data"
+  | "ai" | "security" | "cloud" | "design";
+
+interface StudentProfile {
+  id: string;                        // UUID
+  academicYear: number | null;       // 1..5
+  hoursPerWeek: number;              // 1..20 (default 5)
+  dailyGoalMinutes: number;          // Derived read-only from hoursPerWeek
+  timezone: string;                  // IANA zone (e.g., "Africa/Cairo")
+  careerGoalText: string | null;     // Max 500 chars
+  interests: InterestCode[];
+  onboardingStep: number;
+  onboardingCompletedAt: string | null; // ISO 8601 UTC
+  updatedAt: string;                 // ISO 8601 UTC
+}
+
+interface ProfileCompleteness {
+  percentage: number;                // 0..100
+  missing: Array<"skills" | "interests" | "academicYear" | "hoursPerWeek" | "courses" | "verifiedSkills">;
+}
+
+interface SkillClaim {
+  skillId: number;
+  skillName: string;
+  category: "language" | "framework" | "database" | "tooling" | "cloud" | "practice" | "theory" | "soft";
+  selfLevel: number;                 // 0..5
+  calibratedLevel: number | null;    // 0..5
+  source: "self" | "placement" | "course_map";
+  evidenceUrl: string | null;        // Absolute http(s) URL
+  evidenceVerified: boolean;
+  updatedAt: string;                 // ISO 8601 UTC
+}
+
+interface SkillClaimInput {
+  skillId: number;                   // > 0
+  selfLevel: number;                 // 0..5
+  evidenceUrl?: string | null;       // Absolute http(s) URL, max 2048 chars
+}
+
+interface SaveSkillClaimsResult {
+  updated: number;
+  skills: SkillClaim[];
+}
+
+interface CourseRecord {
+  courseId: number;
+  code: string;
+  title: string;
+  titleAr: string | null;
+  creditHours: number;
+  academicYear: number | null;
+  term: number | null;
+  isElective: boolean;
+  addedAt: string;                   // ISO 8601 UTC
+}
+
+interface CourseRecordInput {
+  courseId: number;                  // > 0
+}
+
+interface ConsentPreferences {
+  advisorVisibility: boolean;
+  researchUse: boolean;
+}
+
+interface NotificationPreferences {
+  emailStreakReminders: boolean;
+  emailWeeklyDigest: boolean;
+}
+```
 
 ---
 
 ## 6. Catalogue
 
-Public cacheable reference data (`Cache-Control: public, max-age=3600`).
+Public cacheable reference data (`Cache-Control: public, max-age=3600`). In Slice 1, `GET /api/skills` emits `Cache-Control: public, max-age=3600`; strong `ETag` / `304 Not Modified` handling and `GET /api/courses` are tracked in `#81`.
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/api/skills?search=&category=&page=1&pageSize=20` | Search matches canonical names and aliases |
-| GET | `/api/skills/{id}` | Includes prerequisites and related skills |
-| GET | `/api/careers` | All 6 careers with summaries |
-| GET | `/api/careers/{id}` | Includes tracks and requirement groups |
-| GET | `/api/careers/{id}/requirements?trackId=` | Requirements with importance and rationale |
-| GET | `/api/courses` | Faculty course catalogue |
-| GET | `/api/projects?careerId=&difficulty=` | Stage project catalogue |
+| Method | Path | Returns | Notes |
+|---|---|---|---|
+| GET | `/api/skills?search=&category=&page=1&pageSize=20` | `200` `PagedResult<SkillSummary>` | Search (max `100` chars) matches canonical names and aliases (case-insensitive); `pageSize` `1..100` (default `20`); `category` in `language \| framework \| database \| tooling \| cloud \| practice \| theory \| soft` |
+| GET | `/api/skills/{id}` | `200` | Includes prerequisites and related skills (pending a later slice) |
+| GET | `/api/careers` | `200` | All 6 careers with summaries (pending a later slice) |
+| GET | `/api/careers/{id}` | `200` | Includes tracks and requirement groups (pending a later slice) |
+| GET | `/api/careers/{id}/requirements?trackId=` | `200` | Requirements with importance and rationale (pending a later slice) |
+| GET | `/api/courses` | `200` | Faculty course catalogue (pending `#81`) |
+| GET | `/api/projects?careerId=&difficulty=` | `200` | Stage project catalogue (pending a later slice) |
+
+### S1 Catalogue DTO schemas
+
+```ts
+interface PagedResult<T> {
+  items: T[];
+  page: number;                      // >= 1
+  pageSize: number;                  // 1..100 (default 20)
+  totalCount: number;
+  hasNextPage: boolean;
+}
+
+interface SkillSummary {
+  id: number;
+  slug: string;
+  canonicalName: string;
+  category: "language" | "framework" | "database" | "tooling" | "cloud" | "practice" | "theory" | "soft";
+  description: string | null;
+  typicalLearningHours: number | null;
+  aliases: string[];
+}
+```
 
 ---
 
@@ -135,14 +236,48 @@ Public cacheable reference data (`Cache-Control: public, max-age=3600`).
 
 | Method | Path | Body / Query | Returns | Notes |
 |---|---|---|---|---|
-| POST | `/api/assessments` | — | `201` `{ attemptId, questions[] }` | Starts assessment (22 Likert items) |
-| PUT | `/api/assessments/{id}/answers` | `{ answers: [{ questionId, value }] }` | `200` | Saves Likert answers incrementally |
+| POST | `/api/assessments` | — | `201` \| `200` `AssessmentAttempt` | Starts new attempt (`201`) or resumes caller's active `in_progress` attempt (`200`) with seeded Likert items and saved answers; returns `503 DEPENDENCY_UNAVAILABLE` if unseeded |
+| PUT | `/api/assessments/{id}/answers` | `{ answers: [{ questionId, value }] }` | `200` `SaveAssessmentAnswersResult` | Upserts `1..50` unique answers (`value` `1..5`) incrementally; `404` if missing/not owned, `409` if not `in_progress`, `400` on unknown `questionId` |
 | POST | `/api/assessments/{id}/submit` | — | `200` `RecommendationResponseDto` | Scores and ranks all 6 careers with match scores and badges |
 | GET | `/api/recommendations` | — | `200` `RecommendationResponseDto` | Latest recommendations (`mode: "model-first" \| "fallback" \| "unavailable"`, `lowConfidence`) |
 | PUT | `/api/profile/target` | `{ careerId, trackId, requirementGroupChoices? }` | `200` | Commits student target; returns 422 `CAREER_CONTENT_LIMITED` if unready |
 | POST | `/api/placement` | `{ skillId }` | `201` `{ sessionId, skillId, maxExercises: 8, currentExercise }` | Keyless adaptive probe; returns 422 `PLACEMENT_COOLDOWN_ACTIVE` if < 7 days |
 | GET | `/api/placement/{sessionId}` | — | `200` `{ sessionId, skillId, isFinal, currentExercise, verifiedLevel? }` | Resumes active diagnostic session |
 | POST | `/api/placement/{sessionId}/answer` | `{ exerciseId, answer, msTaken }` | `200` `{ isFinal, verifiedLevel?, nextExercise? }` | Adaptive step returning next probe or verified level |
+
+### S1 Assessment DTO schemas
+
+```ts
+interface AssessmentAttempt {
+  attemptId: string;                 // UUID
+  status: "in_progress" | "completed" | "abandoned";
+  startedAt: string;                 // ISO 8601 UTC
+  questions: AssessmentQuestion[];
+  answers: AssessmentAnswer[];
+}
+
+interface AssessmentQuestion {
+  id: number;
+  code: string;
+  category: "interest" | "work_style" | "problem_type" | "career_intent";
+  prompt: string;
+  minLabel: string;
+  maxLabel: string;
+  sequence: number;
+}
+
+interface AssessmentAnswer {
+  questionId: number;
+  value: number;                     // 1..5
+}
+
+interface SaveAssessmentAnswersResult {
+  attemptId: string;                 // UUID
+  answeredCount: number;
+  questionCount: number;
+  answers: AssessmentAnswer[];
+}
+```
 
 ---
 
@@ -275,6 +410,7 @@ Private service, reachable only from .NET backend with `X-Masar-Service-Key`.
 | `1.1.0` | `2026-10-06` | Updated recommendation response shape per [ADR-0006](adr/0006-model-based-recommendation.md). |
 | `2.0.0` | `2026-11-15` | Complete Atomic Roadmap revision ([ADR-0007](adr/0007-atomic-roadmap.md), [ADR-0010](adr/0010-lesson-grading-authority-and-content-delivery.md)). Deprecated legacy phase-based roadmap endpoints (`/api/roadmap/**`). Added path navigation (`/api/path`), lesson sessions (`/api/lessons`), gamification (`/api/game/**`), reviews (`/api/reviews/**`), static bundles (`/content/v{n}/**`), and system meta (`/api/meta`). Fixed 403/404 cross-student privacy rules (F-04). |
 | `2.1.0` | `2026-11-19` | Pre-W9 contract freeze reconciliation. Upgraded error format to RFC 9457 `ProblemDetails`. Reconciled static bundle paths to `/content/v{contentVersion}/units/{unitSlug}.{hash}.json`. Clarified `hoursPerWeek` goal authority (`1..20`) and read-only derived `dailyGoalMinutes`. Standardized 8 canonical exercise types and discriminated union `ExerciseAnswer`. Keyless checkpoint and placement payloads (PR #41 #7). Added Stage Capstone Projects (`/api/profile/projects`), `STUDENT_PATH_PREFS` (`/api/path/preferences`), opt-in notifications (`/api/profile/notifications`), early exam-pause cancellation (`DELETE /api/game/exam-pause`), `.NET` `/api/health` & `/api/ready` + `demoMode`, cursor-paginated AI Mentor, explicit Advisor $k < 5$ suppression objects, and `202 Accepted` async content publishing. |
+| `2.1.0` | `2026-12-07` | Slice 1 §5–§7 contract reconciliation (PR #82 / #84). Concretized exact implemented S1 DTO schemas (`StudentProfile`, `ProfileCompleteness`, `SkillClaim`, `SkillClaimInput`, `SaveSkillClaimsResult`, `CourseRecord`, `CourseRecordInput`, `ConsentPreferences`, `NotificationPreferences`, `PagedResult<SkillSummary>`, `AssessmentAttempt`, `AssessmentQuestion`, `AssessmentAnswer`, `SaveAssessmentAnswersResult`), canonical `interests` codes, `POST /api/assessments` `200 OK` resume semantics, validation caps, and deferred follow-ups (`#81` for `GET /api/courses` + `ETag`; `#63` / W9 OpenAPI client typegen alignment from Slice 0 `src/frontend/src/types/api.ts`). |
 
 ---
 
