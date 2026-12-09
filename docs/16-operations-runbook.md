@@ -17,13 +17,26 @@
 
 ## Verify the weekly Neon backup
 
+The repository is public, so any signed-in GitHub user can download workflow
+artifacts. The workflow therefore encrypts each dump with a passphrase before
+uploading it, and it fails rather than upload an unencrypted dump.
+
 1. Confirm that `DATABASE_URL_UNPOOLED` is configured with the direct Neon
    connection URI for the deployed database.
-2. Open **Actions → Database Backup**, choose **Run workflow** on `main`, and
+2. Confirm that the repository secret `BACKUP_PASSPHRASE` is set. Generate it
+   once with `openssl rand -base64 32` (a single line) and keep a copy in the
+   team's password manager: GitHub cannot reveal a secret, and without the
+   passphrase no backup can be restored. For a routine rotation, keep the
+   previous passphrase in the password manager until the backups made with it
+   expire after 60 days. If the passphrase leaks, rotate it and delete the
+   affected artifacts from the Actions runs; copies already downloaded can
+   still be decrypted with the old passphrase.
+3. Open **Actions → Database Backup**, choose **Run workflow** on `main`, and
    verify that the run succeeds and publishes a `database-backup-*` artifact.
-3. Download and unzip the artifact in a private workspace. Confirm that it
-   contains a non-empty `masardb_backup_*.sql.gz` and that `gzip -t` succeeds.
-   Treat the dump as production data and keep it within approved storage.
+4. Download and unzip the artifact in a private workspace. It contains
+   `masardb_backup_*.sql.gz.gpg`. Check that it decrypts with
+   `gpg --decrypt -- <file> | gzip -t`. Treat the decrypted dump as production
+   data and keep it within approved storage.
 
 ## Rehearse a restore in Neon
 
@@ -60,17 +73,21 @@ restore or verification step fails.
      --project-id "$NEON_PROJECT_ID" --database-name masar_restore_check --role-name "$RESTORE_ROLE")"
    ```
 
-3. Restore the plain SQL dump using `psql`. Replace the example filename with
-   the file downloaded from the successful run.
+3. Decrypt and restore the SQL dump using `gpg` and `psql`. Replace the
+   example filename with the file downloaded from the successful run. `gpg`
+   prompts for `BACKUP_PASSPHRASE`. The first pass checks the whole backup
+   before `psql` starts: `gpg` and `gzip` report a corrupt or truncated file
+   only after streaming its contents, by which time `psql` could already have
+   committed a partial restore.
 
    ```bash
    (
      set -euo pipefail
      : "${RESTORE_URL:?Set the URI for the empty rehearsal database first}"
-     dump='masardb_backup_YYYYMMDD_HHMMSS.sql.gz'
+     dump='masardb_backup_YYYYMMDD_HHMMSS.sql.gz.gpg'
      test -s "$dump"
-     gzip -t -- "$dump"
-     gzip -dc -- "$dump" | psql -X --dbname="$RESTORE_URL" \
+     gpg --decrypt -- "$dump" | gzip -t
+     gpg --decrypt -- "$dump" | gzip -dc | psql -X --dbname="$RESTORE_URL" \
        --set=ON_ERROR_STOP=1 --single-transaction --file=-
      psql -X --dbname="$RESTORE_URL" --set=ON_ERROR_STOP=1 \
        -c 'SELECT COUNT(*) FROM public.users;' \
