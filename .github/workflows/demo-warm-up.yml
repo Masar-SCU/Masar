@@ -1,0 +1,37 @@
+name: Pre-demo Warm-up
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  warm-up:
+    name: Wake the API and web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check API health and database readiness
+        run: |
+          for route in health ready; do
+            status=ok
+            if [ "$route" = ready ]; then status=ready; fi
+            curl --fail --silent --show-error --retry 3 --retry-all-errors \
+              --connect-timeout 10 --max-time 30 --retry-max-time 90 \
+              --output "$RUNNER_TEMP/masar-$route.json" \
+              "https://api.masar.megahed.tech/api/$route"
+            jq --exit-status --arg status "$status" '.status == $status' \
+              "$RUNNER_TEMP/masar-$route.json" >/dev/null
+            echo "API $route passed."
+          done
+
+      - name: Load the web app
+        if: ${{ !cancelled() }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --connect-timeout 10 --max-time 30 --retry-max-time 90 --output /dev/null \
+            https://masar.megahed.tech/
+          echo 'Web app responded.'

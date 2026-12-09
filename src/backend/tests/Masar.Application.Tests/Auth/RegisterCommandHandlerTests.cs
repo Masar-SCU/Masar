@@ -11,6 +11,7 @@ namespace Masar.Application.Tests.Auth;
 public class RegisterCommandHandlerTests
 {
     private readonly IUserRepository _users = Substitute.For<IUserRepository>();
+    private readonly IStudentProfileRepository _profiles = Substitute.For<IStudentProfileRepository>();
     private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
     private readonly IOneTimeTokenService _oneTimeTokens = Substitute.For<IOneTimeTokenService>();
     private readonly IEmailSender _emailSender = Substitute.For<IEmailSender>();
@@ -20,7 +21,7 @@ public class RegisterCommandHandlerTests
     {
         _oneTimeTokens.Create().Returns(new OneTimeToken("raw-token", "token-hash"));
         _handler = new RegisterCommandHandler(
-            _users, _hasher, _oneTimeTokens, _emailSender, TestClock.At(TestClock.Now));
+            _users, _profiles, _hasher, _oneTimeTokens, _emailSender, TestClock.At(TestClock.Now));
     }
 
     [Fact]
@@ -45,6 +46,18 @@ public class RegisterCommandHandlerTests
         await _users.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
         await _emailSender.Received(1).SendVerificationEmailAsync(
             "new@example.com", "raw-token", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WithNewEmail_CreatesTheProfileWithTheGivenAcademicYear()
+    {
+        _users.GetByEmailAsync("new@example.com", Arg.Any<CancellationToken>()).Returns((User?)null);
+        _hasher.Hash("plain-password").Returns("hashed-password");
+
+        var result = await _handler.Handle(
+            new RegisterCommand("new@example.com", "plain-password", 4), CancellationToken.None);
+
+        _profiles.Received(1).Add(Arg.Is<StudentProfile>(p => p.UserId == result.UserId && p.AcademicYear == 4));
     }
 
     [Fact]

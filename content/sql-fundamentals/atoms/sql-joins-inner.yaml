@@ -1,0 +1,39 @@
+atomId: a1b2c3d4-0000-0000-0000-000000000002
+slug: sql-joins-inner
+title: Inner Joins
+summary: An inner join pairs rows from two tables that satisfy the join condition.
+key_concepts:
+  - ON specifies which rows match.
+  - An inner join drops unmatched rows.
+contentMd: >-
+  An `INNER JOIN` pairs rows from two tables. Join `books.author_id` to
+  `authors.id` to return books that have a matching author.
+estimatedMinutes: 5
+status: approved
+prerequisites: [sql-select-where]
+exercises:
+  - exerciseId: 51100000-0000-4000-8000-000000000201
+    type: multiple_choice
+    prompt: Which clause specifies the match between books and authors?
+    options: ["ORDER BY", "ON", "SELECT"]
+    answerKey: 1
+    explanation: ON holds the join condition.
+  - exerciseId: 51100000-0000-4000-8000-000000000202
+    type: true_false_code
+    prompt: Does this query include a book without a matching author?
+    code: SELECT b.title FROM books AS b INNER JOIN authors AS a ON b.author_id = a.id;
+    answerKey: false
+    explanation: The inner join returns only matching row pairs.
+  - exerciseId: 51100000-0000-4000-8000-000000000203
+    type: match_pairs
+    prompt: Match each SQL keyword to its job.
+    leftItems:
+      - {leftId: join, text: "INNER JOIN"}
+      - {leftId: condition, text: "ON"}
+    rightItems:
+      - {rightId: pairs, text: "Combines rows from two tables"}
+      - {rightId: match, text: "Defines which pairs match"}
+    answerKey:
+      - {leftId: join, rightId: pairs}
+      - {leftId: condition, rightId: match}
+    explanation: INNER JOIN joins matching pairs using the condition after ON.

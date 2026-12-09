@@ -291,7 +291,7 @@ To maintain clean technical authority and avoid overlapping mandates, Engine D d
    - Defines automated blind-solve testing harness and AI-specific content quality gates.
    - Holds final ownership over AI-related technical decisions and workstream integration.
 2. **Infrastructure & Tooling (Lead: Mohamed Salah):**
-   - Develops and maintains `tools/content-cli` command-line tooling.
+   - Develops and maintains `tools/content-factory` command-line tooling.
    - Implements automated CI schema validation runners (`.github/workflows/content-ci.yml`).
    - Manages pipeline orchestration, release packaging, and static bundle compilation.
 3. **Educational Review (Lead: Osama Mohammed):**

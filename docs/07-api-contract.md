@@ -162,6 +162,8 @@ Public cacheable reference data (`Cache-Control: public, max-age=3600`).
 | PUT | `/api/path/preferences` | `{ requirementGroupChoices: [{ groupId, selectedSkillId }] }` | `200` `PathPreferences` | Updates elective track choices |
 | PUT | `/api/path/mode` | `{ mode: "canonical" \| "prioritized" }` | `200` `{ mode }` | Toggles path ordering mode |
 
+For published units, look up the unit slug in `/content/v{contentVersion}/manifest.json` on the web origin. Its value is the canonical `bundleUrl` returned for that version. A unit with no approved atoms has no entry.
+
 ### 8.2 Lesson loop and spaced repetition
 
 | Method | Path | Body / Query | Returns | Notes |
@@ -208,12 +210,12 @@ Pre-rendered unit bundles are fetched by the SPA directly from static CDN storag
 | Type | Discriminator `type` | Client Answer Shape | Notes |
 |---|---|---|---|
 | Multiple Choice | `multiple_choice` | `{ type: "multiple_choice", selectedIndex: number }` | Single option selected |
-| Fill in the Blank | `fill_blank_tokens` | `{ type: "fill_blank_tokens", selectedTokenIndices: number[] }` | Tokens placed into slots |
+| Fill in the Blank | `fill_blank_tokens` | `{ type: "fill_blank_tokens", selectedTokenIndices: number[] }` | One zero-based token index per `___` blank, left to right |
 | True / False Code | `true_false_code` | `{ type: "true_false_code", selected: boolean }` | Boolean evaluation of code |
-| Reorder Tokens | `reorder_tokens` | `{ type: "reorder_tokens", orderedTokenIds: string[] }` | Tokens arranged in correct sequence |
+| Reorder Tokens | `reorder_tokens` | `{ type: "reorder_tokens", orderedTokenIds: string[] }` | Each token has `{ tokenId, text }`. The formative `answerKey` and submitted `orderedTokenIds` list each ID exactly once in order. |
 | Match Pairs | `match_pairs` | `{ type: "match_pairs", pairs: [{ leftId, rightId }] }` | Associative pair matching |
 | Predict Output | `predict_output` | `{ type: "predict_output", selectedIndex: number }` | Output prediction from snippet |
-| Spot the Defect | `spot_defect` | `{ type: "spot_defect", selectedLine: number }` | Line number containing bug |
+| Spot the Defect | `spot_defect` | `{ type: "spot_defect", selectedLine: number }` | Both `selectedLine` and the formative `answerKey` are 1-based. Line 1 is `codeLines[0]`. |
 | Multi-Select | `multi_select` | `{ type: "multi_select", selectedIndices: number[] }` | Multiple correct options |
 
 ---

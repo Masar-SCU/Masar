@@ -42,9 +42,9 @@ flowchart LR
   - 4–8 granular atom objectives.
   - **Rule:** Each objective must state a single, atomic learning outcome (e.g., *"Construct an inner join between two tables with foreign key constraints"*). Objectives containing conjunctions (*"and"*, *"as well as"*) are rejected by policy.
 
-### Stage 2: Assisted Drafting (`content-cli`)
+### Stage 2: Assisted Drafting
 
-- **Actor:** Offline authoring CLI (`tools/content-cli`), operated by team members.
+- **Actor:** Offline authoring CLI (`tools/content-factory`), operated by team members.
 - **Activity:** The CLI sends structured prompts to a developer-keyed LLM (utilizing dedicated development quota, completely isolated from runtime mentor quotas; see [ADR-0002](adr/0002-llm-provider.md) and [ADR-0008](adr/0008-content-authoring-pipeline.md)).
 - **Batching:** Generates batches of 3–5 atoms per prompt.
 - **Output Schema:** Produces raw JSON adhering strictly to `schemas/atom.draft.schema.json`:
@@ -80,8 +80,8 @@ flowchart LR
 ### Stage 5: Bundle Compilation & Publication
 
 - **Actor:** Automated Release Workflow.
-- **Activity:** Approved atoms (`status: "approved"`) are compiled into immutable, hash-versioned static unit bundles (`/content/v{contentVersion}/units/{unitSlug}.{hash}.json`), published to the static CDN, and synced to production PostgreSQL.
-- **State Transition:** `status` is set to `published`. Only `published` atoms are visible to students.
+- **Activity:** The [Content Factory](../tools/content-factory/README.md) compiles approved atoms into immutable bundles at `/content/v{contentVersion}/units/{unitSlug}.{hash}.json`. The web image serves a revalidated index at `/content/v{contentVersion}/manifest.json` mapping each published unit slug to its current URL.
+- **Planned database integration:** The publication stage will record `published` in PostgreSQL. The scaffold publishes static artifacts from approved authoring files.
 
 ---
 
@@ -151,7 +151,7 @@ To accommodate content pipeline operations alongside core software engineering, 
 
 | Team Member | Engineering Responsibilities | Content Pipeline Responsibilities |
 |---|---|---|
-| **Mohamed Salah** | DevOps, Hosting, Database Backups, Uptime | **Content Factory Lead:** Owns `tools/content-cli`, CI validator runner, static bundle publishing pipeline. |
+| **Mohamed Salah** | DevOps, Hosting, Database Backups, Uptime | **Content Factory Lead:** Owns `tools/content-factory`, CI validator runner, static bundle publishing pipeline. |
 | **Mohamed Yasser** | Backend Data Layer, EF Core, Schemas | **Schema & Taxonomy Lead:** Unit/Atom schemas, database migrations, curriculum-to-atom mapping loaders. |
 | **Osama** | Domain Engines (Path, Mastery, Streak, Review) | **Curriculum Architect & Educational Review Lead:** Backend (.NET) domain outlines, path traversal algorithms, lesson submission endpoints, final educational review. |
 | **Ziad** | Frontend Architecture, SPA Shell | **Lesson Experience Lead:** Lesson Player UI, Parsons problem component, bundle cache service. |

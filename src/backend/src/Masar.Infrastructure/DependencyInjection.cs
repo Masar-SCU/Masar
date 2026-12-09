@@ -3,6 +3,7 @@ using Masar.Infrastructure.BackgroundJobs;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
 using Masar.Infrastructure.Persistence.Repositories;
+using Masar.Infrastructure.Persistence.Seeding;
 using Masar.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -30,12 +31,17 @@ public static class DependencyInjection
 
         var connectionString = NormalizePostgresConnectionString(rawConnectionString);
 
-        services.AddDbContext<MasarDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<MasarDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsql => npgsql.UseVector()));
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
+        services.AddScoped<IAssessmentRepository, AssessmentRepository>();
+        services.AddScoped<ICatalogueReader, CatalogueReader>();
+        services.AddScoped<CatalogueSeeder>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IOneTimeTokenService, OneTimeTokenService>();

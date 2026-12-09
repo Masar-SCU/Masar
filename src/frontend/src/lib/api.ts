@@ -100,7 +100,32 @@ export interface MockResolution {
   data?: unknown;
 }
 
-function resolveMockResponse(config: InternalAxiosRequestConfig): MockResolution | undefined {
+async function findPilotBundleUrl(): Promise<string | undefined> {
+  const version = mocks.meta.contentVersion;
+  const slug = mocks.unitDetail.slug;
+  const root = `/content/v${version}`;
+  let manifest: unknown;
+  try {
+    const response = await fetch(`${root}/manifest.json`, { cache: 'no-cache' });
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+      return undefined;
+    }
+    manifest = await response.json();
+  } catch {
+    return undefined;
+  }
+
+  const url = manifest && typeof manifest === 'object' && Object.hasOwn(manifest, slug)
+    ? (manifest as Record<string, unknown>)[slug]
+    : undefined;
+  const prefix = `${root}/units/${slug}.`;
+  if (typeof url !== 'string' || !url.startsWith(prefix) || !/^[a-f0-9]{8}\.json$/.test(url.slice(prefix.length))) {
+    return undefined;
+  }
+  return url;
+}
+
+async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<MockResolution | undefined> {
   const url = config.url || '';
   const method = (config.method || 'get').toLowerCase();
   const pathname = new URL(url, 'http://localhost').pathname;
@@ -135,10 +160,22 @@ function resolveMockResponse(config: InternalAxiosRequestConfig): MockResolution
     if (pathname === '/api/recommendations') return { status: 200, data: mocks.recommendations };
     if (pathname === '/api/gap-analysis') return { status: 200, data: mocks.gapAnalysis };
     if (pathname === '/api/path/preferences') return { status: 200, data: mocks.pathPreferences };
-    if (pathname === '/api/path') return { status: 200, data: mocks.path };
+    if (pathname === '/api/path') {
+      const path = structuredClone(mocks.path);
+      const pilot = path.stages.flatMap((stage) => stage.units)
+        .find((unit) => unit.slug === mocks.unitDetail.slug);
+      if (pilot) {
+        const bundleUrl = await findPilotBundleUrl();
+        if (bundleUrl) pilot.bundleUrl = bundleUrl;
+      }
+      return { status: 200, data: path };
+    }
     if (pathname === '/api/game/summary') return { status: 200, data: mocks.gameSummary };
     if (pathname === '/api/reviews/due') return { status: 200, data: mocks.reviewsDue };
-    if (pathname.startsWith('/api/path/units/')) return { status: 200, data: mocks.unitDetail };
+    if (pathname === `/api/path/units/${mocks.unitDetail.unitId}`) {
+      const bundleUrl = await findPilotBundleUrl();
+      return { status: 200, data: bundleUrl ? { ...mocks.unitDetail, bundleUrl } : mocks.unitDetail };
+    }
   }
 
   if (method === 'post') {
@@ -158,13 +195,24 @@ function resolveMockResponse(config: InternalAxiosRequestConfig): MockResolution
       return { status: 200, data: mocks.recommendations };
     }
     if (pathname === '/api/lessons') {
+      const request = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      if (!['lesson', 'replay', 'review'].includes(request?.kind)) return undefined;
+      if (!mocks.unitDetail.atoms.some((atom) => atom.atomId === request.atomId)) return undefined;
+      const bundleUrl = await findPilotBundleUrl();
+      if (!bundleUrl) {
+        throw new ApiClientError(
+          503,
+          'CONTENT_UNAVAILABLE',
+          'The SQL lesson bundle is unavailable. Run python tools/content-factory/cli.py build from the repository root.'
+        );
+      }
       return {
         status: 201,
         data: {
           sessionId: 's-mock-session-001',
-          kind: 'lesson',
-          contentVersion: 1,
-          bundleUrl: '/content/v1/units/intro-cs.a1b2c3d4.json',
+          kind: request.kind,
+          contentVersion: mocks.meta.contentVersion,
+          bundleUrl,
           expiresAt: '2026-11-20T00:00:00Z',
         },
       };
@@ -244,7 +292,7 @@ function resolveMockResponse(config: InternalAxiosRequestConfig): MockResolution
 }
 
 // Request Interceptor: Auth Token, CSRF Header & Mock Adapter Injection
-apiClient.interceptors.request.use((config) => {
+apiClient.interceptors.request.use(async (config) => {
   // Always attach client identification for CSRF defense on cookie auth
   if (config.headers) {
     config.headers['X-Masar-Client'] = 'web';
@@ -252,7 +300,7 @@ apiClient.interceptors.request.use((config) => {
 
   if (mockDataEnabled) {
     try {
-      const mockResult = resolveMockResponse(config);
+      const mockResult = await resolveMockResponse(config);
       if (mockResult) {
         config.adapter = async () => {
           return {

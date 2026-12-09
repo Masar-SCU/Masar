@@ -1,8 +1,25 @@
 # Masar Documentation Revision Changelog
 
-**Revision Date:** 2026-12-02 · **Baseline Specification Version:** 2.1.0 · **Lead Architect:** Abdelrahman Megahed
+**Revision Date:** 2026-12-06 · **Baseline Specification Version:** 2.1.0 · **Lead Architect:** Abdelrahman Megahed
 
 This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
+
+## Content Factory and demo operations (2026-12-06)
+
+- The Content Factory validates authoring limits and exercise answers, builds approved SQL lessons, and publishes a revalidated version index alongside immutable bundles. The [API contract](07-api-contract.md) specifies token IDs and 1-based defect lines.
+- The API deploy step checks Brevo configuration. Backup verification, temporary Neon restores, and the pre-demo warm-up are covered in the [operations runbook](16-operations-runbook.md).
+
+---
+
+## Slice 1 Schema & Catalogue Seed (2026-12-03)
+
+Implements the Slice 1 database layer ([#66](https://github.com/Masar-SCU/Masar/issues/66)) and syncs `docs/04-data-model.md` with it:
+
+1. **§4.1 `SKILL`:** Added `esco_uri` and `onet_reference`, recording each skill's ESCO v1.2.0 concept and O\*NET 29.0 reference; documented `lower(trim(...))` uniqueness on aliases and canonical names (`F-13`) and lowercase `snake_case` storage for enumerated columns.
+2. **§6 `STUDENT_PROFILE`:** Added the `email_streak_reminders` and `email_weekly_digest` opt-in flags already exposed by `PUT /api/profile/notifications`.
+3. **§7.1 `COURSE`:** Added `title_ar` for the official Arabic course title alongside the English `title`.
+4. **§10 Constraints:** Corrected `hours_per_week` to `BETWEEN 1 AND 20`, matching §6 and Contract v2.1.0.
+5. **Seed snapshots:** Added `seed/` with the frozen `v1` skill taxonomy (127 skills), FCI course catalogue (52 courses) and 22-item assessment, loaded by an idempotent `dotnet run -- seed` command that the deploy workflow runs after migrations.
 
 ---
 
