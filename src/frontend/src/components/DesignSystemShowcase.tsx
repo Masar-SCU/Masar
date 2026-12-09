@@ -24,10 +24,10 @@ import {
   StageCapstone,
 } from './ui';
 import { Sparkles, Trash2, ArrowRight } from 'lucide-react';
-import mascotCelebration from '../assets/mascot-celebration.svg';
-import mascotEncouragement from '../assets/mascot-encouragement.svg';
-import mascotEmptyState from '../assets/mascot-empty-state.svg';
-import mascotColdStart from '../assets/mascot-cold-start-loading.svg';
+import mascotWelcoming from '../assets/mascot-welcoming.svg';
+import mascotEncouraging from '../assets/mascot-encouraging.svg';
+import mascotCelebrating from '../assets/mascot-celebrating.svg';
+import mascotThinking from '../assets/mascot-thinking.svg';
 import type { AtomDisplayState } from '../types/api';
 
 export function DesignSystemShowcase() {
@@ -302,10 +302,10 @@ export function DesignSystemShowcase() {
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { src: mascotCelebration, label: 'Celebrating' },
-            { src: mascotEncouragement, label: 'Encouraging' },
-            { src: mascotEmptyState, label: 'Empty State' },
-            { src: mascotColdStart, label: 'Cold-Start Loading' },
+            { src: mascotWelcoming, label: 'Welcoming' },
+            { src: mascotEncouraging, label: 'Encouraging' },
+            { src: mascotCelebrating, label: 'Celebrating' },
+            { src: mascotThinking, label: 'Thinking' },
           ].map((m) => (
             <figure key={m.label} className="flex flex-col items-center gap-2 rounded-lg border border-neutral-border bg-neutral-surface p-4">
               <img src={m.src} alt={`Masar mascot placeholder — ${m.label}`} className="h-28 w-28 motion-reduce:animate-none" />

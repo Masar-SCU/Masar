@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Masar mascot — Encouraging">
+  <title>Masar mascot — Encouraging</title>
+  <g stroke="#0F172A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 153 C56 162 51 176 51 187" fill="none"/>
+    <path d="M170 151 C190 141 194 123 185 108 L181 101 M181 101 C175 98 174 91 178 85 L184 91 L189 81 L195 91 L201 86 L201 99 C200 108 193 113 184 112" fill="none"/>
+    <ellipse cx="120" cy="148" rx="62" ry="66" fill="#0D9488"/>
+    <ellipse cx="120" cy="166" rx="40" ry="40" fill="#14B8A6" stroke="none"/>
+    <path d="M74 113 Q120 91 166 113 L162 127 Q120 111 78 127 Z" fill="#D97706"/>
+    <path d="M88 132 Q99 123 110 131 M130 131 Q141 123 152 132" fill="none"/>
+    <circle cx="99" cy="143" r="11" fill="#FFFFFF"/>
+    <circle cx="141" cy="143" r="11" fill="#FFFFFF"/>
+    <circle cx="103" cy="144" r="4" fill="#0F172A" stroke="none"/>
+    <circle cx="145" cy="144" r="4" fill="#0F172A" stroke="none"/>
+    <path d="M103 162 Q120 176 138 158" fill="none"/>
+    <ellipse cx="91" cy="212" rx="16" ry="9" fill="#0F766E"/>
+    <ellipse cx="149" cy="212" rx="16" ry="9" fill="#0F766E"/>
+  </g>
+</svg>
