@@ -43,6 +43,7 @@ public sealed class MasarApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.UseSetting("AccountPurge:Enabled", "false");
         builder.UseSetting("Database:MigrateOnStartup", "false");
+        builder.UseSetting("Database:SeedOnStartup", "false");
 
         builder.ConfigureServices(services =>
         {
