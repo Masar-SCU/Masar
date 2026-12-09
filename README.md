@@ -117,11 +117,14 @@ The defaults in `.env.example` are pre-configured for local execution.
 
 ### 2. Start Services
 
-Start all containers in detached mode:
+Build the images and start all containers in detached mode:
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
+
+`--build` matters after pulling backend changes: without it Compose reuses an existing API image, which can miss
+new startup behaviour such as catalogue seeding.
 
 ### 3. Service Endpoints
 
