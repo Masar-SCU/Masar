@@ -1,3 +1,4 @@
+using Masar.Api.Caching;
 using Masar.Application.Common.Models;
 using Masar.Application.Skills.Queries.SearchSkills;
 using MediatR;
@@ -20,7 +21,9 @@ public class SkillsController(ISender mediator) : ControllerBase
     /// <param name="ct">Cancellation token.</param>
     [HttpGet]
     [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+    [StrongETag]
     [ProducesResponseType<PagedResult<SkillSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status304NotModified)]
     public async Task<PagedResult<SkillSummaryDto>> Search(
         [FromQuery] string? search,
         [FromQuery] string? category,

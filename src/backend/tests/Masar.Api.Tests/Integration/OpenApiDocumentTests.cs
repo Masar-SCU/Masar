@@ -21,6 +21,7 @@ public class OpenApiDocumentTests : IDisposable
     [InlineData("/api/profile/consent", "get", "put")]
     [InlineData("/api/profile/notifications", "get", "put")]
     [InlineData("/api/skills", "get")]
+    [InlineData("/api/courses", "get")]
     [InlineData("/api/assessments", "post")]
     [InlineData("/api/assessments/{id}/answers", "put")]
     public async Task Document_ListsEveryProfileCatalogueAndAssessmentRoute(string path, params string[] methods)
