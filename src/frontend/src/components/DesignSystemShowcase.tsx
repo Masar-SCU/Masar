@@ -292,11 +292,14 @@ export function DesignSystemShowcase() {
         </div>
       </section>
 
-      {/* 8. Original Mascot (OD-3) — 4 initial SVG states */}
+      {/* 8. Mascot placeholders (OD-3) — final Figma assets are tracked in #60 */}
       <section className="space-y-4">
         <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">
-          8. Original Mascot (OD-3)
+          8. Mascot Placeholders (OD-3)
         </h2>
+        <p className="text-body text-neutral-600">
+          These v1 illustrations are placeholders, not the final mascot designs.
+        </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { src: mascotCelebration, label: 'Celebrating' },
@@ -305,7 +308,7 @@ export function DesignSystemShowcase() {
             { src: mascotColdStart, label: 'Cold-Start Loading' },
           ].map((m) => (
             <figure key={m.label} className="flex flex-col items-center gap-2 rounded-lg border border-neutral-border bg-neutral-surface p-4">
-              <img src={m.src} alt={`Masar mascot — ${m.label}`} className="h-28 w-28 motion-reduce:animate-none" />
+              <img src={m.src} alt={`Masar mascot placeholder — ${m.label}`} className="h-28 w-28 motion-reduce:animate-none" />
               <figcaption className="text-caption font-medium text-neutral-600">{m.label}</figcaption>
             </figure>
           ))}
