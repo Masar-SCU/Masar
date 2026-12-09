@@ -35,6 +35,13 @@ jobs:
             exit 1
           fi
           # The repository is public, so its artifacts are too: only an encrypted dump may be uploaded.
+          # gpg --passphrase-fd reads only the first line, so the length check must cover the whole key.
+          case "$BACKUP_PASSPHRASE" in
+            *$'\n'* | *$'\r'*)
+              echo '::error::BACKUP_PASSPHRASE must be a single line; gpg uses only the text before the first line break.'
+              exit 1
+              ;;
+          esac
           if [ "${#BACKUP_PASSPHRASE}" -lt 32 ]; then
             echo '::error::Configure the BACKUP_PASSPHRASE repository secret (at least 32 characters).'
             exit 1
