@@ -1,0 +1,22 @@
+services:
+  ai:
+    build:
+      context: ./src/ai
+    container_name: masar-ai
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - AI_SERVICE_KEY=${AI_SERVICE_KEY:-masar_local_secret_key_123}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/ready', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    networks:
+      - masar-network
+
+networks:
+  masar-network:
+    driver: bridge

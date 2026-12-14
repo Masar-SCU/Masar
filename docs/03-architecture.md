@@ -179,7 +179,7 @@ flowchart LR
 | Control | Implementation |
 |---|---|
 | Network | AI service bound to private container network; not publicly routable. |
-| Shared secret | Every internal request carries `X-Masar-Service-Key` compared in constant time; returns `401` on mismatch. |
+| Shared secret | FastAPI checks `X-Masar-Service-Key` in constant time and returns `401` on mismatch. Only `GET /health` and `GET /ready` allow unauthenticated probes. A missing service key makes readiness return `503`. |
 | Timeouts & Retries | Connect timeout: 2 s.<br/>`/recommend`: 8 s total timeout, 1 retry with exponential backoff.<br/>`/mentor`: 12 s total timeout, **no retry** (prevents doubling quota usage). |
 | Failure handling | If `/recommend` fails or times out, .NET falls back to `mode: "unavailable"` with unranked career summaries and cached historical results ([F-24](10-risks-and-assumptions.md)). If `/mentor` times out, .NET returns a stored explanation. |
 | Correlation | `X-Correlation-Id` propagated across all service boundaries. |
@@ -382,7 +382,7 @@ flowchart TB
 | Database | `pgvector/pgvector` container | Neon Serverless PostgreSQL 16 + `pgvector v0.8.7` (`masardb`, `aws-eu-central-1`) |
 | Backend API Hosting | Local Kestrel (`dotnet run`) / Docker | Azure Container Apps (`masar-api` -> `https://api.masar.megahed.tech`, `0–1` replicas) |
 | Frontend Hosting | Local Vite dev server (`npm run dev`) | Azure Container Apps (`masar-web` nginx -> `https://masar.megahed.tech`, `0–1` replicas) |
-| AI Service Hosting | Docker Compose (`http://ai:8000`) | Azure Container Apps (`masar-ai` internal ingress, `0–1` replicas) |
+| AI Service Hosting | Optional [Compose service](../src/ai/README.md#local-docker-compose) at `http://ai:8000` or configured `AI_SERVICE_URL` | Azure Container Apps (`masar-ai` internal HTTPS ingress, `0–1` replicas) |
 | Container Registry | Local Docker engine | GitHub Container Registry (`ghcr.io/masar-scu/masar-{web,api,ai}`) |
 | Uptime & Warm-Up | Local (on-demand) | Scale-to-zero (`min-replicas: 0`); manual pre-demo warm-up (`GET /api/ready`) |
 | Static Bundles | Local Vite dev server | Same origin as SPA (`masar-web` nginx `/content/v{contentVersion}/*.json`) |

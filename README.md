@@ -98,7 +98,8 @@ Verified baseline items (tracked in [10 — Risks & Assumptions](docs/10-risks-a
 
 ## 🚀 Getting Started & Local Development
 
-Masar runs locally as a multi-service environment orchestrated via Docker Compose.
+Docker Compose starts PostgreSQL, the API and the web app by default.
+The AI service is optional during frontend and backend development.
 
 ### Prerequisites
 
@@ -117,10 +118,10 @@ The defaults in `.env.example` are pre-configured for local execution.
 
 ### 2. Start Services
 
-Start all containers in detached mode:
+Build the images and start all containers in detached mode:
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
 ### 3. Service Endpoints
@@ -129,8 +130,12 @@ docker compose up -d
 |---|---|---|---|
 | **Web Frontend** | React 19 + Vite | `http://localhost:5173` | SPA interface |
 | **Backend API** | ASP.NET Core 10 | `http://localhost:5080/swagger` | REST API & Swagger UI |
-| **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Private bridge network |
+| **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Optional via `docker-compose.ai.yml` |
 | **Database** | PostgreSQL 16 + pgvector | `127.0.0.1:5433` | User: `masar_dev`, DB: `masar` |
+
+For the full stack, run `docker compose -f docker-compose.yml -f docker-compose.ai.yml up -d --build`.
+For AI alone, run `docker compose -f docker-compose.ai.yml up -d --build`.
+The [AI service guide](src/ai/README.md) covers remote endpoints, readiness and model measurements.
 
 ### 4. Database Migrations
 
