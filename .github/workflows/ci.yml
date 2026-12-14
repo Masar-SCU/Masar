@@ -86,14 +86,21 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-          cache-dependency-path: src/ai/requirements-dev.txt
+          cache-dependency-path: src/ai/requirements*.txt
 
       - name: Install dependencies
         run: pip install -r src/ai/requirements-dev.txt
 
       - name: Lint with Ruff
-        run: ruff check src/ai
+        run: ruff check src/ai scripts/benchmark-embedder.py
 
       - name: Run Pytest
         working-directory: src/ai
         run: pytest
+
+      - name: Validate AI hosting configuration
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.ai.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.ai.yml config --quiet
+          az bicep build --file infra/masar-ai.bicep --stdout > /dev/null
