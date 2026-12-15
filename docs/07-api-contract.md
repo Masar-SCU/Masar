@@ -1,6 +1,6 @@
 # 07 — API Contract
 
-**Document owner:** Abdelrahman Megahed · **Status:** Revised <2026-12-07> (pre-W9 freeze target <2027-01-18>) · **Contract Version:** `2.1.0`
+**Document owner:** Abdelrahman Megahed · **Status:** Revised <2026-12-15> (pre-W9 freeze target <2027-01-18>) · **Contract Version:** `2.1.0`
 
 This document specifies the public and internal HTTP API contracts for Masar. Contract version
 `2.1.0` transitions the roadmap from 40-hour phase scheduling to the **Atomic Roadmap** and
@@ -196,16 +196,16 @@ interface NotificationPreferences {
 
 ## 6. Catalogue
 
-Public cacheable reference data (`Cache-Control: public, max-age=3600`). In Slice 1, `GET /api/skills` emits `Cache-Control: public, max-age=3600`; strong `ETag` / `304 Not Modified` handling and `GET /api/courses` are tracked in `#81`.
+Public cacheable reference data. In Slice 1, `GET /api/skills` and `GET /api/courses` emit `Cache-Control: public, max-age=3600` and a strong `ETag` (SHA-256 of the serialized JSON body). Sending a matching `If-None-Match` header (strong, `W/`, or `*`) returns `304 Not Modified` with an empty body while preserving `ETag` and `Cache-Control`.
 
 | Method | Path | Returns | Notes |
 |---|---|---|---|
-| GET | `/api/skills?search=&category=&page=1&pageSize=20` | `200` `PagedResult<SkillSummary>` | Search (max `100` chars) matches canonical names and aliases (case-insensitive); `pageSize` `1..100` (default `20`); `category` in `language \| framework \| database \| tooling \| cloud \| practice \| theory \| soft` |
+| GET | `/api/skills?search=&category=&page=1&pageSize=20` | `200` `PagedResult<SkillSummary>` | Search (max `100` chars) matches canonical names and aliases (case-insensitive); `pageSize` `1..100` (default `20`); `category` in `language \| framework \| database \| tooling \| cloud \| practice \| theory \| soft`; supports `ETag` / `304` |
 | GET | `/api/skills/{id}` | `200` | Includes prerequisites and related skills (pending a later slice) |
 | GET | `/api/careers` | `200` | All 6 careers with summaries (pending a later slice) |
 | GET | `/api/careers/{id}` | `200` | Includes tracks and requirement groups (pending a later slice) |
 | GET | `/api/careers/{id}/requirements?trackId=` | `200` | Requirements with importance and rationale (pending a later slice) |
-| GET | `/api/courses` | `200` | Faculty course catalogue (pending `#81`) |
+| GET | `/api/courses` | `200` `CourseSummary[]` | Faculty course catalogue ordered by `academicYear`, `term`, then `code` ignoring punctuation (unplaced courses with `null` year/term last); returned `id`s map to `courseId` on `/api/profile/courses`; supports `ETag` / `304` |
 | GET | `/api/projects?careerId=&difficulty=` | `200` | Stage project catalogue (pending a later slice) |
 
 ### S1 Catalogue DTO schemas
@@ -227,6 +227,17 @@ interface SkillSummary {
   description: string | null;
   typicalLearningHours: number | null;
   aliases: string[];
+}
+
+interface CourseSummary {
+  id: number;
+  code: string;
+  title: string;
+  titleAr: string | null;
+  creditHours: number;
+  academicYear: number | null;
+  term: number | null;               // 1, 2, or 3 (summer); null if unplaced
+  isElective: boolean;
 }
 ```
 
@@ -412,7 +423,7 @@ Private service, reachable only from .NET backend with `X-Masar-Service-Key`.
 | `1.1.0` | `2026-10-06` | Updated recommendation response shape per [ADR-0006](adr/0006-model-based-recommendation.md). |
 | `2.0.0` | `2026-11-15` | Complete Atomic Roadmap revision ([ADR-0007](adr/0007-atomic-roadmap.md), [ADR-0010](adr/0010-lesson-grading-authority-and-content-delivery.md)). Deprecated legacy phase-based roadmap endpoints (`/api/roadmap/**`). Added path navigation (`/api/path`), lesson sessions (`/api/lessons`), gamification (`/api/game/**`), reviews (`/api/reviews/**`), static bundles (`/content/v{n}/**`), and system meta (`/api/meta`). Fixed 403/404 cross-student privacy rules (F-04). |
 | `2.1.0` | `2026-11-19` | Pre-W9 contract freeze reconciliation. Upgraded error format to RFC 9457 `ProblemDetails`. Reconciled static bundle paths to `/content/v{contentVersion}/units/{unitSlug}.{hash}.json`. Clarified `hoursPerWeek` goal authority (`1..20`) and read-only derived `dailyGoalMinutes`. Standardized 8 canonical exercise types and discriminated union `ExerciseAnswer`. Keyless checkpoint and placement payloads (PR #41 #7). Added Stage Capstone Projects (`/api/profile/projects`), `STUDENT_PATH_PREFS` (`/api/path/preferences`), opt-in notifications (`/api/profile/notifications`), early exam-pause cancellation (`DELETE /api/game/exam-pause`), `.NET` `/api/health` & `/api/ready` + `demoMode`, cursor-paginated AI Mentor, explicit Advisor $k < 5$ suppression objects, and `202 Accepted` async content publishing. |
-| `2.1.0` | `2026-12-07` | Slice 1 §5–§7 contract reconciliation (PR #82 / #84). Concretized exact implemented S1 DTO schemas (`StudentProfile`, `ProfileCompleteness`, `SkillClaim`, `SkillClaimInput`, `SaveSkillClaimsResult`, `CourseRecord`, `CourseRecordInput`, `ConsentPreferences`, `NotificationPreferences`, `PagedResult<SkillSummary>`, `AssessmentAttempt`, `AssessmentQuestion`, `AssessmentAnswer`, `SaveAssessmentAnswersResult`), canonical `interests` codes, `POST /api/assessments` `200 OK` resume semantics, validation caps, and deferred follow-ups (`#81` for `GET /api/courses` + `ETag`; `#63` / W9 OpenAPI client typegen alignment from Slice 0 `src/frontend/src/types/api.ts`). |
+| `2.1.0` | `2026-12-15` | Slice 1 §5–§7 contract reconciliation (PR #82 / #84 and PR #87 / #81). Concretized exact implemented S1 DTO schemas (`StudentProfile`, `ProfileCompleteness`, `SkillClaim`, `SkillClaimInput`, `SaveSkillClaimsResult`, `CourseRecord`, `CourseRecordInput`, `ConsentPreferences`, `NotificationPreferences`, `PagedResult<SkillSummary>`, `CourseSummary`, `AssessmentAttempt`, `AssessmentQuestion`, `AssessmentAnswer`, `SaveAssessmentAnswersResult`), canonical `interests` codes, `POST /api/assessments` `200 OK` resume semantics, validation caps, `GET /api/courses` ordering, and strong `ETag` / `304 Not Modified` handling on public catalogues (`#63` / W9 OpenAPI client typegen alignment from Slice 0 `src/frontend/src/types/api.ts` remains pending). |
 
 ---
 
