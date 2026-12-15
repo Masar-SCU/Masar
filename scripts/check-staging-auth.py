@@ -1,32 +1,77 @@
 """Verify Masar refresh cookies on staging in an isolated Chrome profile."""
 
+import sys
 from getpass import GetPassWarning, getpass
+from http.cookies import CookieError, SimpleCookie
 from warnings import simplefilter
 
-from playwright.sync_api import BrowserContext, Error, Page, sync_playwright
+from playwright.sync_api import BrowserContext, Error, Page, Response, sync_playwright
 
 WEB = "https://masar.megahed.tech"
 AUTH = "https://api.masar.megahed.tech/api/auth"
 
 
-def post(page: Page, endpoint: str, expected: int, body: dict | None = None):
+def post(
+    page: Page, endpoint: str, expected: int, body: dict | None = None
+) -> Response:
     print(f"Checking {endpoint}...")
-    status = page.evaluate(
-        """async ({url, body}) => {
-            const headers = {'X-Masar-Client': 'web'};
-            if (body) headers['Content-Type'] = 'application/json';
-            const response = await fetch(url, {
-                method: 'POST', credentials: 'include', redirect: 'error', headers,
-                signal: AbortSignal.timeout(60000),
-                body: body ? JSON.stringify(body) : undefined
-            });
-            return response.status;
-        }""",
-        {"url": f"{AUTH}/{endpoint}", "body": body},
-    )
-    if status != expected:
-        raise SystemExit(f"{endpoint}: expected HTTP {expected}, got {status}")
-    print(f"{endpoint}: HTTP {status}")
+    url = f"{AUTH}/{endpoint}"
+    # JavaScript cannot read Set-Cookie. Capture the POST, skipping CORS preflight.
+    with page.expect_response(
+        lambda r: r.url == url and r.request.method == "POST", timeout=60000
+    ) as pending:
+        page.evaluate(
+            """async ({url, body}) => {
+                const headers = {'X-Masar-Client': 'web'};
+                if (body) headers['Content-Type'] = 'application/json';
+                await fetch(url, {
+                    method: 'POST', credentials: 'include', redirect: 'error', headers,
+                    signal: AbortSignal.timeout(60000),
+                    body: body ? JSON.stringify(body) : undefined
+                });
+            }""",
+            {"url": url, "body": body},
+        )
+    response = pending.value
+    if response.status != expected:
+        raise SystemExit(f"{endpoint}: expected HTTP {expected}, got {response.status}")
+    print(f"{endpoint}: HTTP {response.status}")
+    return response
+
+
+def check_token_response(response: Response) -> None:
+    try:
+        data = response.json()
+    except ValueError:
+        raise SystemExit("Invalid JSON in authentication response.") from None
+    if not isinstance(data, dict):
+        raise SystemExit("Expected a JSON object in authentication response.")
+    if "refreshToken" in data:
+        raise SystemExit("Unexpected refreshToken in the JSON response.")
+    token = data.get("accessToken")
+    if not isinstance(token, str) or not token.strip():
+        raise SystemExit("Missing or invalid accessToken.")
+    expiry = data.get("expiresIn")
+    if type(expiry) is not int or expiry <= 0:
+        raise SystemExit("Expected a positive integer for expiresIn.")
+    role = data.get("role")
+    if not isinstance(role, str) or role.lower() not in {"student", "advisor", "admin"}:
+        raise SystemExit("Missing or invalid role.")
+
+    # A browser may report Lax even when the server omitted SameSite.
+    headers = [
+        value
+        for value in response.header_values("set-cookie")
+        if value.startswith("refreshToken=")
+    ]
+    if len(headers) != 1:
+        raise SystemExit("Expected one refreshToken Set-Cookie header.")
+    try:
+        cookie = SimpleCookie(headers[0]).get("refreshToken")
+    except CookieError:
+        raise SystemExit("Invalid refresh cookie header.") from None
+    if not cookie or cookie["samesite"].lower() != "lax":
+        raise SystemExit("The refresh cookie must explicitly set SameSite=Lax.")
 
 
 def refresh_cookie(context: BrowserContext) -> str | None:
@@ -52,17 +97,26 @@ def check_session(page: Page, email: str, password: str):
     if not response or not response.ok or page.evaluate("location.origin") != WEB:
         raise SystemExit("Could not load the expected Masar web origin.")
 
-    post(page, "login", 200, {"email": email, "password": password})
+    login = post(page, "login", 200, {"email": email, "password": password})
     try:
+        check_token_response(login)
         initial = refresh_cookie(page.context)
         if not initial:
             raise SystemExit("Login did not set a refresh cookie.")
-        post(page, "refresh", 200)
+        check_token_response(post(page, "refresh", 200))
         rotated = refresh_cookie(page.context)
         if not rotated or rotated == initial:
             raise SystemExit("Refresh did not rotate the cookie.")
     finally:
-        post(page, "logout", 204)
+        # Cleanup must not mask a failed login or refresh check.
+        already_failed = sys.exception() is not None
+        try:
+            post(page, "logout", 204)
+        except (SystemExit, Error) as exc:
+            if not already_failed:
+                raise
+            detail = str(exc) if isinstance(exc, SystemExit) else "browser error"
+            print(f"Warning: logout also failed ({detail}).", file=sys.stderr)
 
     if refresh_cookie(page.context) is not None:
         raise SystemExit("Logout did not remove the refresh cookie.")

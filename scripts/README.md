@@ -51,7 +51,10 @@ python scripts/check-staging-auth.py
 
 Enter the test email and password at the prompts. The script opens a fresh browser session
 at `https://masar.megahed.tech` and sends requests to `https://api.masar.megahed.tech`.
-It checks the refresh cookie flags and path, verifies rotation, then checks that logout
-removes the cookie and a new refresh returns `401`. It does not save the session.
+For login and refresh, it checks `accessToken`, `expiresIn` and `role` and rejects a
+`refreshToken` in the JSON response. It checks that the server sets `SameSite=Lax`
+explicitly and that Chrome stores the cookie with the expected flags and path.
+It also verifies rotation, cookie removal on logout and a `401` on the next refresh.
+The script does not save the session.
 
 Record the deployed revision and the result in the PR. Keep passwords, tokens and cookie values private.
