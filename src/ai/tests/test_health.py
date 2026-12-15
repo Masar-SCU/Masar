@@ -40,6 +40,18 @@ def test_service_key_is_required_on_all_non_probe_routes(monkeypatch):
     )
 
 
+def test_embed_returns_503_before_model_is_ready(monkeypatch):
+    monkeypatch.setenv("AI_SERVICE_KEY", "test-key")
+    monkeypatch.delattr(app.state, "encoder", raising=False)
+
+    response = client.post(
+        "/embed", json={"texts": ["SQL"]}, headers={"X-Masar-Service-Key": "test-key"}
+    )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Model not ready"}
+
+
 def test_authorized_embedding_contract(monkeypatch):
     monkeypatch.setenv("AI_SERVICE_KEY", "test-key")
     encoder = SimpleNamespace(

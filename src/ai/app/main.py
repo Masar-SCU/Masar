@@ -66,7 +66,10 @@ def readiness(request: Request):
 
 @app.post("/embed")
 def embed(payload: EmbedRequest, request: Request):
-    encoder = request.app.state.encoder
+    encoder = getattr(request.app.state, "encoder", None)
+    if encoder is None:
+        return JSONResponse({"detail": "Model not ready"}, status_code=503)
+
     with inference_lock:
         vectors = [encoder.encode(text) for text in payload.texts]
     return {"vectors": vectors, "model": encoder.model, "version": encoder.version}
