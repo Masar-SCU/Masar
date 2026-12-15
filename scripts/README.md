@@ -1,7 +1,7 @@
 # Scripts
 
-Verification scripts for the documentation set. Both run in CI
-([`.github/workflows/docs.yml`](../.github/workflows/docs.yml)) and locally.
+The [docs workflow](../.github/workflows/docs.yml) runs the link and Mermaid checks.
+Run the staging check manually after deploying the API.
 
 ## `check-links.py`
 
@@ -38,3 +38,20 @@ Also worth running, if `markdownlint-cli2` is available:
 ```bash
 npx markdownlint-cli2 "**/*.md"
 ```
+
+## `check-staging-auth.py`
+
+Use a verified test account on the deployed Masar site. The check needs Python 3.12,
+Playwright and an installed Google Chrome. Run it from the repository root in a virtual environment.
+
+```bash
+python -m pip install "playwright>=1.50,<2"
+python scripts/check-staging-auth.py
+```
+
+Enter the test email and password at the prompts. The script opens a fresh browser session
+at `https://masar.megahed.tech` and sends requests to `https://api.masar.megahed.tech`.
+It checks the refresh cookie flags and path, verifies rotation, then checks that logout
+removes the cookie and a new refresh returns `401`. It does not save the session.
+
+Record the deployed revision and the result in the PR. Keep passwords, tokens and cookie values private.
