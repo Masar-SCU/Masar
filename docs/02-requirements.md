@@ -420,9 +420,8 @@ Three roles: `Student`, `Advisor`, `Admin`.
 
 ### NFR-14 — Portability
 
-The full stack must start locally with a single Docker Compose command.
-Use `docker compose -f docker-compose.yml -f docker-compose.ai.yml up` to include AI.
-Plain `docker compose up` starts PostgreSQL, the API and the web app.
+The full stack must run locally with `docker compose -f docker-compose.yml -f docker-compose.ai.yml up -d --build`.
+By default, `docker compose up -d --build` starts PostgreSQL, the API and the web app without AI.
 Local PostgreSQL uses the `pgvector/pgvector` image to match production behavior.
 
 ### NFR-15 — Legal and licensing

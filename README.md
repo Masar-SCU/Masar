@@ -98,8 +98,8 @@ Verified baseline items (tracked in [10 — Risks & Assumptions](docs/10-risks-a
 
 ## 🚀 Getting Started & Local Development
 
-Docker Compose starts PostgreSQL, the API and the web app by default.
-The AI service is optional during frontend and backend development.
+The default `docker-compose.yml` starts PostgreSQL, the API and the web app.
+The API can start without the optional AI service in `docker-compose.ai.yml`.
 
 ### Prerequisites
 
@@ -118,11 +118,15 @@ The defaults in `.env.example` are pre-configured for local execution.
 
 ### 2. Start Services
 
-Build the images and start all containers in detached mode:
+Choose one command from the repository root.
 
-```bash
-docker compose up -d --build
-```
+| Services | Command |
+|---|---|
+| PostgreSQL, API and web app | `docker compose up -d --build` |
+| Full stack including AI | `docker compose -f docker-compose.yml -f docker-compose.ai.yml up -d --build` |
+| AI only | `docker compose -f docker-compose.ai.yml up -d --build` |
+
+To stop the same services, replace `up -d --build` with `down` in the command you used.
 
 `--build` matters after pulling backend changes: without it Compose reuses an existing API image, which can miss
 new startup behaviour such as catalogue seeding.
@@ -133,12 +137,8 @@ new startup behaviour such as catalogue seeding.
 |---|---|---|---|
 | **Web Frontend** | React 19 + Vite | `http://localhost:5173` | SPA interface |
 | **Backend API** | ASP.NET Core 10 | `http://localhost:5080/swagger` | REST API & Swagger UI |
-| **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Optional via `docker-compose.ai.yml` |
+| **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Optional, no published host port |
 | **Database** | PostgreSQL 16 + pgvector | `127.0.0.1:5433` | User: `masar_dev`, DB: `masar` |
-
-For the full stack, run `docker compose -f docker-compose.yml -f docker-compose.ai.yml up -d --build`.
-For AI alone, run `docker compose -f docker-compose.ai.yml up -d --build`.
-The [AI service guide](src/ai/README.md) covers remote endpoints, readiness and model measurements.
 
 ### 4. Database Migrations
 

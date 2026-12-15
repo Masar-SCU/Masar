@@ -174,11 +174,9 @@ Outside `Development`, `ConsoleEmailSender` suppresses token/email logging to pr
 - **Owner:** Osama · Mohamed Salah.
 - **Mitigation:** Add a scheduled background purge job that permanently deletes rows where `DeletionScheduledAt` is older than 30 days.
 
-### R-28 · Public GHCR container images and AI service authentication · **P2 × I4 = 8**
+### R-28 · Public GHCR container images and unauthenticated AI service scaffold · **P2 × I4 = 8**
 
-Container images (`masar-ai`, `masar-api`, `masar-web`) on `ghcr.io` are public for zero-cost pulls.
-The AI service checks `X-Masar-Service-Key` on every route except `GET /health` and `GET /ready`.
-Deployment checks must verify that ingress stays internal and that the API and AI service use the same key.
+Container images (`masar-ai`, `masar-api`, `masar-web`) on `ghcr.io` are public for zero-cost pulls, and `src/ai/app/main.py` currently exposes only `/health` without `X-Masar-Service-Key` verification.
 
 - **Trigger:** Secrets or private datasets placed into Docker build args/`VITE_*` variables, or new `src/ai` routes added without `X-Masar-Service-Key` enforcement.
 - **Owner:** Mohamed Salah · Ahmed Yousef.
@@ -216,7 +214,7 @@ Ordered by exposure ($P \times I$):
 | **R-13** | Output looks visibly wrong to reviewer | 2 | 4 | 8 | Osama |
 | **R-14** | Team member disengages | 2 | 4 | 8 | Abdelrahman |
 | **R-27** | Scheduled account deletions not permanently purged | 2 | 4 | 8 | Osama |
-| **R-28** | Public GHCR images and AI service authentication | 2 | 4 | 8 | Mohamed Salah |
+| **R-28** | Public GHCR images and AI auth scaffold | 2 | 4 | 8 | Mohamed Salah |
 | **R-23** | Streak and timezone / DST bugs | 3 | 2 | 6 | Osama |
 | **R-24** | DB growth from exercise attempts | 2 | 3 | 6 | Mohamed Salah |
 | **R-09** | Course catalogue unavailable | 2 | 3 | 6 | Abdelrahman |

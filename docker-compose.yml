@@ -51,7 +51,7 @@ services:
       # Idempotent, so restarts change nothing. Never set in production.
       - Database__SeedOnStartup=true
       - Database__SeedDirectory=/seed
-      - AiService__BaseUrl=${AI_SERVICE_URL:-http://ai:8000}
+      - AiService__BaseUrl=http://ai:8000
       - AiService__Key=${AI_SERVICE_KEY:-masar_local_secret_key_123}
       - Email__Provider=${EMAIL_PROVIDER:-Console}
       - Email__ApiKey=${EMAIL_API_KEY:-}
