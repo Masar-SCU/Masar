@@ -1,0 +1,25 @@
+name: Frontend Docker build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/frontend/Dockerfile'
+      - 'src/frontend/.dockerignore'
+      - '.github/workflows/frontend-docker.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build frontend image without mock data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build production image
+        working-directory: src/frontend
+        run: docker build --build-arg VITE_USE_MOCK_DATA=false .
