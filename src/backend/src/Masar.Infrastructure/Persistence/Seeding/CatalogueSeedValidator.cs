@@ -35,6 +35,14 @@ public static partial class CatalogueSeedValidator
 
     private static void ValidateSkills(IReadOnlyList<SkillSeed> skills, List<string> errors)
     {
+        // The seeder deactivates every skill the snapshot omits, so an empty
+        // list would wipe the catalogue rather than leave it alone.
+        if (skills is null || skills.Count == 0)
+        {
+            errors.Add("The skills snapshot lists no skills; refusing to deactivate the whole catalogue.");
+            return;
+        }
+
         var slugs = new HashSet<string>(StringComparer.Ordinal);
         var names = new Dictionary<string, string>(StringComparer.Ordinal); // normalized name -> slug
         foreach (var skill in skills)

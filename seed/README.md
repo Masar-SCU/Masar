@@ -12,7 +12,11 @@ database can always be rebuilt from them.
 
 ## Loading
 
-Apply migrations first, then run the seed command from anywhere inside the repository:
+`docker compose up` loads this folder automatically: it is mounted read-only at `/seed` and the API seeds it after
+migrations (`Database__SeedOnStartup=true`, `Database__SeedDirectory=/seed`). The setting is honoured only in
+Development and Staging; deployments run the command below as a separate step.
+
+Outside Docker, apply migrations first, then run the seed command from anywhere inside the repository:
 
 ```bash
 dotnet run --project src/backend/src/Masar.Api -- seed
