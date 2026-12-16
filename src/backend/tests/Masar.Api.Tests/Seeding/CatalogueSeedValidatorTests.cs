@@ -28,6 +28,14 @@ public class CatalogueSeedValidatorTests
         new(slug, name, "database", null, null, aliases, [], []);
 
     [Fact]
+    public void Validate_RejectsAnEmptySkillsList()
+    {
+        var errors = CatalogueSeedValidator.Validate(With([]));
+
+        errors.Should().ContainSingle().Which.Should().Contain("lists no skills");
+    }
+
+    [Fact]
     public void Validate_FlagsAliasesThatCollideCaseInsensitively()
     {
         var errors = CatalogueSeedValidator.Validate(With(
