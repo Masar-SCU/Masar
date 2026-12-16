@@ -120,7 +120,22 @@ def check_session(page: Page, email: str, password: str):
 
     if refresh_cookie(page.context) is not None:
         raise SystemExit("Logout did not remove the refresh cookie.")
-    post(page, "refresh", 401)
+
+    for token in (rotated, initial):
+        page.context.add_cookies(
+            [
+                {
+                    "name": "refreshToken",
+                    "value": token,
+                    "domain": "api.masar.megahed.tech",
+                    "path": "/api/auth",
+                    "httpOnly": True,
+                    "secure": True,
+                    "sameSite": "Lax",
+                }
+            ]
+        )
+        post(page, "refresh", 401)
     print("PASS: refresh cookie settings, rotation and logout verified.")
 
 
