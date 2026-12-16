@@ -114,6 +114,7 @@ Format: `<type>(<optional scope>): <description>`
 ### Pull Request Scope & Reviewability
 
 * **Target Size**: Aim for small, reviewable vertical slices ($\le 400$ lines modified).
+* **`docs/CHANGELOG.md` Scope**: Update `docs/CHANGELOG.md` only for spec revisions, ADRs, API contract / data-model changes, or slice closures. Routine feature, fix, and DevOps PRs must leave `docs/CHANGELOG.md` untouched so parallel PRs do not conflict at the top of the file.
 * **Self-Verification Checklist**:
   * [ ] Backend builds and unit tests pass (`dotnet test`).
   * [ ] Frontend lints cleanly (`oxlint`) and passes TypeScript checks (`tsc -b src/frontend`).
