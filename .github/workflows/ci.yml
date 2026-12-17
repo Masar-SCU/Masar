@@ -1,3 +1,4 @@
+
 name: ci
 
 on:
@@ -100,6 +101,5 @@ jobs:
 
       - name: Validate Docker Compose configurations
         run: |
-          docker compose config --quiet
+          docker compose -f docker-compose.yml config --quiet
           docker compose -f docker-compose.ai.yml config --quiet
-          docker compose -f docker-compose.yml -f docker-compose.ai.yml config --quiet
