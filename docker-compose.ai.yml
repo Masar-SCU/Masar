@@ -16,8 +16,15 @@ services:
       start_period: 30s
       retries: 6
     networks:
-      - masar-network
+      - ai-private-network
+      - masar-ai-network
 
 networks:
-  masar-network:
+  # Private network for FastAPI and its internal dependencies.
+  ai-private-network:
     driver: bridge
+
+  # Shared external network connecting FastAPI to the .NET API.
+  masar-ai-network:
+    external: true
+    name: masar-ai-network
