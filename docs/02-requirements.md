@@ -425,17 +425,23 @@ The application must support local development and testing through two independe
 - By default, `docker compose up -d --build` starts the main stack (PostgreSQL, API, and web app) without AI, preserving the existing network configuration.
 - The AI stack runs independently using `docker-compose.ai.yml`, with its own private network for FastAPI and its databases. Only FastAPI connects to the shared external network.
 - Create the shared network once:
+
   ```bash
   docker network create masar-ai-network
   ```
+
 - Start the main stack:
+
   ```bash
   docker compose up -d --build
   ```
+
 - Start the AI stack independently:
+
   ```bash
   docker compose -f docker-compose.ai.yml up -d --build
   ```
+
 - The .NET API communicates with FastAPI through `http://ai:8000` over the shared network, without requiring host port mapping.
 - Both stacks must be independently startable and stoppable. Local PostgreSQL uses the `pgvector/pgvector` image to match production behavior.
 
