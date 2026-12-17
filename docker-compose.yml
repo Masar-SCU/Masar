@@ -1,4 +1,3 @@
-
 services:
   # =========================================================================
   # 1. Database: PostgreSQL 16 with pgvector extension pre-installed
