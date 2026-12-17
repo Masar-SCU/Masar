@@ -98,8 +98,9 @@ Verified baseline items (tracked in [10 — Risks & Assumptions](docs/10-risks-a
 
 ## 🚀 Getting Started & Local Development
 
-The default `docker-compose.yml` starts PostgreSQL, the API and the web app.
-The API can start without the optional AI service in `docker-compose.ai.yml`.
+The application runs through two independent Docker Compose projects connected by a shared external network.
+
+The main `docker-compose.yml` starts PostgreSQL, the API and the web app without the AI service. The AI service runs independently through `docker-compose.ai.yml`.
 
 ### Prerequisites
 
@@ -116,22 +117,42 @@ cp .env.example .env
 
 The defaults in `.env.example` are pre-configured for local execution.
 
-### 2. Start Services
+### 2. Create the Shared Network
 
-Choose one command from the repository root.
+Both Compose projects use an external Docker network named `masar-ai-network`. Create it once before starting either stack:
+
+```bash
+docker network create masar-ai-network
+```
+
+This network is shared by the .NET API and FastAPI to enable internal communication. If it already exists, you do not need to create it again.
+
+### 3. Start Services
+
+Run the required commands from the repository root.
 
 | Services | Command |
 |---|---|
-| PostgreSQL, API and web app | `docker compose up -d --build` |
-| Full stack including AI | `docker compose -f docker-compose.yml -f docker-compose.ai.yml up -d --build` |
-| AI only | `docker compose -f docker-compose.ai.yml up -d --build` |
+| Main stack (PostgreSQL, API and web app) | `docker compose up -d --build` |
+| AI stack (FastAPI) | `docker compose -f docker-compose.ai.yml up -d --build` |
 
-To stop the same services, replace `up -d --build` with `down` in the command you used.
+To run the full stack, execute both commands independently. Do not combine the two Compose files into a single project.
 
-`--build` matters after pulling backend changes: without it Compose reuses an existing API image, which can miss
-new startup behaviour such as catalogue seeding.
+To stop the services, run the corresponding command for each stack:
 
-### 3. Service Endpoints
+```bash
+# Stop the main stack
+docker compose down
+
+# Stop the AI stack
+docker compose -f docker-compose.ai.yml down
+```
+
+The shared external network is not removed when either Compose project is stopped.
+
+`--build` matters after pulling backend changes: without it Compose reuses an existing API image, which can miss new startup behaviour such as catalogue seeding.
+
+### 4. Service Endpoints
 
 | Service | Technology | URL / Port | Notes |
 |---|---|---|---|
@@ -140,12 +161,13 @@ new startup behaviour such as catalogue seeding.
 | **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Optional, no published host port |
 | **Database** | PostgreSQL 16 + pgvector | `127.0.0.1:5433` | User: `masar_dev`, DB: `masar` |
 
-### 4. Database Migrations
+The .NET API communicates with FastAPI through `http://ai:8000` over the shared Docker network. The AI service is not directly exposed on a host port.
 
-`docker compose up -d` applies EF Core migrations on startup (`Database__MigrateOnStartup=true`), then loads the
-catalogue snapshot from [`seed/`](seed/README.md) (`Database__SeedOnStartup=true`, mounted read-only at `/seed`).
-Seeding is idempotent, so restarts change nothing, and it never runs in Production, where the deploy workflow seeds
-as its own step. To run migrations manually from the host:
+### 5. Database Migrations
+
+`docker compose up -d` applies EF Core migrations on startup (`Database__MigrateOnStartup=true`), then loads the catalogue snapshot from [`seed/`](seed/README.md) (`Database__SeedOnStartup=true`, mounted read-only at `/seed`).
+
+Seeding is idempotent, so restarts change nothing, and it never runs in Production, where the deploy workflow seeds as its own step. To run migrations manually from the host:
 
 ```bash
 dotnet ef database update --project src/backend/src/Masar.Infrastructure --startup-project src/backend/src/Masar.Api
