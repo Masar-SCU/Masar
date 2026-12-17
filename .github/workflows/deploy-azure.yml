@@ -162,7 +162,13 @@ jobs:
           fi
           IMAGE="${{ env.IMAGE_PREFIX }}/masar-api:${{ github.sha }}"
           REVISION_SUFFIX="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          EMAIL_ENV=(
+          : "${WEB_URL:?Missing frontend origin}"
+          API_ENV=(
+            "Cors__AllowedOrigins__0=$WEB_URL"
+            Jwt__Issuer=MasarProd
+            Jwt__Audience=MasarProd
+            Auth__RefreshCookie__SameSite=Lax
+            Auth__RefreshCookie__Secure=true
             Email__Provider=Brevo
             Email__ApiKey=secretref:brevo-api-key
             "Email__FromAddress=$BREVO_FROM_ADDRESS"
@@ -179,7 +185,7 @@ jobs:
               --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
               --image "$IMAGE" \
               --revision-suffix "$REVISION_SUFFIX" \
-              --set-env-vars "${EMAIL_ENV[@]}" \
+              --set-env-vars "${API_ENV[@]}" \
               --output none
           else
             az containerapp create \
@@ -203,12 +209,9 @@ jobs:
                 Database__MigrateOnStartup=false \
                 DATABASE_URL=secretref:db-url \
                 Jwt__Secret=secretref:jwt-secret \
-                Jwt__Issuer=MasarProd \
-                Jwt__Audience=MasarProd \
                 AiService__BaseUrl="${{ steps.urls.outputs.ai_url }}" \
                 AiService__Key=secretref:ai-key \
-                "Cors__AllowedOrigins__0=$WEB_URL" \
-                "${EMAIL_ENV[@]}" \
+                "${API_ENV[@]}" \
               --output none
           fi
 

@@ -158,13 +158,16 @@ Outside `Development`, `ConsoleEmailSender` suppresses token/email logging to pr
 - **Owner:** Mohamed Salah · Mohamed Yasser.
 - **Mitigation:** Wire `IEmailSender` to Brevo or Resend ([OD-9](15-open-decisions.md#od-9)); hash `EmailVerificationToken` at rest with SHA-256 and enforce a bounded TTL (e.g., 24 h) in the next auth migration.
 
-### R-26 · Cross-site refresh cookie rejection across Azure Container Apps origins · **P3 × I4 = 12**
+### R-26 · Refresh cookies on the web and API domains · **P3 × I4 = 12**
 
-`masar-web` and `masar-api` are hosted on separate `*.azurecontainerapps.io` subdomains; because `azurecontainerapps.io` is on the Public Suffix List, browsers treat requests between them as cross-site. `AuthController` currently accepts `refreshToken` in the JSON body, whereas [07 — API Contract](07-api-contract.md#1-conventions) specifies `HttpOnly` cookies.
+The web app (`https://masar.megahed.tech`) and API (`https://api.masar.megahed.tech`) use different origins on the same HTTPS site.
+The API sets the `refreshToken` cookie at login, rotates it on refresh and clears it on logout.
+The cookie uses `HttpOnly; Secure; SameSite=Lax; Path=/api/auth` as specified in the [API contract](07-api-contract.md#1-conventions).
 
-- **Trigger:** Migrating `/api/auth/login`, `/refresh`, and `/logout` to `HttpOnly` cookies causes browsers to drop `SameSite=Lax` cookies in production.
+- **Trigger:** A domain change, an outdated CORS origin or a request without credentials can break session renewal.
 - **Owner:** Mohamed Yasser · Ziad.
-- **Mitigation:** When switching to `HttpOnly` cookies, either use `SameSite=None; Secure` (with strict `Cors:AllowedOrigins`, `X-Masar-Client: web`, and `Origin` enforcement) or proxy `/api/` through `masar-web`'s nginx container so frontend and API share one origin.
+- **Mitigation:** Use the same CORS, JWT and cookie settings when creating or updating the API. Send credentials and `X-Masar-Client: web` from the allowed web origin.
+- **Verification:** After deployment, run the [browser check](../scripts/README.md#check-staging-authpy) with a dedicated test account. Confirm login, rotation, logout and rejection of a refresh after logout.
 
 ### R-27 · Scheduled account deletions are flagged but not permanently purged · **P2 × I4 = 8**
 
@@ -205,7 +208,7 @@ Ordered by exposure ($P \times I$):
 | **R-20** | Content licensing and accidental copying | 3 | 4 | **12** | Abdelrahman |
 | **R-21** | Free-tier RAM exceeded by Python ML runtime | 3 | 4 | **12** | Ahmed Yousef |
 | **R-22** | LLM free-tier data-use terms | 3 | 4 | **12** | Ahmed Yousef |
-| **R-26** | Cross-site cookie rejection on Azure Container Apps | 3 | 4 | **12** | Mohamed Yasser |
+| **R-26** | Refresh cookies on the web and API domains | 3 | 4 | **12** | Mohamed Yasser |
 | **R-10** | Integration fails late | 2 | 5 | 10 | Abdelrahman |
 | **R-05** | Free LLM quota exhaustion | 3 | 3 | 9 | Ahmed Yousef |
 | **R-07** | Fewer than 15 usability participants | 3 | 3 | 9 | Yousef Khaled |
