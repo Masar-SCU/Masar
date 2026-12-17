@@ -15,6 +15,25 @@
    link opens Masar on the frontend domain, and the account can log in after
    verification. Check Brevo's transactional log if delivery fails.
 
+## Rotate deployment secrets
+
+Every run of **Deploy to Azure Container Apps** re-applies the `masar-api`
+secrets (`DATABASE_URL`, `JWT_SECRET`, `AI_SERVICE_KEY`, `BREVO_API_KEY`), the
+`masar-ai` secret (`AI_SERVICE_KEY`) and `AiService__BaseUrl`, then starts a new
+revision of each app. No manual `az` commands are needed.
+
+1. Update the secret in GitHub **Settings → Secrets and variables → Actions**.
+   When rotating `DATABASE_URL`, update `DATABASE_URL_UNPOOLED` to the same
+   database at the same time: migrations and seeding use the direct URL.
+2. Run **Deploy to Azure Container Apps** on `main`.
+3. Check that the smoke test passes and that `/api/ready` reports every
+   dependency as `ok`.
+
+A new `JWT_SECRET` invalidates every issued access token. Refresh tokens are
+stored in the database, not signed, so clients get a new access token on their
+next refresh. A new `AI_SERVICE_KEY` reaches `masar-ai` a moment before
+`masar-api`, so AI calls can be rejected until the new API revision is live.
+
 ## Verify the weekly Neon backup
 
 The repository is public, so any signed-in GitHub user can download workflow
