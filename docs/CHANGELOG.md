@@ -4,7 +4,7 @@
 
 This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
 
-> **Scope:** Update `docs/CHANGELOG.md` only for spec/architecture revisions, ADRs, API contract ([`07-api-contract.md`](07-api-contract.md)) or data-model ([`04-data-model.md`](04-data-model.md)) changes, and slice closures. Omit `docs/CHANGELOG.md` from routine feature, bugfix, and DevOps PRs to prevent top-of-file merge conflicts.
+> **Scope:** See [`AGENTS.md`](../AGENTS.md#pull-request-scope--reviewability) for when to update `docs/CHANGELOG.md`.
 
 ## Local catalogue auto-seed (2026-12-08)
 
