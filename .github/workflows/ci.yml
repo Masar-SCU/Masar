@@ -1,3 +1,4 @@
+
 name: ci
 
 on:
@@ -97,3 +98,8 @@ jobs:
       - name: Run Pytest
         working-directory: src/ai
         run: pytest
+
+      - name: Validate Docker Compose configurations
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.ai.yml config --quiet
