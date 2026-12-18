@@ -8,7 +8,7 @@ function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-neutral-background px-4">
       <div className="bg-neutral-surface p-8 rounded-lg shadow-sm border border-neutral-border w-full max-w-md space-y-6">
         <div className="text-center space-y-1">
-          <div className="w-10 h-10 mx-auto rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-xl mb-3">
+          <div className="w-10 h-10 mx-auto rounded-lg bg-brand-700 text-white flex items-center justify-center font-bold text-xl mb-3">
             M
           </div>
           <h1 className="text-h2 font-bold text-neutral-900">Sign in to Masar</h1>

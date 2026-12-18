@@ -67,7 +67,7 @@ export const AppLayout: React.FC = () => {
 
         {/* Logo */}
         <div className="p-6 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-8 h-8 shrink-0 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-lg">
+          <div className="w-8 h-8 shrink-0 rounded-lg bg-brand-700 text-white flex items-center justify-center font-bold text-lg">
             M
           </div>
 
