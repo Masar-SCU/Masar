@@ -123,14 +123,34 @@ jobs:
           echo "web_url=https://masar.megahed.tech" >> "$GITHUB_OUTPUT"
           echo "ai_url=http://masar-ai.internal.${ENV_DOMAIN}" >> "$GITHUB_OUTPUT"
 
+      # Secrets and env vars are set on both the create and update paths, so
+      # rotating a GitHub secret and redeploying reaches the running apps.
+      # Secret changes only apply to new revisions, hence the revision suffix.
       - name: Deploy or update masar-ai (Internal)
+        env:
+          AI_SERVICE_KEY: ${{ secrets.AI_SERVICE_KEY }}
         run: |
+          if [[ -z "${AI_SERVICE_KEY//[[:space:]]/}" ]]; then
+            echo '::error::Configure the AI_SERVICE_KEY secret before deployment.'
+            exit 1
+          fi
           IMAGE="${{ env.IMAGE_PREFIX }}/masar-ai:${{ github.sha }}"
+          REVISION_SUFFIX="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          AI_SECRETS=("ai-key=$AI_SERVICE_KEY")
+          AI_ENV=(AI_SERVICE_KEY=secretref:ai-key)
           if az containerapp show --name masar-ai --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" >/dev/null 2>&1; then
+            az containerapp secret set \
+              --name masar-ai \
+              --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
+              --secrets "${AI_SECRETS[@]}" \
+              --output none
             az containerapp update \
               --name masar-ai \
               --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
-              --image "$IMAGE"
+              --image "$IMAGE" \
+              --revision-suffix "$REVISION_SUFFIX" \
+              --set-env-vars "${AI_ENV[@]}" \
+              --output none
           else
             az containerapp create \
               --name masar-ai \
@@ -143,8 +163,9 @@ jobs:
               --memory 0.5Gi \
               --min-replicas 0 \
               --max-replicas 1 \
-              --secrets ai-key="${{ secrets.AI_SERVICE_KEY }}" \
-              --env-vars AI_SERVICE_KEY=secretref:ai-key
+              --secrets "${AI_SECRETS[@]}" \
+              --env-vars "${AI_ENV[@]}" \
+              --output none
           fi
 
       - name: Deploy or update masar-api (External)
@@ -155,7 +176,14 @@ jobs:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           BREVO_FROM_ADDRESS: ${{ vars.BREVO_FROM_ADDRESS }}
           WEB_URL: ${{ steps.urls.outputs.web_url }}
+          AI_URL: ${{ steps.urls.outputs.ai_url }}
         run: |
+          for name in DATABASE_URL JWT_SECRET AI_SERVICE_KEY; do
+            if [[ -z "${!name//[[:space:]]/}" ]]; then
+              echo "::error::Configure the $name secret before deployment."
+              exit 1
+            fi
+          done
           if [[ -z "${BREVO_API_KEY//[[:space:]]/}" || -z "${BREVO_FROM_ADDRESS//[[:space:]]/}" ]]; then
             echo '::error::Configure the BREVO_API_KEY secret and BREVO_FROM_ADDRESS repository variable before deployment.'
             exit 1
@@ -163,7 +191,20 @@ jobs:
           IMAGE="${{ env.IMAGE_PREFIX }}/masar-api:${{ github.sha }}"
           REVISION_SUFFIX="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           : "${WEB_URL:?Missing frontend origin}"
+          : "${AI_URL:?Missing AI service URL}"
+          API_SECRETS=(
+            "db-url=$DATABASE_URL"
+            "jwt-secret=$JWT_SECRET"
+            "ai-key=$AI_SERVICE_KEY"
+            "brevo-api-key=$BREVO_API_KEY"
+          )
           API_ENV=(
+            ASPNETCORE_ENVIRONMENT=Production
+            Database__MigrateOnStartup=false
+            DATABASE_URL=secretref:db-url
+            Jwt__Secret=secretref:jwt-secret
+            "AiService__BaseUrl=$AI_URL"
+            AiService__Key=secretref:ai-key
             "Cors__AllowedOrigins__0=$WEB_URL"
             Jwt__Issuer=MasarProd
             Jwt__Audience=MasarProd
@@ -178,7 +219,7 @@ jobs:
             az containerapp secret set \
               --name masar-api \
               --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
-              --secrets "brevo-api-key=$BREVO_API_KEY" \
+              --secrets "${API_SECRETS[@]}" \
               --output none
             az containerapp update \
               --name masar-api \
@@ -199,19 +240,8 @@ jobs:
               --memory 0.5Gi \
               --min-replicas 0 \
               --max-replicas 1 \
-              --secrets \
-                "db-url=$DATABASE_URL" \
-                "jwt-secret=$JWT_SECRET" \
-                "ai-key=$AI_SERVICE_KEY" \
-                "brevo-api-key=$BREVO_API_KEY" \
-              --env-vars \
-                ASPNETCORE_ENVIRONMENT=Production \
-                Database__MigrateOnStartup=false \
-                DATABASE_URL=secretref:db-url \
-                Jwt__Secret=secretref:jwt-secret \
-                AiService__BaseUrl="${{ steps.urls.outputs.ai_url }}" \
-                AiService__Key=secretref:ai-key \
-                "${API_ENV[@]}" \
+              --secrets "${API_SECRETS[@]}" \
+              --env-vars "${API_ENV[@]}" \
               --output none
           fi
 
