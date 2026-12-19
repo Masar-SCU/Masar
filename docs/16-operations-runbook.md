@@ -129,6 +129,45 @@ restore or verification step fails.
    unset RESTORE_URL
    ```
 
+## Switch demo mode on and off
+
+The API reports `demoMode` in `GET /api/meta`. Compose defaults to `false` when
+`MASAR_DEMO_MODE` is unset or empty. The flag alone does not load demo data.
+
+### Local Compose
+
+Start with the local stack running. Run the following commands in Bash from
+the repository root. Compose recreates only the API when the flag changes.
+A restart alone keeps the old value. The checks run inside the API container
+so they work with any host port.
+
+Before the demo, enable the flag and confirm that `demoMode` is `true`.
+
+```bash
+MASAR_DEMO_MODE=true docker compose up -d --no-deps --no-build --wait api &&
+  docker compose exec -T api curl -fsS http://localhost:8080/api/meta
+```
+
+The inline override lasts for one command. The container keeps the setting
+until it is recreated. After the demo, remove any `MASAR_DEMO_MODE=true`
+entry from the local `.env` or change it to `false`. Clear any shell override,
+switch the API back and confirm that `demoMode` is `false`.
+
+```bash
+unset MASAR_DEMO_MODE
+docker compose up -d --no-deps --no-build --wait api &&
+  docker compose exec -T api curl -fsS http://localhost:8080/api/meta
+```
+
+### Staging
+
+Use a dedicated staging API only. Leave production settings unchanged.
+Record whether `MASAR_DEMO_MODE` is absent or set to `false`. Set it to
+`true` on the staging API container and wait for the new revision to serve
+traffic. Confirm that `GET /api/meta` returns `demoMode` set to `true`.
+After the demo, restore `false` or remove the variable if it was absent.
+Wait for the restored revision and verify that `demoMode` is `false` again.
+
 ## Warm up before a demo
 
 Run **Actions → Pre-demo Warm-up → Run workflow** just before the session.
