@@ -353,7 +353,7 @@ To support frontend implementation in Slice 3 and Slice 4, the following design 
    - `ReadinessRing`: Circular SVG progress indicator displaying continuous readiness $c(s)$.
 3. **Bespoke Mascot & Illustrations Plan:**
    - 4 initial SVG states for Masar's original mascot (Slice 1/2 readiness, `< 30 KB` each, `Teal + Amber + Slate-900` ink): `Celebrating`, `Encouraging`, `Empty State`, and `Cold-Start Loading` (plus `Welcoming` in Slice 5 and `Thinking` in Slice 7).
-   - *Status Note:* Final mascot assets are tracked in `#60` ([OD-3](15-open-decisions.md#od-3), due W14).
+   - *Status Note:* Initial Slice 1/2 mascot assets (`celebration.svg`, `encouragement.svg`, `empty-state.svg`, `cold-start-loading.svg`) and synced Figma specs (`21:2`, `20:4`, `7:180`, `7:255`) were delivered and closed in [`#60`](https://github.com/Masar-SCU/Masar/issues/60) ([OD-3](15-open-decisions.md#od-3), assets on [Google Drive](https://drive.google.com/drive/folders/1Dj_NrtQ-71vJP1jbODP5A9nbCy2yruhA?usp=drive_link)); Frontend swap is handed off on [PR #78](https://github.com/Masar-SCU/Masar/pull/78) (`#76`).
 
 ---
 
