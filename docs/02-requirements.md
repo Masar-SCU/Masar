@@ -418,7 +418,6 @@ Three roles: `Student`, `Advisor`, `Admin`.
 - Code snippets formatted as isolated LTR blocks within RTL screens.
 - Atom content schema includes `language` attribute (`DEFAULT 'en'`) to support future Arabic micro-lesson translations.
 
-
 ### NFR-14 — Portability
 
 The application must support local development and testing through two independent Docker Compose projects. Each stack must be independently runnable and stoppable without requiring the other stack or the shared integration network.
@@ -444,7 +443,6 @@ The application must support local development and testing through two independe
 - Local PostgreSQL uses the `pgvector/pgvector` image to match production behavior.
 
 This configuration is intended for local development and testing; production deployment and networking will be addressed separately.
-
 
 ### NFR-15 — Legal and licensing
 
