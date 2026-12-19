@@ -96,7 +96,6 @@ Verified baseline items (tracked in [10 — Risks & Assumptions](docs/10-risks-a
 
 ---
 
-
 ## 🚀 Getting Started & Local Development
 
 The application supports two independent Docker Compose projects: the main application stack and the AI service stack. Each stack can run independently without requiring the other stack or the shared integration network.
