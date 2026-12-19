@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: markdownlint
         run: npx --yes markdownlint-cli2@0.14.0 "**/*.md" "#node_modules"
@@ -42,7 +42,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       # Parses every mermaid block. A broken diagram renders as a red error box
       # on GitHub, which is easy to miss in review and embarrassing in a demo.

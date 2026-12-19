@@ -52,7 +52,7 @@ jobs:
         run: |
           docker run --detach --rm --name content-web --publish 127.0.0.1:5173:5173 \
             --volume "$PWD/src/frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
-            --volume "$PWD/src/frontend/public/content:/usr/share/nginx/html/content:ro" nginx:alpine
+            --volume "$PWD/src/frontend/public/content:/usr/share/nginx/html/content:ro" nginx:1-alpine
           trap 'docker stop content-web >/dev/null' EXIT
           origin=http://127.0.0.1:5173
           bundle=$(curl --fail --silent --show-error --retry 10 --retry-connrefused \
