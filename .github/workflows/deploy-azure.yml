@@ -319,9 +319,36 @@ jobs:
           fi
 
       - name: Smoke test deployed endpoints
+        shell: bash
+        env:
+          API_URL: ${{ needs.deploy-backend-and-ai.outputs.api_url }}
+          WEB_URL: ${{ needs.deploy-backend-and-ai.outputs.web_url }}
         run: |
-          curl -fsS --max-time 60 "${{ needs.deploy-backend-and-ai.outputs.api_url }}/api/health"
-          echo ""
-          curl -fsS --max-time 60 "${{ needs.deploy-backend-and-ai.outputs.api_url }}/api/ready"
-          echo ""
-          curl -fsSI --max-time 60 "${{ needs.deploy-backend-and-ai.outputs.web_url }}" | head -n 5
+          curl -fsS --max-time 60 "$API_URL/api/health"
+          echo
+          echo "Checking API and database readiness"
+          curl -fsS --max-time 60 --retry 2 --retry-max-time 60 \
+            -o "$RUNNER_TEMP/ready.json" "$API_URL/api/ready"
+          jq -se 'length == 1 and .[0].status == "ready" and .[0].database == "ok"' \
+            "$RUNNER_TEMP/ready.json"
+
+          echo "Checking API versions"
+          curl -fsS --max-time 60 "$API_URL/api/meta" | jq -se '
+            length == 1 and .[0].contractVersion == "2.1.0" and
+            (.[0].contentVersion | type == "number" and . >= 1 and . == floor)'
+
+          curl -fsSI --max-time 60 "$WEB_URL" | sed -n '1,5p'
+          echo "Checking content manifest"
+          curl -fsS --max-time 60 -o "$RUNNER_TEMP/manifest.json" \
+            -w '%{http_code} %header{cache-control}\n' "$WEB_URL/content/v1/manifest.json" \
+            | grep -Eix '200 no-cache'
+
+          # The manifest maps unit slugs to versioned paths on the web origin.
+          bundle=$(jq -ser '
+            first(select(length == 1) | .[0] | objects | .[] | strings |
+              select(test("^/content/v1/units/[a-z0-9-]+[.][a-f0-9]+[.]json$")))
+            // error("No bundle path in the v1 manifest")' "$RUNNER_TEMP/manifest.json")
+          echo "Checking $bundle"
+          curl -fsS --max-time 60 -o /dev/null \
+            -w '%{http_code} %header{cache-control}\n' "$WEB_URL$bundle" \
+            | grep -Eix '200 ([^,]+,[[:space:]]*)*immutable([[:space:]]*,.*)?'
