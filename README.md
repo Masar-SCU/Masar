@@ -96,11 +96,12 @@ Verified baseline items (tracked in [10 — Risks & Assumptions](docs/10-risks-a
 
 ---
 
+
 ## 🚀 Getting Started & Local Development
 
-The application runs through two independent Docker Compose projects connected by a shared external network.
+The application supports two independent Docker Compose projects: the main application stack and the AI service stack. Each stack can run independently without requiring the other stack or the shared integration network.
 
-The main `docker-compose.yml` starts PostgreSQL, the API and the web app without the AI service. The AI service runs independently through `docker-compose.ai.yml`.
+By default, both stacks use their own private networks. Integration between the .NET API and FastAPI is optional and can be enabled through dedicated Compose integration files.
 
 ### Prerequisites
 
@@ -117,17 +118,7 @@ cp .env.example .env
 
 The defaults in `.env.example` are pre-configured for local execution.
 
-### 2. Create the Shared Network
-
-Both Compose projects use an external Docker network named `masar-ai-network`. Create it once before starting either stack:
-
-```bash
-docker network create masar-ai-network
-```
-
-This network is shared by the .NET API and FastAPI to enable internal communication. If it already exists, you do not need to create it again.
-
-### 3. Start Services
+### 2. Start Services Independently
 
 Run the required commands from the repository root.
 
@@ -136,9 +127,9 @@ Run the required commands from the repository root.
 | Main stack (PostgreSQL, API and web app) | `docker compose up -d --build` |
 | AI stack (FastAPI) | `docker compose -f docker-compose.ai.yml up -d --build` |
 
-To run the full stack, execute both commands independently. Do not combine the two Compose files into a single project.
+Each stack uses its own private network and can be started without the other stack or the shared integration network.
 
-To stop the services, run the corresponding command for each stack:
+To stop the services independently:
 
 ```bash
 # Stop the main stack
@@ -148,9 +139,44 @@ docker compose down
 docker compose -f docker-compose.ai.yml down
 ```
 
-The shared external network is not removed when either Compose project is stopped.
+### 3. Enable Backend-AI Integration
 
-`--build` matters after pulling backend changes: without it Compose reuses an existing API image, which can miss new startup behaviour such as catalogue seeding.
+Integration is optional and requires the two dedicated Compose integration files:
+
+- `docker-compose.integration.yml`: Adds the shared network to the .NET API and creates it.
+- `docker-compose.ai.integration.yml`: Connects FastAPI to the shared network as an external network.
+
+To enable integration, first start the main stack with its integration configuration:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.integration.yml up -d --build
+```
+
+Then start the AI stack with its integration configuration:
+
+```bash
+docker compose -f docker-compose.ai.yml -f docker-compose.ai.integration.yml up -d --build
+```
+
+The main stack creates the shared network `masar-ai-network` automatically. The AI stack joins the existing network without managing its lifecycle.
+
+Only the .NET API and FastAPI connect to the shared network. Their respective private networks remain separate for internal services and dependencies.
+
+The .NET API communicates with FastAPI through `http://ai:8000` over the shared network, without requiring host port mapping.
+
+To stop the integrated stacks, stop the AI stack first:
+
+```bash
+# Stop the AI stack
+docker compose -f docker-compose.ai.yml -f docker-compose.ai.integration.yml down
+
+# Stop the main stack and remove its resources
+docker compose -f docker-compose.yml -f docker-compose.integration.yml down
+```
+
+The shared network is managed by the main integration configuration and is removed when the main stack is stopped, provided no containers remain connected to it.
+
+Do not combine the two Compose projects into a single project.
 
 ### 4. Service Endpoints
 
@@ -158,10 +184,8 @@ The shared external network is not removed when either Compose project is stoppe
 |---|---|---|---|
 | **Web Frontend** | React 19 + Vite | `http://localhost:5173` | SPA interface |
 | **Backend API** | ASP.NET Core 10 | `http://localhost:5080/swagger` | REST API & Swagger UI |
-| **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Optional, no published host port |
+| **AI Service** | FastAPI (Python 3.12) | Internal (`http://ai:8000`) | Optional, available to the .NET API when integration is enabled |
 | **Database** | PostgreSQL 16 + pgvector | `127.0.0.1:5433` | User: `masar_dev`, DB: `masar` |
-
-The .NET API communicates with FastAPI through `http://ai:8000` over the shared Docker network. The AI service is not directly exposed on a host port.
 
 ### 5. Database Migrations
 
