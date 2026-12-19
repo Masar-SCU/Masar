@@ -1,5 +1,5 @@
 # Build Stage
-FROM node:20-slim AS build
+FROM node:24-slim AS build
 WORKDIR /app
 
 
@@ -15,7 +15,7 @@ ENV VITE_USE_MOCK_DATA=${VITE_USE_MOCK_DATA}
 RUN npm run build
 
 # Production Stage
-FROM nginx:alpine AS final
+FROM nginx:1-alpine AS final
 WORKDIR /usr/share/nginx/html
 
 # Remove default nginx static assets
