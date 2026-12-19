@@ -1,0 +1,9 @@
+services:
+  api:
+    networks:
+      - masar-ai-network
+
+networks:
+  masar-ai-network:
+    name: masar-ai-network
+    driver: bridge
