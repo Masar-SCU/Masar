@@ -1,3 +1,4 @@
+
 services:
   # =========================================================================
   # 1. Database: PostgreSQL 16 with pgvector extension pre-installed
@@ -62,7 +63,6 @@ services:
       - ./seed:/seed:ro
     networks:
       - masar-network
-      - masar-ai-network
 
   # =========================================================================
   # 3. Frontend: React 19 + TypeScript + Vite
@@ -93,7 +93,3 @@ volumes:
 networks:
   masar-network:
     driver: bridge
-
-  masar-ai-network:
-    external: true
-    name: masar-ai-network
