@@ -1,3 +1,4 @@
+
 name: ci
 
 on:
@@ -97,3 +98,76 @@ jobs:
       - name: Run Pytest
         working-directory: src/ai
         run: pytest
+
+      - name: Validate Docker Compose configurations
+        run: |
+          set -euo pipefail
+
+          # Validate both stacks independently.
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.ai.yml config --quiet
+
+          # Read the independent Compose configurations.
+          main_config="$(docker compose -f docker-compose.yml config --format json)"
+          ai_config="$(docker compose -f docker-compose.ai.yml config --format json)"
+
+          # Ensure the shared network is not required by either default stack.
+          if printf '%s' "$main_config" | jq -e '.networks | has("masar-ai-network")' >/dev/null; then
+            echo "::error::The main stack must not require the shared AI network by default."
+            exit 1
+          fi
+
+          if printf '%s' "$ai_config" | jq -e '.networks | has("masar-ai-network")' >/dev/null; then
+            echo "::error::The AI stack must not require the shared network by default."
+            exit 1
+          fi
+
+          # Validate the optional integration configurations.
+          docker compose -f docker-compose.yml -f docker-compose.integration.yml config --quiet
+          docker compose -f docker-compose.ai.yml -f docker-compose.ai.integration.yml config --quiet
+
+          main_integration_config="$(docker compose -f docker-compose.yml -f docker-compose.integration.yml config --format json)"
+          ai_integration_config="$(docker compose -f docker-compose.ai.yml -f docker-compose.ai.integration.yml config --format json)"
+
+          # Ensure Backend retains its private network and joins the shared network.
+          printf '%s' "$main_integration_config" | jq -e '(.services.api.networks | has("masar-network") and has("masar-ai-network"))' >/dev/null
+
+          # Only the API should join the shared network from the main stack.
+          for service in postgres web; do
+            printf '%s' "$main_integration_config" | jq -e --arg service "$service" '
+              .services[$service].networks | type == "object" and (has("masar-ai-network") | not)
+            ' >/dev/null || {
+              echo "::error::$service must stay off masar-ai-network."
+              exit 1
+            }
+          done
+
+          # Ensure FastAPI retains its private network and joins the shared network.
+          printf '%s' "$ai_integration_config" | jq -e '(.services.ai.networks | has("ai-private-network") and has("masar-ai-network"))' >/dev/null
+
+          # Ensure the Backend integration configuration owns the shared network.
+          printf '%s' "$main_integration_config" | jq -e '(.networks["masar-ai-network"].external // false) == false' >/dev/null
+
+          # Ensure the AI integration configuration uses the shared network externally.
+          printf '%s' "$ai_integration_config" | jq -e '.networks["masar-ai-network"].external == true' >/dev/null
+
+      - name: Verify Compose Project Names
+        run: |
+          set -euo pipefail
+
+          main_project="$(docker compose -f docker-compose.yml config --format json | jq -r '.name')"
+          ai_project="$(docker compose -f docker-compose.ai.yml config --format json | jq -r '.name')"
+
+          if [ -z "$main_project" ] || [ -z "$ai_project" ]; then
+            echo "::error::Unable to determine Compose project names."
+            exit 1
+          fi
+
+          if [ "$main_project" = "$ai_project" ]; then
+            echo "::error::Both Compose projects have the same name: $main_project"
+            exit 1
+          fi
+
+          echo "Main Compose project: $main_project"
+          echo "AI Compose project: $ai_project"
+          echo "Compose project names are different."

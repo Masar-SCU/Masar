@@ -420,7 +420,29 @@ Three roles: `Student`, `Advisor`, `Admin`.
 
 ### NFR-14 — Portability
 
-Full stack runs locally via single `docker compose up`. Local PostgreSQL uses `pgvector/pgvector` image to match production behavior.
+The application must support local development and testing through two independent Docker Compose projects. Each stack must be independently runnable and stoppable without requiring the other stack or the shared integration network.
+
+- By default, `docker compose up -d --build` starts the main stack (PostgreSQL, API, and web app) using its private network, without requiring the AI service or the shared integration network.
+- The AI stack runs independently using `docker-compose.ai.yml`, with its own private network for FastAPI and its internal dependencies. It must not require the Backend stack or the shared integration network to start.
+- Integration between the two stacks is optional and must be enabled through dedicated Compose integration configurations. When enabled, only the .NET API and FastAPI connect to the shared network `masar-ai-network`.
+- The shared network must not be required or manually created when running either stack independently. It is created as part of the integration setup.
+- Start the main stack independently:
+
+  ```bash
+  docker compose up -d --build
+  ```
+
+- Start the AI stack independently:
+
+  ```bash
+  docker compose -f docker-compose.ai.yml up -d --build
+  ```
+
+- When integration is enabled, the .NET API communicates with FastAPI through `http://ai:8000` over the shared network, without requiring host port mapping.
+- Both stacks must maintain separate Compose project identities, private networks, and independent lifecycles. The absence or unavailability of either stack must not prevent the other stack from starting.
+- Local PostgreSQL uses the `pgvector/pgvector` image to match production behavior.
+
+This configuration is intended for local development and testing; production deployment and networking will be addressed separately.
 
 ### NFR-15 — Legal and licensing
 

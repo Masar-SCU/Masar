@@ -1,0 +1,10 @@
+
+services:
+  ai:
+    networks:
+      - masar-ai-network
+
+networks:
+  masar-ai-network:
+    external: true
+    name: masar-ai-network

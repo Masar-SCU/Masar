@@ -1,0 +1,27 @@
+
+name: masar-ai
+
+services:
+  ai:
+    build:
+      context: ./src/ai
+      dockerfile: Dockerfile
+    container_name: masar-ai
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - AI_SERVICE_KEY=${AI_SERVICE_KEY:-masar_local_secret_key_123}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    networks:
+      - ai-private-network
+
+networks:
+  # Private network for FastAPI and its internal dependencies.
+  ai-private-network:
+    driver: bridge
