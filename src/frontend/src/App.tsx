@@ -1,7 +1,15 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
-import { DesignSystemShowcase } from './components/DesignSystemShowcase';
 import { Input, Button } from './components/ui';
+
+const DesignSystemShowcase = import.meta.env.DEV
+  ? lazy(() =>
+      import('./components/DesignSystemShowcase').then((m) => ({
+        default: m.DesignSystemShowcase,
+      }))
+    )
+  : null;
 
 function LoginPage() {
   return (
@@ -46,12 +54,21 @@ export default function App() {
 
         {/* Authenticated Routes wrapped in AppLayout */}
         <Route element={<AppLayout />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<DesignSystemShowcase />} />
+          <Route path="/" element={<Navigate to="/path" replace />} />
+          <Route path="/path" element={<div className="text-neutral-600">Path Page (Slice 2/3)</div>} />
           <Route path="/profile" element={<div className="text-neutral-600">Profile Page (Slice 1)</div>} />
           <Route path="/gap-analysis" element={<div className="text-neutral-600">Gap Analysis Page (Slice 2)</div>} />
-          <Route path="/roadmap" element={<div className="text-neutral-600">Roadmap Page (Slice 3)</div>} />
           <Route path="/mentor" element={<div className="text-neutral-600">AI Mentor Page (Slice 7)</div>} />
+          {DesignSystemShowcase && (
+            <Route
+              path="/design-system"
+              element={
+                <Suspense fallback={null}>
+                  <DesignSystemShowcase />
+                </Suspense>
+              }
+            />
+          )}
         </Route>
       </Routes>
     </BrowserRouter>
