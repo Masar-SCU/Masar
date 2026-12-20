@@ -132,6 +132,16 @@ jobs:
           # Ensure Backend retains its private network and joins the shared network.
           printf '%s' "$main_integration_config" | jq -e '(.services.api.networks | has("masar-network") and has("masar-ai-network"))' >/dev/null
 
+          # Only the API should join the shared network from the main stack.
+          for service in postgres web; do
+            printf '%s' "$main_integration_config" | jq -e --arg service "$service" '
+              .services[$service].networks | type == "object" and (has("masar-ai-network") | not)
+            ' >/dev/null || {
+              echo "::error::$service must stay off masar-ai-network."
+              exit 1
+            }
+          done
+
           # Ensure FastAPI retains its private network and joins the shared network.
           printf '%s' "$ai_integration_config" | jq -e '(.services.ai.networks | has("ai-private-network") and has("masar-ai-network"))' >/dev/null
 

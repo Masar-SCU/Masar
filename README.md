@@ -117,6 +117,14 @@ cp .env.example .env
 
 The defaults in `.env.example` are pre-configured for local execution.
 
+**Upgrading from the single-stack setup?** If the old `masar-ai` container
+still exists, run `docker compose down --remove-orphans` once from the
+repository root after pulling and before starting either stack. This stops
+the main stack and removes the old container so the new AI stack can reuse
+its name. Omit `-v` to keep the PostgreSQL volume. If your previous project
+name was different, use `docker compose -p <old-project-name>` for both
+cleanup and subsequent main stack commands to reuse the same volume.
+
 ### 2. Start Services Independently
 
 Run the required commands from the repository root.
