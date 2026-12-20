@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
   User,
   Target,
   Map,
@@ -32,10 +31,9 @@ export const AppLayout: React.FC = () => {
   };
 
   const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'Path', path: '/path', icon: Map },
     { name: 'My Profile', path: '/profile', icon: User },
     { name: 'Gap Analysis', path: '/gap-analysis', icon: Target },
-    { name: 'Roadmap', path: '/roadmap', icon: Map },
     { name: 'AI Mentor', path: '/mentor', icon: Bot },
   ];
 
