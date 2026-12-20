@@ -14,8 +14,8 @@ If a decision remains unaddressed past its deadline, the project automatically a
 |---|---|---|---|---|---|
 | **[OD-1](#od-1)** | Reranker model architecture | Learned ranker / lightweight heuristic over embeddings | Ahmed Yousef | **W19** (17 Jan 2027) | Open |
 | **[OD-2](#od-2)** | Include competitive leagues/quests in MVP | **No** (De-scoped to post-MVP; focus on streaks & daily goals) | Abdelrahman | **W12** (29 Nov 2026) | **Adopted Default** |
-| **[OD-3](#od-3)** | Mascot creation & visual style | Original vector mascot created by Yousef Khaled (no external trade dress) | Yousef Khaled | **W14** (13 Dec 2026) | Open (`#60`) |
-| **[OD-4](#od-4)** | Push / notification channel | **Email only** (strictly opt-in; no mobile push in MVP) | Mazen | **W14** (13 Dec 2026) | Open |
+| **[OD-3](#od-3)** | Mascot creation & visual style | Original vector mascot created by Yousef Khaled (no external trade dress) | Yousef Khaled | **W14** (13 Dec 2026) | **Decided (`#60`)** |
+| **[OD-4](#od-4)** | Push / notification channel | **Email only** (strictly opt-in; no mobile push in MVP) | Mazen | **W14** (13 Dec 2026) | **Adopted Default (Email Only)** |
 | **[OD-5](#od-5)** | Hosting provider for static unit bundles | **Same host as the SPA** (`masar-web` nginx container) | Mohamed Salah | **W11** (22 Nov 2026) | **Adopted Default** |
 | **[OD-6](#od-6)** | AI module backup person & workload | Pair Ahmed Yousef with Ziad for FastAPI/embeddings; descope advanced RAG | Abdelrahman | **W10** (15 Nov 2026) | **Adopted Default** |
 | **[OD-7](#od-7)** | Career depth if content authoring falls behind | **Full depth for 3 core tracks** (Backend, Frontend, Data); outlines for rest | Osama | **W23** (27 Feb 2027) | Open |
@@ -64,6 +64,7 @@ If a decision remains unaddressed past its deadline, the project automatically a
   2. *Third-Party Asset Pack:* Utilize generic open-source vector illustrations.
   3. *Original Masar Mascot:* Bespoke character designed by Yousef Khaled representing a supportive academic guide, featuring an original color palette (`Teal #0D9488` / `Amber #D97706` / `Slate-900 #0F172A` ink, aligned with the locked `Teal` + `Blue` + `Slate` UI design system in [13 §10](13-learning-experience.md#10-design-system-deliverables-for-yousef-khaled)) that distinctly avoids mimicking any commercial platform.
 - **Default Position:** **Option 3.** An original mascot gives Masar a memorable identity for the graduation project defense and marketing presentations without intellectual property concerns.
+- **Resolution (2026-12-19, updated 2026-12-20):** **Option 3 adopted.** Following the initial `#60` baseline, the design system restarted from zero inside the unified Figma file [`Masar — Design System & App`](https://www.figma.com/design/bZR0ottiWZt555CPIq8by3) (folder `706016666`) with Light and Dark variable modes, tactile 3D component styling, and 5 normalized mascot SVGs (`normal.svg`, `celebration.svg`, `empty-state.svg`, `encouragement.svg`, `cold-start-loading.svg`) snapped to `#0D9488`, `#D97706`, and `#0F172A` (with a circular halo plate for dark-mode contrast). Prior PR `#78` was closed; Frontend implementation continues under [`#76`](https://github.com/Masar-SCU/Masar/issues/76).
 - **Owner:** Yousef Khaled · **Needed By:** W14 (13 Dec 2026).
 
 ---
@@ -78,6 +79,7 @@ If a decision remains unaddressed past its deadline, the project automatically a
   2. *Email Notifications Only:* 100% reliable, user-controlled, strictly opt-in, simple to implement via background job.
   3. *In-App Banners Only:* Zero delivery outside the app.
 - **Default Position:** **Option 2 (Email Only).** Delivery is strictly opt-in; users select daily study hours; unsubscribe is instantaneous.
+- **Resolution (2026-12-19):** **Option 2 automatically adopted** past the W14 deadline (`13 Dec 2026`). Transactional delivery uses Brevo ([OD-9](#od-9)).
 - **Owner:** Mazen · **Needed By:** W14 (13 Dec 2026).
 
 ---

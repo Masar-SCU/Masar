@@ -352,8 +352,8 @@ To support frontend implementation in Slice 3 and Slice 4, the following design 
    - `StreakFlameWidget`: Animated streak counter with freeze shield indicators.
    - `ReadinessRing`: Circular SVG progress indicator displaying continuous readiness $c(s)$.
 3. **Bespoke Mascot & Illustrations Plan:**
-   - 4 initial SVG states for Masar's original mascot (Slice 1/2 readiness, `< 30 KB` each, `Teal + Amber + Slate-900` ink): `Celebrating`, `Encouraging`, `Empty State`, and `Cold-Start Loading` (plus `Welcoming` in Slice 5 and `Thinking` in Slice 7).
-   - *Status Note:* Final mascot assets are tracked in `#60` ([OD-3](15-open-decisions.md#od-3), due W14).
+   - 5 initial SVG states for Masar's original mascot (Slice 1/2 readiness, `< 30 KB` each, `Teal #0D9488 + Amber #D97706 + Slate-900 #0F172A` ink, wrapped in a subtle circular halo plate on dark surfaces): `normal`, `celebration`, `empty-state`, `encouragement`, and `cold-start-loading` (plus `welcoming` draft for Slice 5 and `thinking` draft for Slice 7).
+   - *Status Note:* On `2026-12-20`, the design system restarted from zero in the unified Figma file [`Masar — Design System & App`](https://www.figma.com/design/bZR0ottiWZt555CPIq8by3) (folder `706016666`), adding Light and Dark variable modes and tactile 3D button/tile styling while keeping the locked Teal / Blue / Slate palette ([OD-3](15-open-decisions.md#od-3)). Prior PR `#78` was closed; Frontend implementation continues under [`#76`](https://github.com/Masar-SCU/Masar/issues/76).
 
 ---
 
