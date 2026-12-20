@@ -1,6 +1,6 @@
 # Masar Documentation Revision Changelog
 
-**Revision Date:** 2026-12-19 · **Baseline Specification Version:** 2.1.0 · **Lead Architect:** Abdelrahman Megahed
+**Revision Date:** 2026-12-20 · **Baseline Specification Version:** 2.1.0 · **Lead Architect:** Abdelrahman Megahed
 
 This document provides a comprehensive audit trail of all defect corrections (Part A: F-01 to F-41), architectural improvements (Part B: B.1 to B.14), the major pedagogical overhaul to an Atomic Roadmap (Part C), the alignment fixes addressing PR #41 peer reviews, the API Contract v2.1.0 reconciliation, and the zero-cost Azure + Neon deployment migration.
 
@@ -8,11 +8,11 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 
 ---
 
-## Open Decisions Resolved: OD-3 & OD-4 (2026-12-19)
+## Open Decisions Resolved: OD-3 & OD-4 (2026-12-20)
 
-Updates `docs/15-open-decisions.md` and `docs/13-learning-experience.md` §10 after the W14 (`2026-12-13`) deadline and `#60` closure:
+Updates `docs/15-open-decisions.md` and `docs/13-learning-experience.md` §10 after the W14 (`2026-12-13`) deadline and the `2026-12-20` Figma redesign restart:
 
-1. **OD-3 (Original Masar Mascot & Design System):** Marked **Decided (`#60`)** after verifying Yousef Khaled's updated Figma specs (`21:2` color tokens & WCAG AA contrast, `20:4` node state specs, `7:180` path node previews, `7:255` character sheet) and the 4 initial mascot SVGs (`celebration.svg`, `encouragement.svg`, `empty-state.svg`, `cold-start-loading.svg`). Frontend swap is handed off on [PR #78](https://github.com/Masar-SCU/Masar/pull/78) (`#76`).
+1. **OD-3 (Original Masar Mascot & Design System):** Marked **Decided (`#60`)** and refreshed for the unified Figma file [`Masar — Design System & App`](https://www.figma.com/design/bZR0ottiWZt555CPIq8by3) (folder `706016666`), adding Light and Dark variable modes and 5 palette-snapped mascot SVGs (`normal.svg`, `celebration.svg`, `empty-state.svg`, `encouragement.svg`, `cold-start-loading.svg`). Prior PR `#78` was closed; Frontend work continues under [`#76`](https://github.com/Masar-SCU/Masar/issues/76).
 2. **OD-4 (Notification Delivery Channels):** Marked **Adopted Default (Email Only)** past the W14 deadline per the auto-adoption rule in `docs/15-open-decisions.md`, backed by Brevo ([OD-9](15-open-decisions.md#od-9)).
 
 ---
