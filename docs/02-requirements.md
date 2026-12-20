@@ -344,7 +344,7 @@ Target **WCAG 2.1 Level AA**:
 
 - Contrast ratio $\ge 4.5:1$ for body text across all playful UI palettes.
 - Severity, streak status, and node states are **never communicated by colour alone** — always icon + label + colour.
-- Full keyboard navigation (Enter to check/continue, number keys to select options) with visible focus indicators.
+- Full keyboard navigation (`Tab`/`Shift+Tab`, `Enter`/`Space` to select/submit, `Alt+ArrowUp/ArrowDown` for reordering, `ArrowUp/ArrowDown` for line navigation) with visible focus indicators. Direct character-key shortcuts (`1`–`9`) are omitted per WCAG 2.1 SC 2.1.4.
 - Non-drag tap alternatives for all matching and token-reordering exercises.
 - `prefers-reduced-motion` strictly honored: disables confetti, animated transitions, and path motion.
 - Code blocks rendered as LTR islands inside RTL layouts; all charts provide accessible table equivalents.

@@ -44,14 +44,16 @@ npm run preview
 
 ## 3. Design System & Accessibility Standards (WCAG 2.1 AA)
 
-* **Palette (Locked):**
-  * Primary Brand: **Teal** (`#0D9488` / `teal-600`).
-  * Accent: **Blue** (`#2563EB` / `blue-600` for charts, informational data, and status highlights).
-  * Surface neutrals: Slate (`#0F172A` to `#F8FAFC`).
+* **Palette & Modes (Locked, Light default + Dark class mode):**
+  * Primary Brand: **Teal** — `brand-600` (`#0D9488`, `3.74:1` on white) for UI borders, icons, and active rings only; `brand-700` (`#0F766E`, `5.47:1`) for white-text primary buttons; `brand-800` (`#115E59`, `7.58:1`) for tactile 3D lips and hover states.
+  * Accent: **Blue** (`#2563EB` / `accent-600` for charts, informational data, XP, and checkpoint hexagons).
+  * Surface neutrals: Slate (`#0F172A` to `#F8FAFC`), exposed via `:root` / `.dark` CSS custom properties toggled by `darkMode: 'class'` (`masar-theme` localStorage key).
   * Semantic tokens: `success` Forest (`#15803D`), `error-700` Crimson (`#B91C1C`), and warning Amber (`#D97706`).
+  * Tactile 3D lips: use `shadow-lip-*` utilities with `motion-safe:active:translate-y-[2px]` and `motion-reduce:transform-none`.
+  * Dark-mode mascot legibility: wrap mascot SVGs in the circular translucent halo (`Mascot` component) because `#0F172A` outline ink blends into `#0F172A` dark canvas surfaces.
   * *Note: Navy and Gold accents are retired per the locked Design System.*
 * **Typography (Locked):**
-  * **Thmanyah Sans** as the sole primary font for both Arabic (RTL) and English (LTR) headings and body copy.
+  * **Thmanyah Sans** as the primary production font for both Arabic (RTL) and English (LTR) headings and body copy, with **Cairo** as the CSS/Figma fallback.
   * Monospace pairing for code snippets and terminal outputs (`JetBrains Mono` or `Fira Code`).
 * **Contrast Ratios**: All normal text must maintain at least a **4.5:1** contrast ratio against its background; large headings ($\ge 18\text{pt}$ or bold $\ge 14\text{pt}$) require at least **3:1**.
 * **Non-Color Signaling**: Never convey critical status or mastery by color alone:
@@ -61,7 +63,7 @@ npm run preview
   * Technical code blocks, syntax-highlighted snippets, and terminal outputs must remain explicitly isolated as left-to-right islands (`dir="ltr"`).
 * **Keyboard Navigation & Accessibility (WCAG 2.1)**:
   * Selection operates via `Tab` and `Shift+Tab`; submission and confirmation use `Enter` or `Space`.
-  * **WCAG 2.1.4 (Character Key Shortcuts):** Direct character shortcuts `1`–`4` are omitted to prevent conflicting with assistive tech.
+  * **WCAG 2.1.4 (Character Key Shortcuts):** Direct character shortcuts `1`–`9` are omitted across exercise tiles to prevent conflicting with assistive tech.
   * **WCAG 2.1.1 (Keyboard Alternative):** For Spot-the-Defect exercises, navigate lines using `ArrowUp`/`ArrowDown` and select with `Enter` or `Space`.
   * **Persistent Reporting:** A fixed Report Problem icon button is placed in the lesson player header next to Exit, accessible at all times regardless of answer state.
 * **Responsive Breakpoints**:
@@ -75,13 +77,13 @@ npm run preview
 
 ## 4. State Management & API Integration
 
-* **Zustand Stores**: Organize client state into dedicated stores (e.g., `useAuthStore`, `useRoadmapStore`, `useLessonPlayerStore`). Keep stores lean and business logic deterministic.
+* **Zustand Stores**: Organize client state into dedicated stores (e.g., `useAuthStore`, `usePathStore`, `useLessonPlayerStore`). Keep stores lean and business logic deterministic.
 * **API Calls & Contract Adherence**:
   * Use Axios or native fetch with standardized request interceptors for JWT Bearer token attachment.
   * All payload keys must strictly follow `camelCase` (e.g., `atomId`, `durationSeconds`, `sessionId`).
 * **Error & Session Handling**:
   * Intercept HTTP `401 Unauthorized` responses to trigger silent refresh via the refresh token endpoint, redirecting to login only when token renewal fails.
-  * Gracefully handle HTTP `404 Not Found` responses when accessing student roadmaps or private assessments.
+  * Gracefully handle HTTP `404 Not Found` responses when accessing student paths or private assessments.
 
 ---
 

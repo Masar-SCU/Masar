@@ -8,6 +8,16 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 
 ---
 
+## Learning Experience & WCAG 2.1.4 Spec Alignment (2026-12-20)
+
+Aligns `docs/02-requirements.md`, `docs/13-learning-experience.md`, and `src/frontend/AGENTS.md` with the redesigned Figma baseline (`bZR0ottiWZt555CPIq8by3`) and `#76` UI implementation:
+
+1. **WCAG 2.1.4 (`NFR-05`, `docs/13` §4/§7):** Removed contradictory references to direct `1`–`4` / `1`–`9` number-key shortcuts and `[ 1 ]`–`[ 4 ]` wireframe badges across exercise tiles.
+2. **Light/Dark & Teal Contrast (`docs/13` §2/§7/§10, `src/frontend/AGENTS.md`):** Documented `brand-600` (`#0D9488`, `3.74:1` UI/icons only) vs `brand-700` (`#0F766E`, `5.47:1` white-text buttons) vs `brand-800` (`#115E59`, 3D lip), Dark mode (`darkMode: 'class'`, `masar-theme`), dark-mode mascot halo plate, and `Cairo` cloud fallback behind `Thmanyah Sans`.
+3. **Path & Shell Simplification (`docs/13` §2/§3/§10):** Simplified `UnitBanner` to a single `Guidebook` button, moved `Sign Out` inside `/profile`, documented `aria-disabled="true"` on locked `PathNode`s, and added `TactileTile`, `MilestoneNode`, `ThemeToggle`, and `Mascot`.
+
+---
+
 ## Open Decisions Resolved: OD-3 & OD-4 (2026-12-20)
 
 Updates `docs/15-open-decisions.md` and `docs/13-learning-experience.md` §10 after the W14 (`2026-12-13`) deadline and the `2026-12-20` Figma redesign restart:
