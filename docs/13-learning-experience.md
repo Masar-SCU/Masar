@@ -59,13 +59,14 @@ To ensure fluid scaling across viewports without crushing the primary center col
 | **Desktop** | $1024\text{ px} - 1279\text{ px}$ | Three-column layout: left nav (240px) + fluid center path + companion stats rail (280px) | Fluid ($504\text{ px} - 759\text{ px}$) |
 | **Wide Desktop** | $\ge 1280\text{ px}$ | Three-column layout: left nav (240px) + centered fixed path (720px) + companion stats rail (320px) | Fixed maximum (720px centered) |
 
-- **Left Column (240 px at $\ge 1024\text{ px}$):** Persistent brand header, navigation menu, and quick profile switcher.
-- **Center Column (Fluid, max 720 px):** The primary view content (Path, Practice, Career, or Mentor).
-- **Right Companion Panel (280–320 px at $\ge 1024\text{ px}$):** Always-visible daily summary card containing:
-  - Weekly goal ring (e.g., 3.5 / 5.0 hours completed this week, with daily equivalent progress).
-  - Current streak counter with freeze shields and freeze status.
-  - Overall career readiness mini-gauge and delta over the last 7 days.
-  - Reviews due today badge (with instant "Review Now" trigger).
+- **Left Column (240 px at $\ge 1024\text{ px}$):** Persistent brand header and exactly 5 navigation items (`Path`, `Practice`, `Career`, `Mentor`, `Profile`). `Sign Out` lives inside `/profile` (Privacy & Account card) rather than cluttering the sidebar.
+- **Center Column (Fluid, max 720 px):** The primary view content (`Path`, `Practice`, `Career`, or `Mentor`).
+- **Right Companion Panel (280–320 px at $\ge 1024\text{ px}$):** Compact top inline stats row (target career %, streak flame, XP bolt — no hearts/lives) plus at most 3 stacked cards:
+  - Weekly study goal card (e.g., 3.5 / 5.0 hours completed this week, daily equivalent pace, and streak freeze shields).
+  - Reviews due today badge (with single `Review Now` trigger).
+  - Overall career readiness mini-gauge and 7-day delta (with `View Gap Analysis` link).
+- **Mobile Condensed Stats Bar ($< 768\text{ px}$):** Displays target career %, streak, XP, and due reviews on `/path`; collapses to a compact chip on other views.
+- **Light & Dark Theme Modes:** Light mode is the default (`:root`), with Dark mode toggled via Tailwind `darkMode: 'class'` (persisted in `localStorage` under `masar-theme` with an inline boot script to prevent flash of unstyled content).
 
 ---
 
@@ -79,7 +80,7 @@ The Path screen represents the curriculum as a vertical, winding river of intera
 +-------------------------------------------------------------------+
 |                                                                   |
 |   =================== UNIT 1: RELATIONAL MODELING =============   |
-|   [Progress: 4/8 Atoms]  [📖 Guidebook]  [⚡ Test Out Checkpoint] |
+|   [Progress: 4/8 Atoms]                          [📖 Guidebook]   |
 |   =============================================================   |
 |                                                                   |
 |                             ( * )  1.1 Tables & Keys (Learned)    |
@@ -110,11 +111,11 @@ To comply with accessibility requirements (WCAG 2.1 SC 1.4.1), node states are *
 | `current` | Play arrow (`▶`) | Animated glowing border, pulsating start bubble | Click launches Lesson Player | "Current atom: {title}. Ready to start." |
 | `available`| Open circle (`○`) | White/light background, high-contrast solid border | Click launches Lesson Player | "Available atom: {title}." |
 | `shaky` | Alert dot (`!`) | Amber badge indicator, warning icon | Click prioritizes in review queue | "Needs review: {title}. Failed in recent session." |
-| `locked` | Padlock (`🔒`) | Muted gray background, subtle outline | Click shows prerequisite tooltip | "Locked atom: {title}. Requires {prerequisites}." |
+| `locked` | Padlock (`🔒`) | Muted gray background, dashed outline | `aria-disabled="true"` (stays focusable for prerequisite tooltip) | "Locked atom: {title}. Requires {prerequisites}." |
 
 ### Path Elements & Special Nodes
 
-1. **Unit Banners:** Header separating curriculum units. Displays Unit Title, description, completed atom count, "Guidebook" button (opens a modal summarizing key syntax and mental models), and "Test Out" button (launches unit checkpoint).
+1. **Unit Banners:** Header separating curriculum units. Displays Unit eyebrow/title and a single `Guidebook` button (opens a modal summarizing key syntax and mental models), keeping the banner uncluttered. Unit checkpoints are launched directly from the hexagonal milestone node at the bottom of the unit.
 2. **Current Atom Sticky Bubble:** A floating, high-visibility "START LESSON" callout pins directly adjacent to the student's active atom. Tapping anywhere on the active node or bubble launches the lesson immediately.
 3. **Unit Checkpoints:** Distinct hexagonal shield nodes located at the terminus of each Unit (evaluating 3–5 atoms with 8 exercises). Passing with $\ge 75\%$ (6/8 correct, per `docs/05-features-mvp.md` §5.2) verifies the unit concepts, grants `verified = true` on corresponding skill bands, unlocks downstream units, and awards +50 XP.
 4. **Stage Capstone Project Nodes:** Distinct diamond-shaped milestone nodes positioned at the terminus of each Stage (Foundations, Core, Advanced, Job-ready). Capstone projects require building portfolio artifacts (e.g., "Build a REST API with Auth"). Submitting an accepted project satisfies stage completion criteria, feeds the internship readiness checklist, and awards +100 XP.
@@ -138,10 +139,10 @@ The Lesson Player is an immersive, distraction-free environment that maximizes f
 |  Which constraint ensures that a foreign key in table `orders`    |
 |  cannot reference a non-existent row in table `customers`?        |
 |                                                                   |
-|  [ 1 ]  UNIQUE constraint                                         |
-|  [ 2 ]  CHECK (customer_id > 0)                                   |
-|  [ 3 ]  FOREIGN KEY REFERENCES customers(id)                     |
-|  [ 4 ]  NOT NULL constraint                                       |
+|  ( )  UNIQUE constraint                                           |
+|  ( )  CHECK (customer_id > 0)                                     |
+|  ( )  FOREIGN KEY REFERENCES customers(id)                        |
+|  ( )  NOT NULL constraint                                         |
 |                                                                   |
 +-------------------------------------------------------------------+
 |  [ Bottom Action Bar: CHECK ANSWER (Enter) ]                      |
@@ -152,7 +153,7 @@ The Lesson Player is an immersive, distraction-free environment that maximizes f
 
 The platform supports 8 canonical structured exercise types (`docs/07-api-contract.md` §9):
 
-1. **Multiple Choice (`multiple_choice`):** Clear question stem, code formatting blocks where applicable, 3–4 distinct options navigated via `Tab` and selected via `Enter` or `Space`. (Direct character key shortcuts `1`–`4` are explicitly omitted to comply with WCAG 2.1 SC 2.1.4 Character Key Shortcuts).
+1. **Multiple Choice (`multiple_choice`):** Clear question stem, code formatting blocks where applicable, 3–4 distinct options navigated via `Tab` and selected via `Enter` or `Space`. (Direct character key shortcuts `1`–`9` are explicitly omitted across all exercise tiles to comply with WCAG 2.1 SC 2.1.4 Character Key Shortcuts).
 2. **Code Blank Fill-In (`fill_blank_tokens`):** Short snippet with token drop target / choices (e.g., `SELECT * FROM users ___ age > 21;` with choice chip `WHERE`). Fully operable via keyboard navigation and focus management.
 3. **True / False Code (`true_false_code`):** Targeted code snippet or statement evaluated as true or false.
 4. **Parsons Problems / Token Reordering (`reorder_tokens`):** 4–6 lines or tokens of jumbled code that the student reorders into syntactically and logically correct sequence. Fully operable via drag-and-drop as well as accessible "Move Up" / "Move Down" buttons or `Alt + ArrowUp / ArrowDown` shortcuts.
@@ -286,7 +287,8 @@ Masar's playful aesthetic is engineered strictly within the bounds of W3C Web Co
 
 ### Contrast and Color Discipline
 
-- **Color Contrast Ratios:** All body text and code snippets maintain a minimum contrast ratio of **4.5:1** against backgrounds; large headers and active UI controls maintain at least **3.0:1** (SC 1.4.3).
+- **Color Contrast Ratios:** All body text and code snippets maintain a minimum contrast ratio of **4.5:1** against backgrounds; large headers, icons, and active UI controls maintain at least **3.0:1** (SC 1.4.3, SC 1.4.11). In the brand Teal ramp, white on `brand-600` (`#0D9488`) is `3.74:1` (UI borders, icons, and active rings only), while white on `brand-700` (`#0F766E`) is `5.47:1` (primary button face) and `brand-800` (`#115E59`) is `7.58:1` (3D bottom lip and hover).
+- **Dark Mode Legibility:** Dark canvas surfaces (`#0F172A`) match the mascot's `#0F172A` outline ink (`1.00:1`). All mascot renders include a translucent circular halo plate (`dark:bg-neutral-200/10` with subtle slate border) in Dark mode so the character remains clearly legible.
 - **Light Success Palette Contrast:** Standard bright gamified greens (`#00FF00`, `#22C55E`) fail contrast tests when paired with white text. Masar specifies high-contrast accessible variants (e.g., Forest Jade `#15803D` on white, or deep slate text `#0F172A` on mint background `#86EFAC`).
 - **No Color-Only Signaling (SC 1.4.1):** Every status, validation state, and difficulty level combines color with text labels, icons, or geometric patterns.
 
@@ -298,7 +300,7 @@ Masar's playful aesthetic is engineered strictly within the bounds of W3C Web Co
 
 ### Keyboard and Screen Reader Support
 
-- **Keyboard Traversal:** The entire Lesson Player is 100% keyboard-navigable without requiring a pointing device. Navigation between options and buttons is handled via `Tab` and `Shift+Tab`; selection and submission use `Enter` or `Space` (character keys `1`–`4` are omitted per WCAG 2.1 SC 2.1.4); `ArrowUp`/`ArrowDown` reorder Parsons puzzle lines and navigate Spot-the-Defect code lines.
+- **Keyboard Traversal:** The entire Lesson Player is 100% keyboard-navigable without requiring a pointing device. Navigation between options and buttons is handled via `Tab` and `Shift+Tab`; selection and submission use `Enter` or `Space` (character keys `1`–`9` are omitted per WCAG 2.1 SC 2.1.4); `Alt+ArrowUp`/`Alt+ArrowDown` reorder Parsons/token lines and `ArrowUp`/`ArrowDown` navigate Spot-the-Defect code lines.
 - **Bilingual & RTL Support:** Masar's layout supports bidirectional rendering. In Arabic mode, navigation and prose flow Right-to-Left (RTL), while code blocks, SQL queries, and terminal commands remain isolated Left-to-Right (LTR) islands.
 - **Accessible Chart Equivalents:** All graphical career gap charts and readiness progress wheels provide direct tabular or textual equivalents for screen reader users.
 
@@ -342,11 +344,15 @@ To support empirical evaluation of Masar's educational effectiveness ([RQ7 & RQ8
 To support frontend implementation in Slice 3 and Slice 4, the following design assets and specifications are assigned to lead designer Yousef Khaled:
 
 1. **Token System (Tailwind CSS):**
-   - **Palette (Locked):** Primary Brand **Teal** (`#0D9488` / `teal-600`), Accent **Blue** (`#2563EB` / `blue-600` for charts, info indicators, and data visualizations), Surface neutrals (Slate `#0F172A` to `#F8FAFC`), and WCAG-compliant semantic state tokens (Success Forest `#15803D`, Error Crimson `#B91C1C` / `error-700`, Warning Amber `#D97706`). *Navy and Gold brand accents are explicitly retired per the locked Design System.*
-   - **Typography (Locked):** **Thmanyah Sans** as the sole primary typeface for all Arabic and English body copy, navigation labels, and headings, ensuring visual and brand unity across both languages. Monospace pairing for code blocks and terminal outputs (JetBrains Mono or Fira Code).
+   - **Palette (Locked, Light & Dark modes):** Primary Brand **Teal** (`brand-600` `#0D9488` for UI/icons/borders only at `3.74:1`, `brand-700` `#0F766E` for white-text primary buttons at `5.47:1`, `brand-800` `#115E59` for tactile 3D lips/hover at `7.58:1`), Accent **Blue** (`#2563EB` / `accent-600` for charts, info indicators, XP, and checkpoint hexagons), Surface neutrals (Slate `#0F172A` to `#F8FAFC`), and WCAG-compliant semantic tokens (Success Forest `#15803D`, Error Crimson `#B91C1C` / `error-700`, Warning Amber `#D97706`). *Navy and Gold brand accents are explicitly retired per the locked Design System.*
+   - **Typography (Locked):** **Thmanyah Sans** as the primary production typeface for Arabic and English UI copy, headings, and labels, with **Cairo** as the CSS/Figma cloud fallback (since `Thmanyah Sans` is self-hosted and unavailable in Figma cloud fonts). Monospace pairing for `dir="ltr"` code blocks and terminal outputs (`JetBrains Mono` or `Fira Code`).
 2. **Component Library:**
-   - `PathNode`: Vector component rendering all 6 state variations with accessible icons and non-color indicators.
-   - `UnitBanner`: Responsive unit milestone card with guidebook trigger and test-out CTA.
+   - `PathNode`: Vector/button component rendering all 6 `AtomDisplayState` values with distinct icons, borders, tactile 3D lips, and ARIA labels (`aria-disabled="true"` on `locked`).
+   - `MilestoneNode`: Inline SVG polygons (never `clip-path`, so strokes stay crisp) for Unit Checkpoint hexagons and Stage Capstone diamonds.
+   - `UnitBanner`: Airy unit header with a single `Guidebook` button and 3D bottom lip.
+   - `TactileTile`: 3D bevel exercise option/pair/token tile with no `1`–`9` shortcut badges (`WCAG 2.1.4`).
+   - `ThemeToggle`: Light/Dark switcher controlling Tailwind `dark` class and `masar-theme` storage key.
+   - `Mascot`: Renders the 5 OD-3 SVGs with a dark-mode translucent circular halo plate.
    - `ExerciseContainer`: Polymorphic container hosting Multiple Choice, Parsons reordering, Blank-Fill, and Spot-the-Defect inputs.
    - `ResultSheet`: Animated, accessible bottom sheet using `success` and `error-700` design tokens.
    - `StreakFlameWidget`: Animated streak counter with freeze shield indicators.
