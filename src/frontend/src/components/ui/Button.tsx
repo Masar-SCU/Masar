@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'destructive';
+  variant?: 'primary' | 'secondary' | 'outline' | 'destructive' | 'success' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -29,19 +29,33 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isDisabled = disabled || isLoading;
 
     const baseStyles =
-      'inline-flex items-center justify-center font-semibold rounded-lg transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+      'inline-flex items-center justify-center font-bold uppercase tracking-wide rounded-xl border-2 transition-all select-none ' +
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ' +
+      'dark:focus-visible:ring-brand-400 dark:focus-visible:ring-offset-neutral-900 ' +
+      'motion-safe:active:translate-y-[2px] motion-reduce:transition-none motion-reduce:transform-none ' +
+      'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:shadow-none disabled:translate-y-0';
 
     const variants = {
-      primary: 'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm',
-      secondary: 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-500/20',
-      outline: 'border border-brand-600 text-brand-700 bg-transparent hover:bg-brand-50 active:bg-brand-100',
-      destructive: 'bg-error-700 text-white hover:bg-error-800 active:bg-error-900 shadow-sm focus-visible:ring-error-700',
+      primary:
+        'bg-brand-700 border-brand-800 text-white shadow-lip-brand hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-brand)]',
+      secondary:
+        'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-neutral hover:bg-brand-100 ' +
+        'dark:bg-brand-900 dark:border-brand-400 dark:text-brand-300 dark:hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-neutral)]',
+      outline:
+        'bg-neutral-surface border-neutral-300 text-brand-700 shadow-lip-neutral hover:bg-neutral-50 ' +
+        'dark:border-neutral-600 dark:text-brand-400 dark:hover:bg-neutral-700 active:shadow-[0_2px_0_var(--masar-lip-neutral)]',
+      destructive:
+        'bg-error-700 border-error-800 text-white shadow-lip-danger hover:bg-error-800 focus-visible:ring-error-700 active:shadow-[0_2px_0_var(--masar-lip-error)]',
+      success:
+        'bg-success-700 border-success-800 text-white shadow-lip-success hover:bg-success-800 focus-visible:ring-success-700 active:shadow-[0_2px_0_var(--masar-lip-success)]',
+      ghost:
+        'bg-neutral-200 border-neutral-300 text-neutral-600 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300 shadow-none hover:bg-neutral-300 dark:hover:bg-neutral-700',
     };
 
     const sizes = {
-      sm: 'text-small px-3 py-1.5 gap-1.5 min-h-[32px]',
-      md: 'text-button px-4 py-2 gap-2 min-h-[40px]',
-      lg: 'text-button px-6 py-2.5 gap-2.5 min-h-[48px]',
+      sm: 'text-small px-3.5 py-1.5 gap-1.5 min-h-[34px]',
+      md: 'text-button px-5 py-2.5 gap-2 min-h-[44px]',
+      lg: 'text-button px-7 py-3 gap-2.5 min-h-[50px]',
     };
 
     return (
@@ -54,7 +68,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-current" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none text-current" aria-hidden="true" />
         ) : (
           leftIcon && <span className="inline-flex shrink-0" aria-hidden="true">{leftIcon}</span>
         )}

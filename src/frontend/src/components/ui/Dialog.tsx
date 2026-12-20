@@ -38,13 +38,9 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4',
-        'border border-neutral-border bg-neutral-surface p-6 shadow-xl rounded-lg duration-200',
-        'data-[state=open]:animate-in data-[state=closed]:animate-out',
-        'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-        'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
-        'data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]',
-        'data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]',
+        'fixed inset-x-0 top-[50%] mx-auto z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 gap-4',
+        'border-2 border-neutral-border bg-neutral-surface p-6 shadow-xl rounded-2xl duration-200',
+        'motion-safe:transition-all motion-reduce:transition-none',
         className
       )}
       {...props}
@@ -53,7 +49,7 @@ export const DialogContent = React.forwardRef<
       {showCloseButton && (
         <DialogPrimitive.Close
           className={cn(
-            'absolute right-4 top-4 rounded-md p-1 text-neutral-500 transition-opacity hover:text-neutral-900',
+            'absolute end-4 top-4 rounded-md p-1 text-neutral-muted transition-opacity hover:text-neutral-text',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2'
           )}
           aria-label="Close"
@@ -71,7 +67,7 @@ export const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)}
+    className={cn('flex flex-col space-y-1.5 text-center sm:text-start', className)}
     {...props}
   />
 );
@@ -83,7 +79,7 @@ export const DialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-2 mt-2',
+      'flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-2',
       className
     )}
     {...props}
@@ -97,7 +93,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-h3 font-semibold text-neutral-900 leading-none tracking-tight', className)}
+    className={cn('text-h3 font-semibold text-neutral-text leading-none tracking-tight', className)}
     {...props}
   />
 ));
@@ -109,7 +105,7 @@ export const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-b2 text-neutral-600', className)}
+    className={cn('text-b2 text-neutral-muted', className)}
     {...props}
   />
 ));

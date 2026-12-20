@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  
+  <path d="M 419 394 Q 427 473 506 481 Q 427 489 419 569 Q 411 489 332 481 Q 411 473 419 394 Z" fill="#D97706" stroke="#D97706" stroke-width="10" stroke-linejoin="round" />
+  <path d="M 1431 273 Q 1437 325 1490 332 Q 1437 338 1431 391 Q 1425 338 1372 332 Q 1425 325 1431 273 Z" fill="#D97706" stroke="#D97706" stroke-width="8" stroke-linejoin="round" />
+  <path d="M 1662 491 Q 1669 552 1730 559 Q 1669 566 1662 629 Q 1655 566 1594 559 Q 1655 552 1662 491 Z" fill="#D97706" stroke="#D97706" stroke-width="9" stroke-linejoin="round" />
+  <path d="M 348 1214 Q 355 1275 417 1282 Q 355 1289 348 1352 Q 341 1289 280 1282 Q 341 1275 348 1214 Z" fill="#D97706" stroke="#D97706" stroke-width="9" stroke-linejoin="round" />
+
+  
+  <path d="M 529.5 1135 C 425 1095 360 1005 342 910 L 428 910 C 442 975 480 1015 529.5 1040 Z" fill="#0D9488" stroke="#0F172A" stroke-width="38" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M 1518.5 1135 C 1623 1095 1688 1005 1706 910 L 1620 910 C 1606 975 1568 1015 1518.5 1040 Z" fill="#0D9488" stroke="#0F172A" stroke-width="38" stroke-linejoin="round" stroke-linecap="round" />
+
+  
+  <path d="M 775 1510 L 775 1600 A 61.5 68 0 0 0 898 1600 L 898 1510 Z" fill="#0D9488" stroke="#0F172A" stroke-width="38" stroke-linejoin="round" />
+  <path d="M 1150 1510 L 1150 1600 A 61.5 68 0 0 0 1273 1600 L 1273 1510 Z" fill="#0D9488" stroke="#0F172A" stroke-width="38" stroke-linejoin="round" />
+
+  
+  <rect x="529.5" y="529.5" width="989" height="989" rx="225" ry="225" fill="#0D9488" stroke="#0F172A" stroke-width="38" />
+
+  
+  <circle cx="347.5" cy="847" r="92" fill="#FFFFFF" stroke="#0F172A" stroke-width="38" />
+  <circle cx="1700.5" cy="847" r="92" fill="#FFFFFF" stroke="#0F172A" stroke-width="38" />
+
+  
+  <path d="M 1024 378 C 955 378 904 431 904 496 C 904 567 985 654 1024 698 C 1063 654 1144 567 1144 496 C 1144 431 1093 378 1024 378 Z" fill="#D97706" stroke="#0F172A" stroke-width="38" stroke-linejoin="round" stroke-linecap="round" />
+
+  
+  <rect x="698.5" y="833.5" width="651" height="380" rx="88" ry="88" fill="#FFFFFF" stroke="#0F172A" stroke-width="38" />
+
+  
+  <path d="M 819 1005 A 48 42 0 0 1 915 1005" fill="none" stroke="#0F172A" stroke-width="30" stroke-linecap="round" />
+  <path d="M 1134 1005 A 48 42 0 0 1 1230 1005" fill="none" stroke="#0F172A" stroke-width="30" stroke-linecap="round" />
+
+  
+  <path d="M 982 1068 Q 1024 1102 1066 1068" fill="none" stroke="#0F172A" stroke-width="29" stroke-linecap="round" />
+</svg>

@@ -51,7 +51,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-label text-neutral-900 font-medium"
+            className="block text-label text-neutral-text font-medium"
           >
             {label}
           </label>
@@ -60,13 +60,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <div className="relative flex items-center">
           {/* Leading Search Icon if type is search */}
           {isSearch && !leftIcon && (
-            <div className="absolute left-3.5 text-neutral-500 pointer-events-none flex items-center">
+            <div className="absolute start-3.5 text-neutral-muted pointer-events-none flex items-center">
               <Search className="h-4 w-4" aria-hidden="true" />
             </div>
           )}
 
           {leftIcon && (
-            <div className="absolute left-3.5 text-neutral-500 pointer-events-none flex items-center">
+            <div className="absolute start-3.5 text-neutral-muted pointer-events-none flex items-center">
               {leftIcon}
             </div>
           )}
@@ -79,30 +79,30 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
             className={cn(
-              'w-full px-4 py-2 text-b2 text-neutral-900 bg-white border rounded-full transition-colors',
-              'placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-offset-1',
-              'disabled:bg-neutral-100 disabled:text-neutral-400 disabled:cursor-not-allowed',
+              'w-full px-4 py-2.5 text-b2 text-neutral-text bg-neutral-surface border-2 rounded-full transition-colors',
+              'placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-neutral-900',
+              'disabled:bg-neutral-100 dark:disabled:bg-neutral-800 disabled:text-neutral-400 disabled:cursor-not-allowed',
               error
-                ? 'border-error-700 text-error-700 focus:border-error-700 focus:ring-error-700/30'
-                : 'border-neutral-border focus:border-brand-700 focus:ring-brand-500/30',
-              (isSearch || leftIcon) && 'pl-10',
-              (isPassword || rightIcon || error) && 'pr-10',
+                ? 'border-error-700 text-error-700 dark:border-error-400 dark:text-error-400 focus:border-error-700 focus:ring-error-700/30'
+                : 'border-neutral-border focus:border-brand-700 dark:focus:border-brand-400 focus:ring-brand-500/30',
+              (isSearch || leftIcon) && 'ps-10',
+              (isPassword || rightIcon || error) && 'pe-10',
               className
             )}
             {...props}
           />
 
-          {/* Right Icon / Password toggle / Error Icon */}
-          <div className="absolute right-3.5 flex items-center gap-1.5">
+          {/* Trailing Icon / Password toggle / Error Icon */}
+          <div className="absolute end-3.5 flex items-center gap-1.5">
             {error && !isPassword && (
-              <AlertCircle className="h-4 w-4 text-error-700" aria-hidden="true" />
+              <AlertCircle className="h-4 w-4 text-error-700 dark:text-error-400" aria-hidden="true" />
             )}
 
             {isPassword && (
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="text-neutral-500 hover:text-neutral-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded p-0.5"
+                className="text-neutral-muted hover:text-neutral-text focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded p-0.5"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? (
@@ -114,18 +114,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
 
             {rightIcon && !isPassword && (
-              <span className="text-neutral-500 flex items-center">{rightIcon}</span>
+              <span className="text-neutral-muted flex items-center">{rightIcon}</span>
             )}
           </div>
         </div>
 
         {error ? (
-          <p id={errorId} role="alert" className="flex items-center gap-1 text-caption text-error-700 font-medium">
+          <p id={errorId} role="alert" className="flex items-center gap-1 text-caption text-error-700 dark:text-error-400 font-medium">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-caption text-neutral-500">
+          <p id={helperId} className="text-caption text-neutral-muted">
             {helperText}
           </p>
         ) : null}

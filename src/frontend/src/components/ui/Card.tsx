@@ -13,17 +13,17 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'relative rounded-lg bg-neutral-surface text-neutral-text border transition-all duration-200',
+          'relative rounded-xl bg-neutral-surface text-neutral-text border-2 transition-colors motion-reduce:transition-none',
           isSelected
-            ? 'border-2 border-brand-600 shadow-sm'
-            : 'border-neutral-border shadow-none hover:border-neutral-300',
+            ? 'border-brand-600 dark:border-brand-400 shadow-lip-neutral'
+            : 'border-neutral-border hover:border-neutral-300 dark:hover:border-neutral-600',
           className
         )}
         {...props}
       >
         {isSelected && (
-          <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-caption font-semibold">
-            <CheckCircle2 className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+          <div className="absolute top-3.5 end-3.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900 border border-brand-200 dark:border-brand-600 text-brand-700 dark:text-brand-300 text-caption font-semibold">
+            <CheckCircle2 className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
             <span>{selectedLabel}</span>
           </div>
         )}
@@ -44,14 +44,14 @@ CardHeader.displayName = 'CardHeader';
 
 export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn('text-h3 font-semibold text-neutral-900 leading-tight', className)} {...props} />
+    <h3 ref={ref} className={cn('text-h3 font-semibold text-neutral-text leading-tight', className)} {...props} />
   )
 );
 CardTitle.displayName = 'CardTitle';
 
 export const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn('text-b2 text-neutral-600', className)} {...props} />
+    <p ref={ref} className={cn('text-b2 text-neutral-muted', className)} {...props} />
   )
 );
 CardDescription.displayName = 'CardDescription';
