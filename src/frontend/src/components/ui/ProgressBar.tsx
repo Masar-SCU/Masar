@@ -23,7 +23,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   className,
 }) => {
   const safeMax = max > 0 ? max : 100;
-  const pct = Math.max(0, Math.min(100, (value / safeMax) * 100));
+  const clampedValue = Math.max(0, Math.min(safeMax, value));
+  const pct = (clampedValue / safeMax) * 100;
 
   return (
     <div
@@ -31,7 +32,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={safeMax}
-      aria-valuenow={Math.round(value)}
+      aria-valuenow={Math.round(clampedValue)}
       className={cn(
         'relative h-[18px] w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800',
         className
