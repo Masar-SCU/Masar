@@ -160,3 +160,51 @@ body {
   background-color: var(--masar-bg-canvas);
   color: var(--masar-text-primary);
 }
+
+.profile-page--dark {
+  background-color: #0f172a;
+}
+
+.profile-page--dark h1,
+.profile-page--dark .profile-panel h2,
+.profile-page--dark .profile-panel .text-neutral-900 {
+  color: #f8fafc;
+}
+
+.profile-page--dark .profile-panel {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+.profile-page--dark .profile-panel .text-neutral-600,
+.profile-page--dark .profile-panel .text-neutral-700 {
+  color: #cbd5e1;
+}
+
+.profile-page--dark .profile-stat-strip {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+.profile-page--dark .profile-panel input:not([type='checkbox']) {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.profile-page--dark .profile-panel [role='listbox'] {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+.profile-page--dark .profile-panel [role='option'] {
+  color: #cbd5e1;
+}
+
+.profile-page--dark .profile-panel [role='option']:hover {
+  background-color: #334155;
+}
+
+.profile-page--dark .profile-panel button[aria-pressed='false'] {
+  background-color: #1e293b;
+  color: #cbd5e1;
+}

@@ -32,13 +32,13 @@ export const AppLayout: React.FC = () => {
 
   const navItems = [
     { name: 'Path', path: '/path', icon: Map },
-    { name: 'My Profile', path: '/profile', icon: User },
-    { name: 'Gap Analysis', path: '/gap-analysis', icon: Target },
-    { name: 'AI Mentor', path: '/mentor', icon: Bot },
+    { name: 'Career', path: '/gap-analysis', icon: Target },
+    { name: 'Mentor', path: '/mentor', icon: Bot },
+    { name: 'Profile', path: '/profile', icon: User },
   ];
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-neutral-background">
 
       {/* Mobile Overlay */}
       {sidebarOpen && (
@@ -48,15 +48,30 @@ export const AppLayout: React.FC = () => {
         />
       )}
 
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 md:hidden">
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="rounded p-1 text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          aria-label="Open navigation"
+        >
+          <Menu size={22} />
+        </button>
+        <span className="font-bold text-brand-700">masar</span>
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+          OT
+        </div>
+      </header>
+
       {/* Sidebar */}
       <aside
         className={`
           fixed md:static
           inset-y-0 left-0
           z-50
-          w-64
+          w-20 lg:w-[180px]
           bg-white
-          border-r border-slate-200
+          border-r border-neutral-200
           flex flex-col
           transform transition-transform duration-300
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
@@ -64,32 +79,25 @@ export const AppLayout: React.FC = () => {
       >
 
         {/* Logo */}
-        <div className="p-6 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-8 h-8 shrink-0 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-lg">
+        <div className="flex min-h-16 items-center justify-center gap-2 px-2 lg:justify-start lg:px-5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
             M
           </div>
-
-          <div>
-            <h1 className="font-bold text-slate-800 text-lg leading-tight">
-              Masar
-            </h1>
-
-            <p className="text-xs text-slate-500 font-medium">
-              Career Guidance
-            </p>
-          </div>
+          <h1 className="hidden font-bold text-brand-700 lg:block">masar</h1>
 
           {/* Close button - Mobile only */}
           <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
-            className="ml-auto md:hidden text-slate-500 hover:text-slate-800"
+            className="absolute right-2 top-5 text-neutral-500 hover:text-neutral-800 md:hidden"
+            aria-label="Close navigation"
           >
             <X size={22} />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 space-y-2 px-2 py-4 lg:space-y-1 lg:px-3" aria-label="Main navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -99,14 +107,14 @@ export const AppLayout: React.FC = () => {
                 to={item.path}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  `flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-bold uppercase transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs ${
                     isActive
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'border-brand-600 bg-brand-50 text-brand-700'
+                      : 'border-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
                   }`
                 }
               >
-                <Icon size={18} />
+                <Icon size={18} aria-hidden="true" />
                 {item.name}
               </NavLink>
             );
@@ -114,10 +122,11 @@ export const AppLayout: React.FC = () => {
         </nav>
 
         {/* Logout */}
-        <div className="p-4 border-t border-slate-100">
+        <div className="border-t border-neutral-100 p-2 lg:p-3">
           <button
+            type="button"
             onClick={handleLogout}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+            className="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-bold uppercase text-error-700 transition-colors hover:bg-error-bg lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs"
           >
             <LogOut size={18} />
             Sign Out
@@ -126,46 +135,8 @@ export const AppLayout: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-
-        {/* Top Navbar */}
-        <header className="h-16 shrink-0 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-8 flex items-center justify-between gap-4">
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="md:hidden shrink-0 text-slate-600 hover:text-slate-900"
-          >
-            <Menu size={24} />
-          </button>
-
-          {/* University */}
-          <div className="flex-1 min-w-0">
-            <p className="hidden sm:block text-sm text-slate-500 whitespace-nowrap">
-                Suez Canal University — Faculty of Computers & Informatics
-            </p>
-
-            <p className="block sm:hidden text-xs text-slate-500 whitespace-nowrap">
-                Suez Canal University
-            </p>
-         </div>
-          {/* User */}
-          <div className="shrink-0 flex items-center gap-2 sm:gap-3">
-            <span className="hidden sm:block text-sm font-medium text-slate-700 whitespace-nowrap">
-              Omar Tarek
-            </span>
-
-            <div className="w-8 h-8 shrink-0 rounded-full bg-brand-100 text-brand-700 font-semibold flex items-center justify-center text-xs">
-              OT
-            </div>
-          </div>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 md:p-8">
-          <Outlet />
-        </main>
-
+      <div className="min-w-0 flex-1 overflow-y-auto pt-14 md:pt-0">
+        <Outlet context={{ onLogout: handleLogout }} />
       </div>
     </div>
   );
