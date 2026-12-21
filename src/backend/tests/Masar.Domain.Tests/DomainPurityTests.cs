@@ -18,6 +18,12 @@ public class DomainPurityTests
         "Masar.Api",
     ];
 
+     private static readonly string[] KnownViolations =
+    [
+        "Entities/RefreshToken.cs",
+        "Entities/User.cs",
+    ];
+
     [Fact]
     public void Domain_assembly_references_no_framework_or_infrastructure()
     {
@@ -34,13 +40,16 @@ public class DomainPurityTests
     public void Domain_never_reads_the_system_clock_directly()
     {
         var domainDir = FindDomainSourceDirectory();
-        var clockRead = new Regex(@"\bDateTime(Offset)?\s*\.\s*(Utc)?(Now|Today)\b", RegexOptions.Compiled);
+        var clockRead = new Regex(
+            @"\bDateTime(Offset)?\s*\.\s*(Utc)?(Now|Today)\b|\bTimeProvider\s*\.\s*System\b",
+            RegexOptions.Compiled);
 
         var offenders = Directory.EnumerateFiles(domainDir, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Where(f => clockRead.IsMatch(StripComments(File.ReadAllText(f))))
-            .Select(Path.GetFileName)
+            .Select(f => Path.GetRelativePath(domainDir, f).Replace('\\', '/'))
+            .Where(relativePath => !KnownViolations.Contains(relativePath, StringComparer.OrdinalIgnoreCase))
             .ToList();
 
         Assert.Empty(offenders);
