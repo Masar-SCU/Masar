@@ -58,6 +58,21 @@ public class LocalTimeTests
     }
 
     [Fact]
+    public void Right_after_spring_forward_Cairo_is_already_UTC_plus_3()
+    {
+        // 21:00 UTC = 00:00 on the next day at UTC+3 (would still be 23:00 the same day at UTC+2).
+        Assert.Equal(new DateOnly(2027, 5, 1), LocalTime.ToLocalDate(Utc(2027, 4, 30, 21, 0)));
+        Assert.Equal(new DateOnly(2026, 4, 25), LocalTime.ToLocalDate(Utc(2026, 4, 24, 21, 0)));
+    }
+
+    [Fact]
+    public void Right_before_fall_back_Cairo_is_still_UTC_plus_3()
+    {
+        // 21:30 UTC = 00:30 on 28 Oct at UTC+3 (would be 23:30 on 27 Oct at UTC+2).
+        Assert.Equal(new DateOnly(2027, 10, 28), LocalTime.ToLocalDate(Utc(2027, 10, 27, 21, 30)));
+    }
+
+    [Fact]
     public void FakeClock_drives_LocalToday_deterministically()
     {
         var clock = new FakeClock(Utc(2027, 4, 29, 21, 30));
