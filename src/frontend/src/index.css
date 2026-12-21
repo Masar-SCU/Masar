@@ -53,6 +53,7 @@
 
   --masar-border-default: #E2E8F0;
   --masar-border-strong: #CBD5E1;
+  --masar-border-control: #64748B;
   --masar-border-active-nav: #0D9488;
 
   --masar-lip-neutral: #CBD5E1;
@@ -63,7 +64,7 @@
 
   --masar-text-primary: #0F172A;
   --masar-text-secondary: #475569;
-  --masar-text-muted: #64748B;
+  --masar-text-muted: #475569;
   --masar-text-on-solid: #FFFFFF;
   --masar-text-brand: #0F766E;
   --masar-text-accent: #2563EB;
@@ -73,7 +74,9 @@
 
   --masar-brand-ui: #0D9488;
   --masar-brand-fill: #0F766E;
-  --masar-brand-ring: #0D9488;
+  --masar-brand-fill-outline: #0F766E;
+  --masar-brand-ring: #0F766E;
+  --masar-mascot-halo: #FFFFFF;
 
   --masar-node-learned-bg: #0F766E;
   --masar-node-learned-border: #115E59;
@@ -106,6 +109,7 @@
 
   --masar-border-default: #334155;
   --masar-border-strong: #475569;
+  --masar-border-control: #94A3B8;
   --masar-border-active-nav: #2DD4BF;
 
   --masar-lip-neutral: #020617;
@@ -126,7 +130,9 @@
 
   --masar-brand-ui: #2DD4BF;
   --masar-brand-fill: #0F766E;
+  --masar-brand-fill-outline: #2DD4BF;
   --masar-brand-ring: #2DD4BF;
+  --masar-mascot-halo: #E2E8F0;
 
   --masar-node-learned-bg: #0F766E;
   --masar-node-learned-border: #14B8A6;
@@ -144,7 +150,7 @@
   --masar-node-shaky-border: #FBBF24;
   --masar-node-shaky-ink: #FCD34D;
   --masar-node-locked-bg: #1E293B;
-  --masar-node-locked-border: #475569;
+  --masar-node-locked-border: #64748B;
   --masar-node-locked-ink: #94A3B8;
 }
 

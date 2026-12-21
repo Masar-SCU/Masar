@@ -30,14 +30,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const baseStyles =
       'inline-flex items-center justify-center font-bold uppercase tracking-wide rounded-xl border-2 transition-all select-none ' +
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ' +
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--masar-brand-ring)] focus-visible:ring-offset-2 ' +
       'dark:focus-visible:ring-brand-400 dark:focus-visible:ring-offset-neutral-900 ' +
       'motion-safe:active:translate-y-[2px] motion-reduce:transition-none motion-reduce:transform-none ' +
       'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:shadow-none disabled:translate-y-0';
 
     const variants = {
       primary:
-        'bg-brand-700 border-brand-800 text-white shadow-lip-brand hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-brand)]',
+        'bg-brand-700 border-[var(--masar-brand-fill-outline)] text-white shadow-lip-brand hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-brand)]',
       secondary:
         'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-neutral hover:bg-brand-100 ' +
         'dark:bg-brand-900 dark:border-brand-400 dark:text-brand-300 dark:hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-neutral)]',

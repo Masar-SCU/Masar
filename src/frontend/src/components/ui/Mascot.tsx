@@ -30,8 +30,8 @@ export interface MascotProps {
 }
 
 /**
- * Renders the OD-3 original Masar mascot with a translucent halo plate in Dark mode
- * so its #0F172A outline stays legible against #0F172A dark canvas surfaces.
+ * Renders the OD-3 original Masar mascot with a solid #E2E8F0 halo plate in Dark mode
+ * so its #0F172A outline stays legible (14.48:1) against dark canvas surfaces.
  */
 export const Mascot: React.FC<MascotProps> = ({
   pose,
@@ -62,7 +62,7 @@ export const Mascot: React.FC<MascotProps> = ({
     <span
       className={cn(
         'inline-flex items-center justify-center rounded-full p-3',
-        'dark:bg-neutral-200/10 dark:border-2 dark:border-neutral-700',
+        'dark:bg-[var(--masar-mascot-halo)] dark:border-2 dark:border-neutral-300',
         className
       )}
     >
