@@ -46,8 +46,13 @@ public class DomainPurityTests
         Assert.Empty(offenders);
     }
 
+    // Strings and char literals are removed too, so a "https://" in a string is not mistaken for a comment.
     private static string StripComments(string source)
-        => Regex.Replace(source, @"//.*?$|/\*.*?\*/", "", RegexOptions.Multiline | RegexOptions.Singleline);
+        => Regex.Replace(
+            source,
+            @"@""(?:""""|[^""])*""|""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])+'|//[^\n]*|/\*.*?\*/",
+            "",
+            RegexOptions.Singleline);
 
     private static string FindDomainSourceDirectory()
     {
