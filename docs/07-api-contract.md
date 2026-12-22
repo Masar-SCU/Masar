@@ -334,7 +334,7 @@ For published units, look up the unit slug in `/content/v{contentVersion}/manife
 |---|---|---|---|---|
 | GET | `/api/game/summary` | — | `200` `GameSummaryResponse` | Total XP, streak, freezes, `hoursPerWeek`, `dailyGoalMinutes`, `minutesCompletedThisWeek`, `examPause` |
 | PUT | `/api/game/weekly-goal` | `{ hoursPerWeek: 1..20 }` | `200` `WeeklyGoalResponse` | Presets `2, 3, 5, 10`; updates derived `dailyGoalMinutes` |
-| POST | `/api/game/exam-pause` | `{ until: "YYYY-MM-DD" }` | `200` `ExamPauseResponse` | Pauses streak during exams (max 2 pauses/year, $\le 3$ weeks each) |
+| POST | `/api/game/exam-pause` | `{ until: "YYYY-MM-DD" }` | `200` `ExamPauseResponse` | Pauses streak during exams (max 2 pauses/year, $\le 14$ consecutive calendar days each) |
 | DELETE | `/api/game/exam-pause` | — | `204` | Cancels active exam pause early |
 | GET | `/api/achievements` | — | `200` `AchievementDto[]` | Unlocked achievements |
 | POST | `/api/content-reports` | `{ atomId?, exerciseId?, reason, text? }` | `201` | Submits student problem report |
