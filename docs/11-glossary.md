@@ -44,7 +44,7 @@ with `skillGap`, `gapValue` and `deficit` meaning the same thing in three files.
 | **Placement** | Adaptive diagnostic probe (wizard Step 3 or taken later) verifying claimed skills up to level 4. | calibration quiz, entrance test |
 | **Review** | Spaced-repetition study session (Leitner boxes 1..5) scheduling previously learned atoms. | flashcards, revision |
 | **Assumed** | Atom treated as known because of placement, test-out, course mapping, or a self-claim. Verified or unverified. | skipped, waived |
-| **Learned / Shaky** | Atom status: lesson passed with first-try accuracy ≥ 60 % (`learned`) or below 60 % (`shaky`). | completed / weak |
+| **Learned / Shaky** | Atom status: lesson passed with first-try accuracy ≥ 80 % (`learned`) or below 80 % (`shaky`). | completed / weak |
 | **Content tier** | Authoring milestone threshold: Tier 1 (≈ 1,000 atoms, W17), Tier 2 (≈ 2,200 atoms, W23), Tier 3 (≈ 4,050 atoms, W28). | release phase, content drop |
 | **Published atom** | Atom that has passed automated CI checks and human review; visible to students. | live atom, active atom |
 | **Roadmap** | *Superseded / Retired.* See **Atomic Roadmap**. | — |

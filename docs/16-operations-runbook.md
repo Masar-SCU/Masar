@@ -161,10 +161,12 @@ docker compose up -d --no-deps --no-build --wait api &&
 
 ### Staging
 
-Use only the staging instance of `masar-api`. Leave production settings
-unchanged. Record whether `MASAR_DEMO_MODE` is absent or set to `false`.
-Set it to `true` and wait for the new revision to serve traffic. Confirm
-that `GET /api/meta` returns `demoMode` set to `true`.
+`rg-masar-de` currently hosts a single `masar-api` instance (no separate
+staging and production apps). If a separate production instance is added
+later, apply this toggle only on staging. Record whether `MASAR_DEMO_MODE`
+is absent or set to `false`. Set it to `true` and wait for the new
+revision to serve traffic. Confirm that `GET /api/meta` returns `demoMode`
+set to `true`.
 
 `deploy-azure.yml` updates `masar-api` with `--set-env-vars` without
 specifying `MASAR_DEMO_MODE`, so a manual `MASAR_DEMO_MODE=true` persists

@@ -8,6 +8,17 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 
 ---
 
+## UX Review Spec Conflicts Resolved (2026-12-22)
+
+Resolves the 3 doc contradictions flagged during `#108` sign-off:
+
+1. **Weekly goal presets (`docs/13-learning-experience.md`):** Aligned onboarding Step 5 presets to `2, 3, 5, 10` hrs/week (matching `ADR-0009`, `docs/02`, `docs/05`, and `docs/07`).
+2. **`learned` / `shaky` threshold (`docs/11-glossary.md`):** Updated from `60%` to `80%` (matching `ADR-0010`, `docs/02`, and `docs/05`).
+3. **Exam-week pause limit (`docs/07-api-contract.md`):** Aligned `POST /api/game/exam-pause` from `≤ 3 weeks` to `≤ 14` consecutive calendar days (matching `docs/02`, `docs/05`, and `docs/13`).
+4. **Mascot dark-mode halo (`docs/13-learning-experience.md` §7):** Aligned to the solid `#E2E8F0` plate (`dark:bg-neutral-200`, `14.48:1`) shipped in PR `#115` (`6a000973`).
+
+---
+
 ## Learning Experience & WCAG 2.1.4 Spec Alignment (2026-12-20)
 
 Aligns `docs/02-requirements.md`, `docs/13-learning-experience.md`, and `src/frontend/AGENTS.md` with the redesigned Figma baseline (`bZR0ottiWZt555CPIq8by3`) and `#76` UI implementation:
