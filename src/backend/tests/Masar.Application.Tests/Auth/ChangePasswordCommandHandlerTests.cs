@@ -19,7 +19,7 @@ public class ChangePasswordCommandHandlerTests
 
     public ChangePasswordCommandHandlerTests()
     {
-        _user = User.Register("a@b.com", "old-hash", "v", DateTimeOffset.UtcNow.AddDays(1));
+        _user = User.Register("a@b.com", "old-hash", "v", TestClock.Now.AddDays(1), TestClock.Now);
         _users.GetByIdAsync(_user.Id, Arg.Any<CancellationToken>()).Returns(_user);
         _hasher.Verify("current", "old-hash").Returns(true);
         _hasher.Hash("brand-new-pass").Returns("new-hash");
@@ -27,21 +27,21 @@ public class ChangePasswordCommandHandlerTests
         _tokens.HashRefreshToken("fresh-raw").Returns("fresh-hash");
         _tokens.RefreshTokenLifetime.Returns(TimeSpan.FromDays(7));
 
-        _handler = new ChangePasswordCommandHandler(_users, _hasher, _tokens);
+        _handler = new ChangePasswordCommandHandler(_users, _hasher, _tokens, TestClock.At(TestClock.Now));
     }
 
     [Fact]
     public async Task Handle_WithCorrectPassword_RevokesOldSessionsAndIssuesFreshOne()
     {
-        var oldSession = _user.IssueRefreshToken("old-session", TimeSpan.FromDays(7));
+        var oldSession = _user.IssueRefreshToken("old-session", TimeSpan.FromDays(7), TestClock.Now);
 
         var result = await _handler.Handle(
             new ChangePasswordCommand(_user.Id, "current", "brand-new-pass"), CancellationToken.None);
 
         result.RefreshToken.Should().Be("fresh-raw");
         _user.PasswordHash.Should().Be("new-hash");
-        oldSession.IsActive.Should().BeFalse();
-        _user.RefreshTokens.Should().ContainSingle(t => t.IsActive && t.TokenHash == "fresh-hash");
+        oldSession.IsActive(TestClock.Now).Should().BeFalse();
+        _user.RefreshTokens.Should().ContainSingle(t => t.IsActive(TestClock.Now) && t.TokenHash == "fresh-hash");
         _users.Received(1).TrackNewRefreshToken(Arg.Is<RefreshToken>(t => t.TokenHash == "fresh-hash"));
         await _users.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -60,7 +60,7 @@ public class ChangePasswordCommandHandlerTests
     [Fact]
     public async Task Handle_ForAccountPendingDeletion_ThrowsUnauthenticated()
     {
-        _user.ScheduleDeletion();
+        _user.ScheduleDeletion(TestClock.Now);
 
         var act = () => _handler.Handle(
             new ChangePasswordCommand(_user.Id, "current", "brand-new-pass"), CancellationToken.None);

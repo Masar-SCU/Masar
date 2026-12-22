@@ -10,13 +10,13 @@ public class UserTests
     private static readonly DateTimeOffset Now = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
 
     private static User NewUser(string verificationHash = "verify-hash") =>
-        User.Register("a@b.com", "hash", verificationHash, Now.AddHours(24));
+        User.Register("a@b.com", "hash", verificationHash, Now.AddHours(24), Now);
 
     [Fact]
     public void Register_NormalizesEmailAndSetsDefaults()
     {
         var expiresAt = Now.AddHours(24);
-        var user = User.Register("  Student@Example.com  ", "hashed-pw", "verify-hash", expiresAt);
+        var user = User.Register("  Student@Example.com  ", "hashed-pw", "verify-hash", expiresAt, Now);
 
         user.Email.Should().Be("student@example.com");
         user.PasswordHash.Should().Be("hashed-pw");
@@ -101,7 +101,7 @@ public class UserTests
     public void ResetPassword_WithValidToken_ChangesPasswordAndRevokesSessions()
     {
         var user = NewUser();
-        var session = user.IssueRefreshToken("refresh-hash", TimeSpan.FromDays(7));
+        var session = user.IssueRefreshToken("refresh-hash", TimeSpan.FromDays(7), Now);
         user.IssuePasswordReset("reset-hash", Now.AddHours(1));
 
         var result = user.ResetPassword("reset-hash", "new-password-hash", Now);
@@ -110,7 +110,7 @@ public class UserTests
         user.PasswordHash.Should().Be("new-password-hash");
         user.PasswordResetTokenHash.Should().BeNull();
         user.PasswordResetExpiresAt.Should().BeNull();
-        session.IsActive.Should().BeFalse();
+        session.IsActive(Now).Should().BeFalse();
     }
 
     [Fact]
@@ -142,14 +142,14 @@ public class UserTests
     public void ChangePassword_RevokesSessionsAndPendingResetToken()
     {
         var user = NewUser();
-        var session = user.IssueRefreshToken("refresh-hash", TimeSpan.FromDays(7));
+        var session = user.IssueRefreshToken("refresh-hash", TimeSpan.FromDays(7), Now);
         user.IssuePasswordReset("reset-hash", Now.AddHours(1));
 
-        user.ChangePassword("new-password-hash");
+        user.ChangePassword("new-password-hash", Now);
 
         user.PasswordHash.Should().Be("new-password-hash");
         user.PasswordResetTokenHash.Should().BeNull();
-        session.IsActive.Should().BeFalse();
+        session.IsActive(Now).Should().BeFalse();
     }
 
     [Fact]
@@ -157,10 +157,10 @@ public class UserTests
     {
         var user = NewUser();
 
-        var refreshToken = user.IssueRefreshToken("hash-of-token", TimeSpan.FromDays(14));
+        var refreshToken = user.IssueRefreshToken("hash-of-token", TimeSpan.FromDays(14), Now);
 
         user.RefreshTokens.Should().ContainSingle().Which.Should().BeSameAs(refreshToken);
-        refreshToken.IsActive.Should().BeTrue();
+        refreshToken.IsActive(Now).Should().BeTrue();
         refreshToken.UserId.Should().Be(user.Id);
     }
 
@@ -169,9 +169,9 @@ public class UserTests
     {
         var user = NewUser();
 
-        user.ScheduleDeletion();
+        user.ScheduleDeletion(Now);
         var firstTimestamp = user.DeletionScheduledAt;
-        user.ScheduleDeletion(); // calling again must not move the timestamp
+        user.ScheduleDeletion(Now.AddHours(1)); // calling again must not move the timestamp
 
         user.IsDeletionScheduled.Should().BeTrue();
         user.DeletionScheduledAt.Should().Be(firstTimestamp);

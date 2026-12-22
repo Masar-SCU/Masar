@@ -24,7 +24,7 @@ public class ResendVerificationCommandHandlerTests
     [Fact]
     public async Task Handle_ForPendingUser_ReplacesTokenAndSendsEmail()
     {
-        var user = User.Register("a@b.com", "hash", "old-hash", TestClock.Now.AddHours(1));
+        var user = User.Register("a@b.com", "hash", "old-hash", TestClock.Now.AddHours(1), TestClock.Now);
         _users.GetByEmailAsync("a@b.com", Arg.Any<CancellationToken>()).Returns(user);
 
         await _handler.Handle(new ResendVerificationCommand(" A@B.com "), CancellationToken.None);
@@ -48,7 +48,7 @@ public class ResendVerificationCommandHandlerTests
     [Fact]
     public async Task Handle_ForConfirmedUser_SendsNothing()
     {
-        var user = User.Register("a@b.com", "hash", "old-hash", TestClock.Now.AddHours(1));
+        var user = User.Register("a@b.com", "hash", "old-hash", TestClock.Now.AddHours(1), TestClock.Now);
         user.ConfirmEmail("old-hash", TestClock.Now);
         _users.GetByEmailAsync("a@b.com", Arg.Any<CancellationToken>()).Returns(user);
 

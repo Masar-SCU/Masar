@@ -109,8 +109,9 @@ public class LocalTimeTests
     [Fact]
     public void SystemClock_defaults_to_the_real_system_time()
     {
+        IClock clock = new SystemClock(TimeProvider.System);
         var before = DateTimeOffset.UtcNow;
-        var read = new SystemClock().UtcNow;
+        var read = clock.UtcNow;
         var after = DateTimeOffset.UtcNow;
 
         Assert.True(read >= before && read <= after, "SystemClock did not return the current time");

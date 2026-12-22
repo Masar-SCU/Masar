@@ -24,16 +24,19 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
+    private readonly TimeProvider _clock;
 
     public LoginCommandHandler(
         IUserRepository users,
         IPasswordHasher passwordHasher,
-        ITokenService tokenService
+        ITokenService tokenService,
+        TimeProvider clock
     )
     {
         _users = users;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
+        _clock = clock;
     }
 
     public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken ct)
@@ -63,9 +66,11 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
         var rawRefreshToken = _tokenService.GenerateRefreshTokenValue();
         var refreshTokenHash = _tokenService.HashRefreshToken(rawRefreshToken);
 
+        var now = _clock.GetUtcNow();
         var refreshToken = user.IssueRefreshToken(
             refreshTokenHash,
-            _tokenService.RefreshTokenLifetime
+            _tokenService.RefreshTokenLifetime,
+            now
         );
 
         _users.TrackNewRefreshToken(refreshToken);

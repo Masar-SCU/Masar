@@ -63,7 +63,7 @@ public class RegisterCommandHandlerTests
     [Fact]
     public async Task Handle_WithExistingEmail_ThrowsConflictAndSendsNoEmail()
     {
-        var existing = User.Register("taken@example.com", "hash", "token", DateTimeOffset.UtcNow.AddDays(1));
+        var existing = User.Register("taken@example.com", "hash", "token", TestClock.Now.AddDays(1), TestClock.Now);
         _users.GetByEmailAsync("taken@example.com", Arg.Any<CancellationToken>())
             .Returns(existing);
 

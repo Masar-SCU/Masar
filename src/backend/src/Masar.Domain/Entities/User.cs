@@ -30,7 +30,8 @@ public class User
         string email,
         string passwordHash,
         string verificationTokenHash,
-        DateTimeOffset verificationExpiresAt)
+        DateTimeOffset verificationExpiresAt,
+        DateTimeOffset now)
     {
         return new User
         {
@@ -39,7 +40,7 @@ public class User
             PasswordHash = passwordHash,
             EmailConfirmed = false,
             Role = UserRole.Student,
-            CreatedAt = DateTimeOffset.UtcNow,
+            CreatedAt = now,
             EmailVerificationTokenHash = verificationTokenHash,
             EmailVerificationExpiresAt = verificationExpiresAt
         };
@@ -105,7 +106,7 @@ public class User
         PasswordHash = newPasswordHash;
         PasswordResetTokenHash = null;
         PasswordResetExpiresAt = null;
-        RevokeAllRefreshTokens();
+        RevokeAllRefreshTokens(now);
         return true;
     }
 
@@ -113,33 +114,33 @@ public class User
     /// Authenticated password change. Revokes every existing session and
     /// clears any pending reset token, which the old password may have leaked.
     /// </summary>
-    public void ChangePassword(string newPasswordHash)
+    public void ChangePassword(string newPasswordHash, DateTimeOffset now)
     {
         PasswordHash = newPasswordHash;
         PasswordResetTokenHash = null;
         PasswordResetExpiresAt = null;
-        RevokeAllRefreshTokens();
+        RevokeAllRefreshTokens(now);
     }
 
-    public RefreshToken IssueRefreshToken(string tokenHash, TimeSpan lifetime)
+    public RefreshToken IssueRefreshToken(string tokenHash, TimeSpan lifetime, DateTimeOffset now)
     {
-        var token = RefreshToken.Create(Id, tokenHash, lifetime);
+        var token = RefreshToken.Create(Id, tokenHash, lifetime, now);
         _refreshTokens.Add(token);
         return token;
     }
 
-    public void RevokeAllRefreshTokens()
+    public void RevokeAllRefreshTokens(DateTimeOffset now)
     {
         foreach (var token in _refreshTokens)
         {
-            token.Revoke();
+            token.Revoke(now);
         }
     }
 
     public bool IsDeletionScheduled => DeletionScheduledAt is not null;
 
-    public void ScheduleDeletion()
+    public void ScheduleDeletion(DateTimeOffset now)
     {
-        DeletionScheduledAt ??= DateTimeOffset.UtcNow;
+        DeletionScheduledAt ??= now;
     }
 }

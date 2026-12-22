@@ -6,32 +6,34 @@ namespace Masar.Domain.Tests.Entities;
 
 public class RefreshTokenTests
 {
+    private static readonly DateTimeOffset Now = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+
     [Fact]
     public void Create_ProducesAnActiveTokenWithinItsLifetime()
     {
-        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromDays(14));
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromDays(14), Now);
 
-        token.IsActive.Should().BeTrue();
-        token.ExpiresAt.Should().BeAfter(DateTimeOffset.UtcNow);
+        token.IsActive(Now).Should().BeTrue();
+        token.ExpiresAt.Should().BeAfter(Now);
         token.RevokedAt.Should().BeNull();
     }
 
     [Fact]
     public void IsActive_FalseOncePastExpiry()
     {
-        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromSeconds(-1));
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromSeconds(-1), Now);
 
-        token.IsActive.Should().BeFalse();
+        token.IsActive(Now).Should().BeFalse();
     }
 
     [Fact]
     public void Revoke_MarksInactiveAndRecordsReplacement()
     {
-        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromDays(14));
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromDays(14), Now);
 
-        token.Revoke("new-hash");
+        token.Revoke(Now, "new-hash");
 
-        token.IsActive.Should().BeFalse();
+        token.IsActive(Now).Should().BeFalse();
         token.RevokedAt.Should().NotBeNull();
         token.ReplacedByTokenHash.Should().Be("new-hash");
     }
@@ -39,11 +41,11 @@ public class RefreshTokenTests
     [Fact]
     public void Revoke_CalledTwice_KeepsTheFirstRevocation()
     {
-        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromDays(14));
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", TimeSpan.FromDays(14), Now);
 
-        token.Revoke("first-replacement");
+        token.Revoke(Now, "first-replacement");
         var revokedAtFirstCall = token.RevokedAt;
-        token.Revoke("second-replacement"); // must be a no-op — rotation happens once
+        token.Revoke(Now.AddSeconds(1), "second-replacement"); // must be a no-op — rotation happens once
 
         token.RevokedAt.Should().Be(revokedAtFirstCall);
         token.ReplacedByTokenHash.Should().Be("first-replacement");

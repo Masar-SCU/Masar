@@ -17,14 +17,14 @@ public class LoginCommandHandlerTests
 
     public LoginCommandHandlerTests()
     {
-        _handler = new LoginCommandHandler(_users, _hasher, _tokens);
+        _handler = new LoginCommandHandler(_users, _hasher, _tokens, TestClock.At(TestClock.Now));
     }
 
     [Fact]
     public async Task Handle_WithValidCredentials_IssuesTokensAndPersistsRefreshToken()
     {
-        var user = User.Register("student@example.com", "stored-hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
-        user.ConfirmEmail("verify-token", DateTimeOffset.UtcNow); // login now requires a confirmed email
+        var user = User.Register("student@example.com", "stored-hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
+        user.ConfirmEmail("verify-token", TestClock.Now); // login now requires a confirmed email
 
         _users.GetByEmailAsync("student@example.com", Arg.Any<CancellationToken>())
             .Returns(user);
@@ -47,7 +47,7 @@ public class LoginCommandHandlerTests
     [Fact]
     public async Task Handle_WithUnconfirmedEmail_ThrowsUnauthenticated()
     {
-        var user = User.Register("student@example.com", "stored-hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
+        var user = User.Register("student@example.com", "stored-hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
         // deliberately not confirmed
 
         _users.GetByEmailAsync("student@example.com", Arg.Any<CancellationToken>())
@@ -77,7 +77,7 @@ public class LoginCommandHandlerTests
     [Fact]
     public async Task Handle_WithWrongPassword_ThrowsTheSameGenericMessageAsUnknownEmail()
     {
-        var user = User.Register("student@example.com", "stored-hash", "verify-token", DateTimeOffset.UtcNow.AddDays(1));
+        var user = User.Register("student@example.com", "stored-hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
         _users.GetByEmailAsync("student@example.com", Arg.Any<CancellationToken>()).Returns(user);
         _hasher.Verify("wrong-password", "stored-hash").Returns(false);
 

@@ -18,12 +18,6 @@ public class DomainPurityTests
         "Masar.Api",
     ];
 
-     private static readonly string[] KnownViolations =
-    [
-        "Entities/RefreshToken.cs",
-        "Entities/User.cs",
-    ];
-
     [Fact]
     public void Domain_assembly_references_no_framework_or_infrastructure()
     {
@@ -49,7 +43,6 @@ public class DomainPurityTests
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Where(f => clockRead.IsMatch(StripComments(File.ReadAllText(f))))
             .Select(f => Path.GetRelativePath(domainDir, f).Replace('\\', '/'))
-            .Where(relativePath => !KnownViolations.Contains(relativePath, StringComparer.OrdinalIgnoreCase))
             .ToList();
 
         Assert.Empty(offenders);
