@@ -42,9 +42,121 @@
   font-display: swap;
 }
 
+:root {
+  --masar-bg-canvas: #F8FAFC;
+  --masar-bg-surface: #FFFFFF;
+  --masar-bg-elevated: #FFFFFF;
+  --masar-bg-subtle: #F1F5F9;
+  --masar-bg-nav-active: #E6F7F5;
+  --masar-bg-banner: #0F766E;
+  --masar-bg-banner-lip: #115E59;
+
+  --masar-border-default: #E2E8F0;
+  --masar-border-strong: #CBD5E1;
+  --masar-border-control: #64748B;
+  --masar-border-active-nav: #0D9488;
+
+  --masar-lip-neutral: #CBD5E1;
+  --masar-lip-brand: #115E59;
+  --masar-lip-accent: #1E40AF;
+  --masar-lip-success: #166534;
+  --masar-lip-error: #991B1B;
+
+  --masar-text-primary: #0F172A;
+  --masar-text-secondary: #475569;
+  --masar-text-muted: #475569;
+  --masar-text-on-solid: #FFFFFF;
+  --masar-text-brand: #0F766E;
+  --masar-text-accent: #2563EB;
+  --masar-text-success: #15803D;
+  --masar-text-warning: #92400E;
+  --masar-text-error: #B91C1C;
+
+  --masar-brand-ui: #0D9488;
+  --masar-brand-fill: #0F766E;
+  --masar-brand-fill-outline: #0F766E;
+  --masar-brand-ring: #0F766E;
+  --masar-mascot-halo: #FFFFFF;
+
+  --masar-node-learned-bg: #0F766E;
+  --masar-node-learned-border: #115E59;
+  --masar-node-learned-ink: #FFFFFF;
+  --masar-node-assumed-bg: #E6F7F5;
+  --masar-node-assumed-border: #0F766E;
+  --masar-node-assumed-ink: #0F766E;
+  --masar-node-current-bg: #0F766E;
+  --masar-node-current-border: #115E59;
+  --masar-node-current-ring: #0D9488;
+  --masar-node-available-bg: #FFFFFF;
+  --masar-node-available-border: #475569;
+  --masar-node-available-ink: #334155;
+  --masar-node-shaky-bg: #FEF3C7;
+  --masar-node-shaky-border: #B45309;
+  --masar-node-shaky-ink: #92400E;
+  --masar-node-locked-bg: #F1F5F9;
+  --masar-node-locked-border: #64748B;
+  --masar-node-locked-ink: #475569;
+}
+
+.dark {
+  --masar-bg-canvas: #0F172A;
+  --masar-bg-surface: #1E293B;
+  --masar-bg-elevated: #334155;
+  --masar-bg-subtle: #1E293B;
+  --masar-bg-nav-active: #134E4A;
+  --masar-bg-banner: #115E59;
+  --masar-bg-banner-lip: #134E4A;
+
+  --masar-border-default: #334155;
+  --masar-border-strong: #475569;
+  --masar-border-control: #94A3B8;
+  --masar-border-active-nav: #2DD4BF;
+
+  --masar-lip-neutral: #020617;
+  --masar-lip-brand: #042F2E;
+  --masar-lip-accent: #1E3A8A;
+  --masar-lip-success: #14532D;
+  --masar-lip-error: #7F1D1D;
+
+  --masar-text-primary: #F8FAFC;
+  --masar-text-secondary: #CBD5E1;
+  --masar-text-muted: #94A3B8;
+  --masar-text-on-solid: #FFFFFF;
+  --masar-text-brand: #2DD4BF;
+  --masar-text-accent: #60A5FA;
+  --masar-text-success: #4ADE80;
+  --masar-text-warning: #FBBF24;
+  --masar-text-error: #F87171;
+
+  --masar-brand-ui: #2DD4BF;
+  --masar-brand-fill: #0F766E;
+  --masar-brand-fill-outline: #2DD4BF;
+  --masar-brand-ring: #2DD4BF;
+  --masar-mascot-halo: #E2E8F0;
+
+  --masar-node-learned-bg: #0F766E;
+  --masar-node-learned-border: #14B8A6;
+  --masar-node-learned-ink: #FFFFFF;
+  --masar-node-assumed-bg: #134E4A;
+  --masar-node-assumed-border: #2DD4BF;
+  --masar-node-assumed-ink: #5EEAD4;
+  --masar-node-current-bg: #0D9488;
+  --masar-node-current-border: #2DD4BF;
+  --masar-node-current-ring: #2DD4BF;
+  --masar-node-available-bg: #1E293B;
+  --masar-node-available-border: #94A3B8;
+  --masar-node-available-ink: #E2E8F0;
+  --masar-node-shaky-bg: #78350F;
+  --masar-node-shaky-border: #FBBF24;
+  --masar-node-shaky-ink: #FCD34D;
+  --masar-node-locked-bg: #1E293B;
+  --masar-node-locked-border: #64748B;
+  --masar-node-locked-ink: #94A3B8;
+}
+
 body {
   margin: 0;
-  font-family: 'Thmanyah Sans', 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  font-family: 'Thmanyah Sans', 'Cairo', system-ui, -apple-system, sans-serif;
+  background-color: var(--masar-bg-canvas);
+  color: var(--masar-text-primary);
 }

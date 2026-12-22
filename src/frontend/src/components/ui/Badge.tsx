@@ -17,27 +17,27 @@ const severityConfig: Record<
   critical: {
     label: 'Critical',
     icon: XCircle,
-    styles: 'bg-severity-critical-bg text-severity-critical-800 border-severity-critical-border/50',
+    styles: 'bg-severity-critical-bg text-severity-critical-800 border-severity-critical-border/60 dark:bg-error-900/60 dark:text-error-300 dark:border-error-400/50',
   },
   moderate: {
     label: 'Moderate',
     icon: AlertTriangle,
-    styles: 'bg-severity-moderate-bg text-severity-moderate-800 border-severity-moderate-border/50',
+    styles: 'bg-severity-moderate-bg text-severity-moderate-800 border-severity-moderate-border/60 dark:bg-warning-900/60 dark:text-warning-300 dark:border-warning-400/50',
   },
   minor: {
     label: 'Minor',
     icon: Circle,
-    styles: 'bg-severity-minor-bg text-severity-minor-800 border-severity-minor-border/50',
+    styles: 'bg-severity-minor-bg text-severity-minor-800 border-severity-minor-border/70 dark:bg-warning-900/40 dark:text-warning-300 dark:border-warning-400/40',
   },
   met: {
     label: 'Met',
     icon: CheckCircle2,
-    styles: 'bg-severity-met-bg text-severity-met-800 border-severity-met-border/50',
+    styles: 'bg-severity-met-bg text-severity-met-800 border-severity-met-border/60 dark:bg-success-900/60 dark:text-success-300 dark:border-success-400/50',
   },
   strength: {
     label: 'Strength',
     icon: Star,
-    styles: 'bg-severity-strength-bg text-severity-strength-800 border-severity-strength-border/50',
+    styles: 'bg-severity-strength-bg text-severity-strength-800 border-severity-strength-border/60 dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-600',
   },
 };
 
@@ -47,12 +47,12 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     const severity = isSeverity ? severityConfig[variant as SeverityLevel] : null;
 
     const baseStyles =
-      'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label font-medium border select-none transition-colors';
+      'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label font-semibold border-[1.5px] select-none transition-colors motion-reduce:transition-none';
 
     const nonSeverityVariants = {
-      brand: 'bg-brand-50 text-brand-700 border-brand-100',
-      neutral: 'bg-neutral-100 text-neutral-700 border-neutral-200',
-      outline: 'bg-transparent text-neutral-700 border-neutral-300',
+      brand: 'bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-900 dark:text-brand-300 dark:border-brand-600',
+      neutral: 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700',
+      outline: 'bg-transparent text-neutral-text border-neutral-300 dark:border-neutral-600',
     };
 
     const variantStyles = severity

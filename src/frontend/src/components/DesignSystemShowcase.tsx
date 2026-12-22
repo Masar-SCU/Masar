@@ -11,225 +11,206 @@ import {
   CardContent,
   CardFooter,
   ConfirmationModal,
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
+  PathNode,
+  MilestoneNode,
+  UnitBanner,
+  ProgressBar,
+  TactileTile,
+  ThemeToggle,
+  Mascot,
+  type MascotPose,
 } from './ui';
-import { Sparkles, Trash2, ArrowRight } from 'lucide-react';
+import type { AtomDisplayState } from '../types/api';
+import { ArrowRight, Sparkles, Trash2 } from 'lucide-react';
+
+const NODE_STATES: AtomDisplayState[] = [
+  'learned',
+  'assumed',
+  'current',
+  'available',
+  'shaky',
+  'locked',
+];
+
+const MASCOT_POSES: MascotPose[] = [
+  'normal',
+  'celebration',
+  'empty-state',
+  'encouragement',
+  'cold-start-loading',
+];
 
 export function DesignSystemShowcase() {
   const [modalOpen, setModalOpen] = React.useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
-  const [isLoading, setIsLoading] = React.useState(false);
 
   return (
-    <div className="space-y-10 max-w-5xl mx-auto pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-h1 text-neutral-900 font-bold">Masar Design System</h1>
-        <p className="text-b1 text-neutral-600 mt-1">
-          Accessible UI components, Figma tokens, and WCAG AA validated states.
-        </p>
+    <div className="mx-auto max-w-5xl space-y-10 pb-12">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-h1 font-bold text-neutral-text">Masar Design System</h1>
+          <p className="mt-1 text-b1 text-neutral-muted">
+            Dev-only preview of Light/Dark tokens, tactile 3D UI, PathNodes, and OD-3 mascot SVGs.
+          </p>
+        </div>
+        <ThemeToggle />
       </div>
 
-      {/* 1. Buttons */}
       <section className="space-y-4">
-        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">1. Buttons</h2>
-        <div className="flex flex-wrap gap-4 items-center">
-          <Button variant="primary">Primary</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="destructive">Destructive</Button>
+        <h2 className="border-b border-neutral-border pb-2 text-h2 font-semibold text-neutral-text">
+          1. Tactile Buttons
+        </h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button variant="primary">Start Lesson</Button>
+          <Button variant="secondary">Review Now</Button>
+          <Button variant="outline">I Already Have an Account</Button>
+          <Button variant="success">Continue</Button>
+          <Button variant="destructive">Delete Account</Button>
+          <Button variant="ghost">Skip</Button>
           <Button variant="primary" isLoading>
             Saving
           </Button>
           <Button variant="primary" disabled>
-            Disabled
+            Check
           </Button>
           <Button variant="primary" rightIcon={<ArrowRight className="h-4 w-4" />}>
-            Next Step
+            Next
           </Button>
-          <Button variant="outline" leftIcon={<Sparkles className="h-4 w-4 text-brand-600" />}>
-            AI Recommendation
+          <Button variant="outline" leftIcon={<Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-400" />}>
+            AI Match
           </Button>
-        </div>
-
-        <div className="flex flex-wrap gap-3 items-center pt-2">
-          <Button size="sm" variant="primary">Small (sm)</Button>
-          <Button size="md" variant="primary">Medium (md)</Button>
-          <Button size="lg" variant="primary">Large (lg)</Button>
         </div>
       </section>
 
-      {/* 2. Severity Badges */}
-      <section className="space-y-4">
-        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">
-          2. Gap Engine Severity Badges (Icon + Word + Color)
+      <section className="space-y-6">
+        <h2 className="border-b border-neutral-border pb-2 text-h2 font-semibold text-neutral-text">
+          2. Atomic Path Nodes, Unit Banner &amp; Milestones
         </h2>
-        <div className="flex flex-wrap gap-3 items-center">
+        <UnitBanner
+          eyebrow="Section 1, Unit 1 · 4/8 Atoms"
+          title="Relational Modeling & SQL Basics"
+          onGuidebook={() => setModalOpen(true)}
+        />
+        <div className="flex flex-wrap items-end gap-8 rounded-2xl border-2 border-neutral-border bg-neutral-surface p-6">
+          {NODE_STATES.map((state) => (
+            <PathNode
+              key={state}
+              state={state}
+              title={`SQL ${state} example`}
+              prerequisites={state === 'locked' ? ['Primary Keys'] : undefined}
+            />
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-8">
+          <MilestoneNode kind="checkpoint" />
+          <MilestoneNode kind="capstone" />
+        </div>
+        <div className="max-w-lg space-y-3">
+          <ProgressBar value={65} tone="brand" label="Weekly study goal progress" />
+          <ProgressBar value={72} tone="warning" label="Lesson player progress" />
+          <ProgressBar value={100} tone="success" label="Completed unit progress" />
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="border-b border-neutral-border pb-2 text-h2 font-semibold text-neutral-text">
+          3. Severity Badges &amp; Lesson Tactile Tiles
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
           <Badge variant="critical">Critical Gap</Badge>
           <Badge variant="moderate">Moderate Gap</Badge>
           <Badge variant="minor">Minor Gap</Badge>
-          <Badge variant="met">Met (Satisfied)</Badge>
+          <Badge variant="met">Met</Badge>
           <Badge variant="strength">Strength</Badge>
-          <Badge variant="brand">Brand Chip</Badge>
-          <Badge variant="neutral">Neutral Tag</Badge>
+          <Badge variant="brand">.NET Track</Badge>
+          <Badge variant="neutral">Tag</Badge>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <TactileTile state="default">FOREIGN KEY</TactileTile>
+          <TactileTile state="selected">PRIMARY KEY</TactileTile>
+          <TactileTile state="correct">REFERENCES</TactileTile>
+          <TactileTile state="incorrect">UNIQUE KEY</TactileTile>
         </div>
       </section>
 
-      {/* 3. Form Inputs */}
       <section className="space-y-4">
-        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">3. Form Inputs</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Input
-            label="Full Name"
-            placeholder="e.g. Ahmed Yousef"
-            helperText="Enter your official university registration name."
-          />
+        <h2 className="border-b border-neutral-border pb-2 text-h2 font-semibold text-neutral-text">
+          4. OD-3 Original Mascot (5 Snapped SVGs)
+        </h2>
+        <div className="flex flex-wrap gap-4">
+          {MASCOT_POSES.map((pose) => (
+            <div
+              key={pose}
+              className="flex flex-col items-center gap-2 rounded-2xl border-2 border-neutral-border bg-neutral-surface p-4"
+            >
+              <Mascot pose={pose} size={96} />
+              <span className="font-mono text-caption text-neutral-muted">{pose}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="border-b border-neutral-border pb-2 text-h2 font-semibold text-neutral-text">
+          5. Form Inputs, Cards &amp; Modals
+        </h2>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Input
             type="search"
-            label="Search Skills or Roles"
-            placeholder="Search e.g. Docker, PostgreSQL, React..."
+            label="Search Skills or Aliases"
+            placeholder="e.g. Postgres, Docker, React..."
           />
           <Input
             type="password"
             label="Password"
-            placeholder="Enter secure password"
-            helperText="Click the eye icon to toggle visibility."
+            placeholder="Enter password"
+            helperText="Logical icon slots work in both LTR and RTL."
           />
-          <Input
-            label="University Email"
-            defaultValue="invalid-email"
-            error="Please enter a valid university email ending with @suez.edu.eg"
+          <Textarea
+            label="Career Goal"
+            placeholder="Describe your target role..."
+            helperText="Max 500 characters."
           />
-          <div className="md:col-span-2">
-            <Textarea
-              label="Bio & Career Aspirations"
-              placeholder="Tell us about the tracks and specializations you are interested in pursuing..."
-              helperText="Maximum 500 characters."
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Cards */}
-      <section className="space-y-4">
-        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">4. Cards</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Backend Development</CardTitle>
-              <CardDescription>
-                Strong SQL and C#. Gaps identified in Docker and integration testing.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between text-b2 text-neutral-700 bg-neutral-50 p-3 rounded-lg border border-neutral-200">
-                <span className="font-medium">Readiness Match:</span>
-                <span className="font-bold text-brand-700">80 / 100</span>
-              </div>
-            </CardContent>
-            <CardFooter className="flex justify-between">
-              <Badge variant="brand">.NET Track</Badge>
-              <Button size="sm" variant="outline">
-                View Details
-              </Button>
-            </CardFooter>
-          </Card>
-
           <Card isSelected selectedLabel="Your target">
             <CardHeader>
-              <CardTitle>Data Engineering</CardTitle>
-              <CardDescription>
-                Matches your coursework in Database Design and Algorithms.
-              </CardDescription>
+              <CardTitle>Backend Development (.NET)</CardTitle>
+              <CardDescription>Readiness 64.60% (+1.76% over 7 days).</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between text-b2 text-neutral-700 bg-neutral-50 p-3 rounded-lg border border-neutral-200">
-                <span className="font-medium">Readiness Match:</span>
-                <span className="font-bold text-brand-700">85 / 100</span>
-              </div>
-            </CardContent>
-            <CardFooter className="flex justify-between">
-              <Badge variant="brand">Python Track</Badge>
-              <Button size="sm" variant="primary">
-                Active Roadmap
+            <CardContent className="flex items-center gap-3">
+              <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>
+                Open Modal
               </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                leftIcon={<Trash2 className="h-4 w-4" />}
+                onClick={() => setDeleteModalOpen(true)}
+              >
+                Delete
+              </Button>
+            </CardContent>
+            <CardFooter>
+              <Badge variant="brand">6 units remaining</Badge>
             </CardFooter>
           </Card>
         </div>
-      </section>
 
-      {/* 5. Modals & Dialogs */}
-      <section className="space-y-4">
-        <h2 className="text-h2 font-semibold text-neutral-900 border-b pb-2">5. Modal Dialogs</h2>
-        <div className="flex flex-wrap gap-4">
-          <Button variant="primary" onClick={() => setModalOpen(true)}>
-            Open Confirmation Modal
-          </Button>
-
-          <Button
-            variant="destructive"
-            leftIcon={<Trash2 className="h-4 w-4" />}
-            onClick={() => setDeleteModalOpen(true)}
-          >
-            Delete Account Modal
-          </Button>
-
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">Custom Form Dialog</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Your Privacy Choices</DialogTitle>
-                <DialogDescription>
-                  Manage your data sharing and research participation settings.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-2">
-                <Input label="Display Handle" placeholder="e.g. Anonymous Student" />
-                <p className="text-caption text-neutral-500">
-                  Both advisor view and research participation are opt-in.
-                </p>
-              </div>
-              <DialogFooter>
-                <Button variant="primary">Save Preferences</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        {/* Interactive Modals */}
         <ConfirmationModal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
-          onConfirm={() => {
-            setIsLoading(true);
-            setTimeout(() => {
-              setIsLoading(false);
-              setModalOpen(false);
-            }, 1000);
-          }}
-          isLoading={isLoading}
-          title="Change Your Target Career?"
-          description="Your Roadmap and readiness score will be recalculated for the new specialization. You can switch back at any time."
-          confirmText="Change Target"
+          onConfirm={() => setModalOpen(false)}
+          title="Unit Guidebook"
+          description="Summary of keys, constraints, and joins for Relational Modeling."
+          confirmText="Got It"
         />
 
         <ConfirmationModal
           isOpen={deleteModalOpen}
           onClose={() => setDeleteModalOpen(false)}
-          onConfirm={() => {
-            setDeleteModalOpen(false);
-          }}
+          onConfirm={() => setDeleteModalOpen(false)}
           variant="destructive"
           title="Delete Your Account?"
-          description="Your profile, skills, and roadmap will be permanently deleted within 30 days. This action cannot be undone."
+          description="Your profile, skills, and path progress will be permanently removed."
           confirmText="Delete Account"
         />
       </section>
