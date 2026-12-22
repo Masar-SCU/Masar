@@ -59,6 +59,21 @@ public class RefreshCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WithAnExpiredToken_ThrowsUnauthenticated()
+    {
+        var user = User.Register("student@example.com", "hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
+        user.IssueRefreshToken("hashed-old-token", TimeSpan.FromDays(14), TestClock.Now.AddDays(-14)); // expires exactly now
+
+        _tokens.HashRefreshToken("raw-old-token").Returns("hashed-old-token");
+        _users.GetByRefreshTokenHashAsync("hashed-old-token", Arg.Any<CancellationToken>())
+            .Returns(user);
+
+        var act = () => _handler.Handle(new RefreshCommand("raw-old-token"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthenticatedException>();
+    }
+
+    [Fact]
     public async Task Handle_WithAnAlreadyRotatedToken_RejectsReuse()
     {
         var user = User.Register("student@example.com", "hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
