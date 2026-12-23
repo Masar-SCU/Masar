@@ -107,7 +107,7 @@ public class LocalTimeTests
     }
 
     [Fact]
-    public void SystemClock_defaults_to_the_real_system_time()
+    public void SystemClock_with_system_TimeProvider_returns_the_current_time()
     {
         IClock clock = new SystemClock(TimeProvider.System);
         var before = DateTimeOffset.UtcNow;

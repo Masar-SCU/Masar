@@ -53,9 +53,8 @@ public class DomainPurityTests
         => Regex.Replace(
             source,
             @"@""(?:""""|[^""])*""|""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])+'|//[^\n]*|/\*.*?\*/",
-            "",
-            RegexOptions.Singleline);
-
+        m => m.Value.StartsWith("//") || m.Value.StartsWith("/*") ? "" : m.Value,
+        RegexOptions.Singleline);
     private static string FindDomainSourceDirectory()
     {
         // Walk up from bin/Debug/net10.0 to the repo's src/backend and locate src/Masar.Domain.
