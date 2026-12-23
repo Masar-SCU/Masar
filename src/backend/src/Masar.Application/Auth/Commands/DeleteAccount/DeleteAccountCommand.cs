@@ -22,11 +22,13 @@ public class DeleteAccountCommandHandler : IRequestHandler<DeleteAccountCommand>
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly TimeProvider _clock;
 
-    public DeleteAccountCommandHandler(IUserRepository users, IPasswordHasher passwordHasher)
+    public DeleteAccountCommandHandler(IUserRepository users, IPasswordHasher passwordHasher, TimeProvider clock)
     {
         _users = users;
         _passwordHasher = passwordHasher;
+        _clock = clock;
     }
 
     public async Task Handle(DeleteAccountCommand request, CancellationToken ct)
@@ -41,7 +43,7 @@ public class DeleteAccountCommandHandler : IRequestHandler<DeleteAccountCommand>
         // 202-style scheduling, not an immediate delete: NFR-08 wants a
         // window (e.g. for an undo path or async cleanup job), so this just
         // flags the account rather than removing rows synchronously.
-        user.ScheduleDeletion();
+        user.ScheduleDeletion(_clock.GetUtcNow());
         await _users.SaveChangesAsync(ct);
     }
 }

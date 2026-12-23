@@ -18,9 +18,8 @@ public class RefreshToken
 
     private RefreshToken() { } // EF Core
 
-    public static RefreshToken Create(Guid userId, string tokenHash, TimeSpan lifetime)
+    public static RefreshToken Create(Guid userId, string tokenHash, TimeSpan lifetime, DateTimeOffset now)
     {
-        var now = DateTimeOffset.UtcNow;
         return new RefreshToken
         {
             Id = Guid.NewGuid(),
@@ -31,20 +30,20 @@ public class RefreshToken
         };
     }
 
-    public bool IsActive => RevokedAt is null && ExpiresAt > DateTimeOffset.UtcNow;
+    public bool IsActive(DateTimeOffset now) => RevokedAt is null && ExpiresAt > now;
 
     /// <summary>
     /// Marks this token as used. A refresh token is single-use: once rotated,
     /// the old value can never be exchanged again, even if it has not expired.
     /// </summary>
-    public void Revoke(string? replacedByTokenHash = null)
+    public void Revoke(DateTimeOffset now, string? replacedByTokenHash = null)
     {
         if (RevokedAt is not null)
         {
             return; // already revoked — no-op, keeps this idempotent
         }
 
-        RevokedAt = DateTimeOffset.UtcNow;
+        RevokedAt = now;
         ReplacedByTokenHash = replacedByTokenHash;
     }
 }

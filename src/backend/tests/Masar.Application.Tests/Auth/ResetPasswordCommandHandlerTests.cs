@@ -20,7 +20,7 @@ public class ResetPasswordCommandHandlerTests
         _oneTimeTokens.Hash("reset-raw").Returns("reset-hash");
         _hasher.Hash("new-password").Returns("new-password-hash");
 
-        _user = User.Register("a@b.com", "old-hash", "v", TestClock.Now.AddHours(24));
+        _user = User.Register("a@b.com", "old-hash", "v", TestClock.Now.AddHours(24), TestClock.Now);
         _user.IssuePasswordReset("reset-hash", TestClock.Now.AddHours(1));
         _users.GetByPasswordResetTokenHashAsync("reset-hash", Arg.Any<CancellationToken>()).Returns(_user);
     }
@@ -31,13 +31,13 @@ public class ResetPasswordCommandHandlerTests
     [Fact]
     public async Task Handle_WithValidToken_UpdatesPasswordAndRevokesSessions()
     {
-        var session = _user.IssueRefreshToken("refresh-hash", TimeSpan.FromDays(7));
+        var session = _user.IssueRefreshToken("refresh-hash", TimeSpan.FromDays(7), TestClock.Now);
 
         await HandlerAt(TestClock.Now).Handle(
             new ResetPasswordCommand("reset-raw", "new-password"), CancellationToken.None);
 
         _user.PasswordHash.Should().Be("new-password-hash");
-        session.IsActive.Should().BeFalse();
+        session.IsActive(TestClock.Now).Should().BeFalse();
         await _users.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 

@@ -34,15 +34,18 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
+    private readonly TimeProvider _clock;
 
     public ChangePasswordCommandHandler(
         IUserRepository users,
         IPasswordHasher passwordHasher,
-        ITokenService tokenService)
+        ITokenService tokenService,
+        TimeProvider clock)
     {
         _users = users;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
+        _clock = clock;
     }
 
     public async Task<ChangePasswordResponse> Handle(ChangePasswordCommand request, CancellationToken ct)
@@ -62,12 +65,14 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
                 [new ErrorDetail("currentPassword", "Current password is incorrect.")]);
         }
 
-        user.ChangePassword(_passwordHasher.Hash(request.NewPassword));
+        var now = _clock.GetUtcNow();
+        user.ChangePassword(_passwordHasher.Hash(request.NewPassword), now);
 
         var rawRefreshToken = _tokenService.GenerateRefreshTokenValue();
         var refreshToken = user.IssueRefreshToken(
             _tokenService.HashRefreshToken(rawRefreshToken),
-            _tokenService.RefreshTokenLifetime);
+            _tokenService.RefreshTokenLifetime,
+            now);
         _users.TrackNewRefreshToken(refreshToken);
 
         await _users.SaveChangesAsync(ct);
