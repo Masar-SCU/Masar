@@ -3,13 +3,14 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { Input, Button } from './components/ui';
 
-const DesignSystemShowcase = import.meta.env.DEV
-  ? lazy(() =>
-      import('./components/DesignSystemShowcase').then((m) => ({
-        default: m.DesignSystemShowcase,
-      }))
-    )
-  : null;
+const DesignSystemShowcase =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DESIGN_SYSTEM !== 'false'
+    ? lazy(() =>
+        import('./components/DesignSystemShowcase').then((m) => ({
+          default: m.DesignSystemShowcase,
+        }))
+      )
+    : null;
 
 function LoginPage() {
   return (
