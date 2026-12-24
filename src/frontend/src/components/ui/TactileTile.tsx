@@ -9,8 +9,8 @@ export interface TactileTileProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 const tileStyles: Record<TactileTileState, string> = {
   default:
-    'bg-neutral-surface border-neutral-300 text-neutral-text shadow-lip-neutral active:shadow-[0_2px_0_var(--masar-lip-neutral)] hover:bg-neutral-50 ' +
-    'dark:border-neutral-500 dark:text-neutral-100 dark:shadow-[0_4px_0_#334155] dark:active:shadow-[0_2px_0_#334155] dark:hover:bg-neutral-700',
+    'bg-neutral-surface border-neutral-300 text-neutral-text shadow-lip-neutral active:shadow-[0_2px_0_var(--masar-lip-neutral)] ' +
+    'dark:border-neutral-500 dark:text-neutral-100 dark:shadow-[0_4px_0_#334155] dark:active:shadow-[0_2px_0_#334155]',
   selected:
     'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-brand active:shadow-[0_2px_0_var(--masar-lip-brand)] ' +
     'dark:bg-brand-950 dark:border-brand-500 dark:text-brand-200 dark:shadow-[0_4px_0_#0F766E] dark:active:shadow-[0_2px_0_#0F766E]',
