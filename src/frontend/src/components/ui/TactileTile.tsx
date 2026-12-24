@@ -9,17 +9,17 @@ export interface TactileTileProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 const tileStyles: Record<TactileTileState, string> = {
   default:
-    'bg-neutral-surface border-neutral-300 text-neutral-text shadow-lip-neutral hover:bg-neutral-50 ' +
-    'dark:border-neutral-700 dark:hover:bg-neutral-700',
+    'bg-neutral-surface border-neutral-300 text-neutral-text shadow-lip-neutral active:shadow-[0_2px_0_var(--masar-lip-neutral)] ' +
+    'dark:border-neutral-500 dark:text-neutral-100 dark:shadow-[0_4px_0_#334155] dark:active:shadow-[0_2px_0_#334155]',
   selected:
-    'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-brand ' +
-    'dark:bg-brand-800 dark:border-brand-400 dark:text-brand-100',
+    'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-brand active:shadow-[0_2px_0_var(--masar-lip-brand)] ' +
+    'dark:bg-brand-950 dark:border-brand-500 dark:text-brand-200 dark:shadow-[0_4px_0_#0F766E] dark:active:shadow-[0_2px_0_#0F766E]',
   correct:
-    'bg-success-50 border-success-700 text-success-800 shadow-lip-success ' +
-    'dark:bg-success-900 dark:border-success-400 dark:text-success-100',
+    'bg-success-50 border-success-700 text-success-800 shadow-lip-success active:shadow-[0_2px_0_var(--masar-lip-success)] ' +
+    'dark:bg-success-900 dark:border-success-600 dark:text-success-100 dark:shadow-[0_4px_0_#15803D] dark:active:shadow-[0_2px_0_#15803D]',
   incorrect:
-    'bg-error-50 border-error-700 text-error-800 shadow-lip-danger ' +
-    'dark:bg-error-900 dark:border-error-400 dark:text-error-100',
+    'bg-error-50 border-error-700 text-error-800 shadow-lip-danger active:shadow-[0_2px_0_var(--masar-lip-error)] ' +
+    'dark:bg-error-900 dark:border-error-600 dark:text-error-100 dark:shadow-[0_4px_0_#B91C1C] dark:active:shadow-[0_2px_0_#B91C1C]',
 };
 
 /**

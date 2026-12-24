@@ -24,7 +24,7 @@ public class VerifyEmailCommandHandlerTests
     [Fact]
     public async Task Handle_LooksUpByHashAndConfirmsUnexpiredToken()
     {
-        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24));
+        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24), TestClock.Now);
         _users.GetByEmailVerificationTokenHashAsync("token-hash", Arg.Any<CancellationToken>()).Returns(user);
 
         await HandlerAt(TestClock.Now).Handle(new VerifyEmailCommand("raw-token"), CancellationToken.None);
@@ -36,7 +36,7 @@ public class VerifyEmailCommandHandlerTests
     [Fact]
     public async Task Handle_WithExpiredToken_ThrowsNotFound()
     {
-        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24));
+        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24), TestClock.Now);
         _users.GetByEmailVerificationTokenHashAsync("token-hash", Arg.Any<CancellationToken>()).Returns(user);
 
         var act = () => HandlerAt(TestClock.Now.AddHours(25))
@@ -50,8 +50,8 @@ public class VerifyEmailCommandHandlerTests
     [Fact]
     public async Task Handle_ForAccountPendingDeletion_ThrowsNotFoundAndDoesNotConfirm()
     {
-        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24));
-        user.ScheduleDeletion();
+        var user = User.Register("a@b.com", "hash", "token-hash", TestClock.Now.AddHours(24), TestClock.Now);
+        user.ScheduleDeletion(TestClock.Now);
         _users.GetByEmailVerificationTokenHashAsync("token-hash", Arg.Any<CancellationToken>()).Returns(user);
 
         var act = () => HandlerAt(TestClock.Now)

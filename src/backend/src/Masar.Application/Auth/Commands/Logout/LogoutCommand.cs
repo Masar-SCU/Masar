@@ -18,11 +18,13 @@ public class LogoutCommandHandler : IRequestHandler<LogoutCommand>
 {
     private readonly IUserRepository _users;
     private readonly ITokenService _tokenService;
+    private readonly TimeProvider _clock;
 
-    public LogoutCommandHandler(IUserRepository users, ITokenService tokenService)
+    public LogoutCommandHandler(IUserRepository users, ITokenService tokenService, TimeProvider clock)
     {
         _users = users;
         _tokenService = tokenService;
+        _clock = clock;
     }
 
     public async Task Handle(LogoutCommand request, CancellationToken ct)
@@ -34,7 +36,7 @@ public class LogoutCommandHandler : IRequestHandler<LogoutCommand>
 
         // Logging out an already-invalid token is not an error — the caller
         // gets the 204 they wanted either way, so this stays idempotent.
-        token?.Revoke();
+        token?.Revoke(_clock.GetUtcNow());
 
         if (user is not null)
         {

@@ -1,4 +1,5 @@
 using Masar.Application.Common.Interfaces;
+using Masar.Domain.Common;
 using Masar.Infrastructure.BackgroundJobs;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
@@ -37,6 +38,7 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
         services.AddScoped<IAssessmentRepository, AssessmentRepository>();

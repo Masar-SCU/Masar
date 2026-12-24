@@ -67,7 +67,8 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
             normalizedEmail,
             passwordHash,
             verification.Hash,
-            now.Add(AuthTokenLifetimes.EmailVerification));
+            now.Add(AuthTokenLifetimes.EmailVerification),
+            now);
 
         await _users.AddAsync(user, ct);
 

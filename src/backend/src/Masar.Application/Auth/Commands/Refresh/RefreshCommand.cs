@@ -21,21 +21,24 @@ public class RefreshCommandHandler : IRequestHandler<RefreshCommand, RefreshResp
 {
     private readonly IUserRepository _users;
     private readonly ITokenService _tokenService;
+    private readonly TimeProvider _clock;
 
-    public RefreshCommandHandler(IUserRepository users, ITokenService tokenService)
+    public RefreshCommandHandler(IUserRepository users, ITokenService tokenService, TimeProvider clock)
     {
         _users = users;
         _tokenService = tokenService;
+        _clock = clock;
     }
 
     public async Task<RefreshResponse> Handle(RefreshCommand request, CancellationToken ct)
     {
         var incomingHash = _tokenService.HashRefreshToken(request.RefreshToken);
         var user = await _users.GetByRefreshTokenHashAsync(incomingHash, ct);
+        var now = _clock.GetUtcNow();
 
         var presentedToken = user?.RefreshTokens.FirstOrDefault(t => t.TokenHash == incomingHash);
 
-        if (user is null || presentedToken is null || !presentedToken.IsActive)
+        if (user is null || presentedToken is null || !presentedToken.IsActive(now))
         {
             // Covers: unknown token, expired token, and reuse of an
             // already-rotated token. Not distinguished in the response —
@@ -54,8 +57,8 @@ public class RefreshCommandHandler : IRequestHandler<RefreshCommand, RefreshResp
         // Rotation: the presented token is revoked and points at its
         // replacement, so a reused old token is detectable, then a fresh
         // one is issued. The old token can never be exchanged again.
-        presentedToken.Revoke(newHash);
-        var refreshToken = user.IssueRefreshToken(newHash, _tokenService.RefreshTokenLifetime);
+        presentedToken.Revoke(now, newHash);
+        var refreshToken = user.IssueRefreshToken(newHash, _tokenService.RefreshTokenLifetime, now);
         _users.TrackNewRefreshToken(refreshToken);
         await _users.SaveChangesAsync(ct);
 

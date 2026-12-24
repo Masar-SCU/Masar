@@ -1,16 +1,8 @@
-import React, { useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import {
-  User,
-  Target,
-  Map,
-  Bot,
-  LogOut,
-  Menu,
-  X,
-} from 'lucide-react';
-import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from '../../lib/constants.ts';
-import { api, setAccessToken } from '../../lib/api.ts';
+import React, { useState } from "react";
+import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import { User, Target, Map, Bot, LogOut, Menu, X } from "lucide-react";
+import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from "../../lib/constants.ts";
+import { api, setAccessToken } from "../../lib/api.ts";
 
 export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
@@ -19,27 +11,26 @@ export const AppLayout: React.FC = () => {
   const handleLogout = async () => {
     try {
       // Revoke the server-side refresh session and invalidate HttpOnly cookie
-      await api.post('/api/auth/logout');
+      await api.post("/api/auth/logout");
     } catch {
       // Client cleanup must proceed even if network or server revocation fails
     } finally {
       setAccessToken(null);
       localStorage.removeItem(AUTH_TOKEN_KEY);
       localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
-      navigate('/login');
+      navigate("/login");
     }
   };
 
   const navItems = [
-    { name: 'Path', path: '/path', icon: Map },
-    { name: 'Career', path: '/gap-analysis', icon: Target },
-    { name: 'Mentor', path: '/mentor', icon: Bot },
-    { name: 'Profile', path: '/profile', icon: User },
+    { name: "Path", path: "/path", icon: Map },
+    { name: "Career", path: "/gap-analysis", icon: Target },
+    { name: "Mentor", path: "/mentor", icon: Bot },
+    { name: "Profile", path: "/profile", icon: User },
   ];
 
   return (
     <div className="flex h-screen overflow-hidden bg-neutral-background">
-
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -74,10 +65,9 @@ export const AppLayout: React.FC = () => {
           border-r border-neutral-200
           flex flex-col
           transform transition-transform duration-300
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+          ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
         `}
       >
-
         {/* Logo */}
         <div className="flex min-h-16 items-center justify-center gap-2 px-2 lg:justify-start lg:px-5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
@@ -97,7 +87,10 @@ export const AppLayout: React.FC = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-2 px-2 py-4 lg:space-y-1 lg:px-3" aria-label="Main navigation">
+        <nav
+          className="flex-1 space-y-2 px-2 py-4 lg:space-y-1 lg:px-3"
+          aria-label="Main navigation"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -109,8 +102,8 @@ export const AppLayout: React.FC = () => {
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-bold uppercase transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs ${
                     isActive
-                      ? 'border-brand-600 bg-brand-50 text-brand-700'
-                      : 'border-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
+                      ? "border-brand-600 bg-brand-50 text-brand-700"
+                      : "border-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                   }`
                 }
               >

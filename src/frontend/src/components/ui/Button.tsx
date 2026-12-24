@@ -33,23 +33,28 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--masar-brand-ring)] focus-visible:ring-offset-2 ' +
       'dark:focus-visible:ring-brand-400 dark:focus-visible:ring-offset-neutral-900 ' +
       'motion-safe:active:translate-y-[2px] motion-reduce:transition-none motion-reduce:transform-none ' +
-      'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:shadow-none disabled:translate-y-0';
+      'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:shadow-none disabled:translate-y-0 ' +
+      'dark:disabled:opacity-100 dark:disabled:bg-neutral-700 dark:disabled:border-neutral-700 dark:disabled:text-neutral-400 dark:disabled:shadow-none';
 
     const variants = {
       primary:
-        'bg-brand-700 border-[var(--masar-brand-fill-outline)] text-white shadow-lip-brand hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-brand)]',
+        'bg-brand-700 border-brand-800 text-white shadow-lip-brand active:shadow-[0_2px_0_var(--masar-lip-brand)] ' +
+        'dark:bg-brand-400 dark:border-brand-400 dark:text-neutral-900 dark:shadow-[0_4px_0_#0D9488] dark:active:shadow-[0_2px_0_#0D9488]',
       secondary:
-        'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-neutral hover:bg-brand-100 ' +
-        'dark:bg-brand-900 dark:border-brand-400 dark:text-brand-300 dark:hover:bg-brand-800 active:shadow-[0_2px_0_var(--masar-lip-neutral)]',
+        'bg-brand-50 border-brand-600 text-brand-700 shadow-lip-neutral active:shadow-[0_2px_0_var(--masar-lip-neutral)] ' +
+        'dark:bg-neutral-surface dark:border-brand-500 dark:text-brand-300 dark:shadow-[0_4px_0_#0F766E] dark:active:shadow-[0_2px_0_#0F766E]',
       outline:
-        'bg-neutral-surface border-neutral-300 text-brand-700 shadow-lip-neutral hover:bg-neutral-50 ' +
-        'dark:border-neutral-600 dark:text-brand-400 dark:hover:bg-neutral-700 active:shadow-[0_2px_0_var(--masar-lip-neutral)]',
+        'bg-neutral-surface border-neutral-300 text-brand-700 shadow-lip-neutral active:shadow-[0_2px_0_var(--masar-lip-neutral)] ' +
+        'dark:border-neutral-500 dark:text-brand-300 dark:shadow-[0_4px_0_#334155] dark:active:shadow-[0_2px_0_#334155]',
       destructive:
-        'bg-error-700 border-error-800 text-white shadow-lip-danger hover:bg-error-800 focus-visible:ring-error-700 active:shadow-[0_2px_0_var(--masar-lip-error)]',
+        'bg-error-700 border-error-800 text-white shadow-lip-danger focus-visible:ring-error-700 active:shadow-[0_2px_0_var(--masar-lip-error)] ' +
+        'dark:bg-error-400 dark:border-error-400 dark:text-neutral-900 dark:shadow-[0_4px_0_#DC2626] dark:focus-visible:ring-error-400 dark:active:shadow-[0_2px_0_#DC2626]',
       success:
-        'bg-success-700 border-success-800 text-white shadow-lip-success hover:bg-success-800 focus-visible:ring-success-700 active:shadow-[0_2px_0_var(--masar-lip-success)]',
+        'bg-success-700 border-success-800 text-white shadow-lip-success focus-visible:ring-success-700 active:shadow-[0_2px_0_var(--masar-lip-success)] ' +
+        'dark:bg-success-400 dark:border-success-400 dark:text-neutral-900 dark:shadow-[0_4px_0_#16A34A] dark:focus-visible:ring-success-400 dark:active:shadow-[0_2px_0_#16A34A]',
       ghost:
-        'bg-neutral-200 border-neutral-300 text-neutral-600 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300 shadow-none hover:bg-neutral-300 dark:hover:bg-neutral-700',
+        'bg-neutral-200 border-neutral-300 text-neutral-600 shadow-lip-neutral active:shadow-[0_2px_0_var(--masar-lip-neutral)] ' +
+        'dark:bg-neutral-800 dark:border-neutral-600 dark:text-neutral-200 dark:shadow-[0_4px_0_#334155] dark:active:shadow-[0_2px_0_#334155]',
     };
 
     const sizes = {

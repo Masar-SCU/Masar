@@ -24,7 +24,7 @@ public class ForgotPasswordCommandHandlerTests
     [Fact]
     public async Task Handle_ForExistingUser_StoresHashWithOneHourExpiryAndEmailsRawToken()
     {
-        var user = User.Register("a@b.com", "hash", "v", TestClock.Now.AddHours(24));
+        var user = User.Register("a@b.com", "hash", "v", TestClock.Now.AddHours(24), TestClock.Now);
         _users.GetByEmailAsync("a@b.com", Arg.Any<CancellationToken>()).Returns(user);
 
         await _handler.Handle(new ForgotPasswordCommand("A@b.com"), CancellationToken.None);
@@ -49,8 +49,8 @@ public class ForgotPasswordCommandHandlerTests
     [Fact]
     public async Task Handle_ForAccountPendingDeletion_SendsNothing()
     {
-        var user = User.Register("a@b.com", "hash", "v", TestClock.Now.AddHours(24));
-        user.ScheduleDeletion();
+        var user = User.Register("a@b.com", "hash", "v", TestClock.Now.AddHours(24), TestClock.Now);
+        user.ScheduleDeletion(TestClock.Now);
         _users.GetByEmailAsync("a@b.com", Arg.Any<CancellationToken>()).Returns(user);
 
         await _handler.Handle(new ForgotPasswordCommand("a@b.com"), CancellationToken.None);
