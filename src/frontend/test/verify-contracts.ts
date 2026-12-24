@@ -20,6 +20,8 @@ import type {
   SystemMetaResponse,
   AuthResponse,
   RegisterResponse,
+  PagedResult,
+  SkillDto,
 } from '../src/types/api.ts';
 import {
   mockAuth,
@@ -501,5 +503,20 @@ try {
 }
 
 console.log('✓ Request-level API client, status codes, and mock adapter handling verified.');
+
+const searchedSkills = await api.get<PagedResult<SkillDto>>(
+  '/api/skills?search=React&page=1&pageSize=100'
+);
+assert.ok(searchedSkills.items.some((skill) => skill.canonicalName === 'React'));
+assert.strictEqual(searchedSkills.page, 1);
+assert.strictEqual(searchedSkills.pageSize, 100);
+assert.strictEqual(searchedSkills.hasNextPage, false);
+
+const accountDeleteResponse = await apiClient.delete('/api/auth/account', {
+  data: { password: 'SecurePassword123!' },
+});
+assert.strictEqual(accountDeleteResponse.status, 202);
+
+console.log('✓ Full-catalogue search and account deletion contract mocks verified.');
 
 console.log('--- All Contract & Mock Fixture Assertions Passed! ---');

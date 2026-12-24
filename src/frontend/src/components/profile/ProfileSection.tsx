@@ -8,9 +8,9 @@ interface ProfileSectionProps extends PropsWithChildren {
 
 export function ProfileSection({ title, children, className = '' }: ProfileSectionProps) {
   return (
-    <Card className={`profile-panel rounded-2xl border-2 shadow-none hover:border-neutral-200 ${className}`}>
+    <Card className={`profile-panel rounded-2xl border-2 border-neutral-border shadow-none hover:border-neutral-border ${className}`}>
       <CardContent className="space-y-4 p-4 pt-4 sm:p-5 sm:pt-5">
-        <h2 className="text-sm font-bold leading-5 text-neutral-900">{title}</h2>
+        <h2 className="text-sm font-bold leading-5 text-neutral-text">{title}</h2>
         {children}
       </CardContent>
     </Card>

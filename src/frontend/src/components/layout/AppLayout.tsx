@@ -39,17 +39,17 @@ export const AppLayout: React.FC = () => {
         />
       )}
 
-      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 md:hidden">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-border bg-neutral-surface px-4 md:hidden">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="rounded p-1 text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          className="rounded p-1 text-neutral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           aria-label="Open navigation"
         >
           <Menu size={22} />
         </button>
-        <span className="font-bold text-brand-700">masar</span>
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+        <span className="font-bold text-brand-700 dark:text-brand-300">masar</span>
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
           OT
         </div>
       </header>
@@ -61,8 +61,8 @@ export const AppLayout: React.FC = () => {
           inset-y-0 start-0
           z-50
           w-20 lg:w-[180px]
-          bg-white
-          border-e border-neutral-200
+          bg-neutral-surface
+          border-e border-neutral-border
           flex flex-col
           transform transition-transform duration-300
           ${sidebarOpen
@@ -75,13 +75,13 @@ export const AppLayout: React.FC = () => {
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
             M
           </div>
-          <h1 className="hidden font-bold text-brand-700 lg:block">masar</h1>
+          <h1 className="hidden font-bold text-brand-700 dark:text-brand-300 lg:block">masar</h1>
 
           {/* Close button - Mobile only */}
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="absolute end-2 top-5 text-neutral-500 hover:text-neutral-800 md:hidden"
+            className="absolute end-2 top-5 text-neutral-muted hover:text-neutral-text md:hidden"
             aria-label="Close navigation"
           >
             <X size={22} />
@@ -104,8 +104,8 @@ export const AppLayout: React.FC = () => {
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-bold uppercase transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs ${
                     isActive
-                      ? "border-brand-600 bg-brand-50 text-brand-700"
-                      : "border-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                      ? "border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"
+                      : "border-transparent text-neutral-muted hover:bg-neutral-100 hover:text-neutral-text dark:hover:bg-neutral-800"
                   }`
                 }
               >

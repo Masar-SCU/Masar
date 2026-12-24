@@ -156,7 +156,31 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
     if (pathname === '/api/profile/notifications') return { status: 200, data: mocks.notifications };
     if (pathname === '/api/profile/consent') return { status: 200, data: mocks.consent };
     if (pathname === '/api/profile') return { status: 200, data: mocks.profile };
-    if (pathname === '/api/skills') return { status: 200, data: mocks.catalogue };
+    if (pathname === '/api/skills') {
+      const requestUrl = new URL(url, 'http://localhost');
+      const search = requestUrl.searchParams.get('search')?.trim().toLocaleLowerCase() ?? '';
+      const page = Math.max(1, Number(requestUrl.searchParams.get('page') ?? 1) || 1);
+      const requestedPageSize = Number(requestUrl.searchParams.get('pageSize') ?? 20) || 20;
+      const pageSize = Math.min(100, Math.max(1, requestedPageSize));
+      const items = search
+        ? mocks.catalogue.items.filter((skill) =>
+            skill.canonicalName.toLocaleLowerCase().includes(search)
+            || skill.aliases.some((alias) => alias.toLocaleLowerCase().includes(search))
+          )
+        : mocks.catalogue.items;
+      const start = (page - 1) * pageSize;
+      const pagedItems = items.slice(start, start + pageSize);
+      return {
+        status: 200,
+        data: {
+          items: pagedItems,
+          page,
+          pageSize,
+          totalCount: items.length,
+          hasNextPage: start + pagedItems.length < items.length,
+        },
+      };
+    }
     if (pathname === '/api/careers') return { status: 200, data: mocks.careers };
     if (pathname === '/api/recommendations') return { status: 200, data: mocks.recommendations };
     if (pathname === '/api/gap-analysis') return { status: 200, data: mocks.gapAnalysis };
