@@ -18,6 +18,10 @@ public class DomainPurityTests
         "Masar.Api",
     ];
 
+    private static readonly Regex ClockRead = new(
+        @"\bDateTime(Offset)?\s*\.\s*(Utc)?(Now|Today)\b|\bTimeProvider\s*\.\s*System\b",
+        RegexOptions.Compiled);
+
     [Fact]
     public void Domain_assembly_references_no_framework_or_infrastructure()
     {
@@ -34,27 +38,37 @@ public class DomainPurityTests
     public void Domain_never_reads_the_system_clock_directly()
     {
         var domainDir = FindDomainSourceDirectory();
-        var clockRead = new Regex(
-            @"\bDateTime(Offset)?\s*\.\s*(Utc)?(Now|Today)\b|\bTimeProvider\s*\.\s*System\b",
-            RegexOptions.Compiled);
 
         var offenders = Directory.EnumerateFiles(domainDir, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
-            .Where(f => clockRead.IsMatch(StripComments(File.ReadAllText(f))))
+            .Where(f => ClockRead.IsMatch(StripComments(File.ReadAllText(f))))
             .Select(f => Path.GetRelativePath(domainDir, f).Replace('\\', '/'))
             .ToList();
 
         Assert.Empty(offenders);
     }
 
-    // Strings and char literals are removed too, so a "https://" in a string is not mistaken for a comment.
+    [Theory]
+    [InlineData("var x = $\"{DateTimeOffset.UtcNow}\";", true)]
+    [InlineData("// DateTime.UtcNow", false)]
+    [InlineData("/* DateTimeOffset.UtcNow */", false)]
+    [InlineData("var url = \"https://example.com\";", false)]
+    [InlineData("var url = \"https://\"; var now = DateTime.UtcNow;", true)]
+    public void Clock_guard_checks_interpolated_strings_and_ignores_comments(string source, bool expected)
+    {
+        Assert.Equal(expected, ClockRead.IsMatch(StripComments(source)));
+    }
+
+    // Comments are removed. Strings are matched first and kept, so "https://" is not a comment
+    // and a clock read inside an interpolated string is still checked.
     private static string StripComments(string source)
         => Regex.Replace(
             source,
             @"@""(?:""""|[^""])*""|""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])+'|//[^\n]*|/\*.*?\*/",
-        m => m.Value.StartsWith("//") || m.Value.StartsWith("/*") ? "" : m.Value,
-        RegexOptions.Singleline);
+            m => m.Value.StartsWith("//") || m.Value.StartsWith("/*") ? "" : m.Value,
+            RegexOptions.Singleline);
+
     private static string FindDomainSourceDirectory()
     {
         // Walk up from bin/Debug/net10.0 to the repo's src/backend and locate src/Masar.Domain.
