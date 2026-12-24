@@ -34,7 +34,7 @@ export const AppLayout: React.FC = () => {
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/30 z-40 md:hidden"
+          className="fixed inset-0 z-40 bg-black/30 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -58,14 +58,16 @@ export const AppLayout: React.FC = () => {
       <aside
         className={`
           fixed md:static
-          inset-y-0 left-0
+          inset-y-0 start-0
           z-50
           w-20 lg:w-[180px]
           bg-white
-          border-r border-neutral-200
+          border-e border-neutral-200
           flex flex-col
           transform transition-transform duration-300
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+          ${sidebarOpen
+            ? "translate-x-0"
+            : "ltr:-translate-x-full rtl:translate-x-full md:translate-x-0"}
         `}
       >
         {/* Logo */}
@@ -79,7 +81,7 @@ export const AppLayout: React.FC = () => {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="absolute right-2 top-5 text-neutral-500 hover:text-neutral-800 md:hidden"
+            className="absolute end-2 top-5 text-neutral-500 hover:text-neutral-800 md:hidden"
             aria-label="Close navigation"
           >
             <X size={22} />
@@ -127,10 +129,10 @@ export const AppLayout: React.FC = () => {
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="min-w-0 flex-1 overflow-y-auto pt-14 md:pt-0">
+      {/* Shared main landmark for all routed application pages */}
+      <main className="min-w-0 flex-1 overflow-y-auto pt-14 md:pt-0">
         <Outlet context={{ onLogout: handleLogout }} />
-      </div>
+      </main>
     </div>
   );
 };

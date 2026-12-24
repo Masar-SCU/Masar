@@ -15,6 +15,7 @@ import reviewsDueMock from './reviews-due.json' with { type: 'json' };
 import projectsMock from './projects.json' with { type: 'json' };
 import pathPreferencesMock from './path-preferences.json' with { type: 'json' };
 import notificationsMock from './notifications.json' with { type: 'json' };
+import consentMock from './consent.json' with { type: 'json' };
 
 import type {
   AuthResponse,
@@ -33,6 +34,8 @@ import type {
   StudentProjectDto,
   PathPreferences,
   NotificationPreferences,
+  PagedResult,
+  ConsentPreferences,
 } from '../types/api.ts';
 
 export const mockAuth: AuthResponse = authMock as unknown as AuthResponse;
@@ -41,7 +44,8 @@ export const mockProfile: StudentProfile = profileMock as StudentProfile;
 export const mockProfileSkills: SkillClaim[] = profileSkillsMock as SkillClaim[];
 export const mockProfileCompleteness: ProfileCompleteness =
   profileCompletenessMock as ProfileCompleteness;
-export const mockSkillsCatalogue: SkillDto[] = skillsCatalogueMock as SkillDto[];
+export const mockSkillsCatalogue: PagedResult<SkillDto> =
+  skillsCatalogueMock as PagedResult<SkillDto>;
 export const mockCareers: CareerDto[] = careersMock as CareerDto[];
 export const mockRecommendations: RecommendationResponseDto =
   recommendationsMock as unknown as RecommendationResponseDto;
@@ -57,6 +61,7 @@ export const mockProjects: StudentProjectDto[] = projectsMock as StudentProjectD
 export const mockPathPreferences: PathPreferences = pathPreferencesMock as PathPreferences;
 export const mockNotifications: NotificationPreferences =
   notificationsMock as NotificationPreferences;
+export const mockConsent: ConsentPreferences = consentMock as ConsentPreferences;
 
 export const mocks = {
   auth: mockAuth,
@@ -76,6 +81,7 @@ export const mocks = {
   projects: mockProjects,
   pathPreferences: mockPathPreferences,
   notifications: mockNotifications,
+  consent: mockConsent,
 };
 
 export default mocks;

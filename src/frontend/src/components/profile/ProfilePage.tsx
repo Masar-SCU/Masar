@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { Bot, Compass, Flame, Star, Trash2, type LucideIcon } from 'lucide-react';
+import { Compass, Flame, Star, Trash2, type LucideIcon } from 'lucide-react';
 import type {
+  ConsentPreferences,
   GameSummaryResponse,
   GapAnalysisResponse,
   NotificationPreferences,
+  PagedResult,
   ProfileCompleteness,
   ReviewsDueResponse,
   SkillClaim,
+  SkillClaimInput,
   SkillDto,
   StudentProfile,
+  UpdateProfileRequest,
   UpdateSkillsResponse,
-  WeeklyGoalResponse,
 } from '../../types/api';
-import { api } from '../../lib/api';
+import { api, setAccessToken } from '../../lib/api';
+import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from '../../lib/constants';
 import { ProfileSection } from './ProfileSection';
 import {
   Button,
@@ -21,6 +25,9 @@ import {
   CardContent,
   ConfirmationModal,
   Input,
+  Mascot,
+  Textarea,
+  ThemeToggle,
 } from '../ui';
 
 const skillLevels = [
@@ -32,15 +39,24 @@ const skillLevels = [
   { name: 'Advanced', description: 'I can teach it and reason about its internals.' },
 ];
 
+const interestOptions = [
+  { value: 'web', label: 'Web' },
+  { value: 'mobile', label: 'Mobile' },
+  { value: 'backend', label: 'Backend' },
+  { value: 'data', label: 'Data' },
+  { value: 'ai', label: 'AI' },
+  { value: 'security', label: 'Security' },
+  { value: 'cloud', label: 'Cloud' },
+  { value: 'design', label: 'Design' },
+] as const;
+
 interface ProfileData {
   profile: StudentProfile;
   completeness: ProfileCompleteness;
   claims: SkillClaim[];
   catalogue: SkillDto[];
-  study: GameSummaryResponse;
-  reviews: ReviewsDueResponse;
-  career: GapAnalysisResponse;
   notifications: NotificationPreferences;
+  consent: ConsentPreferences;
 }
 
 interface OutletContext {
@@ -63,15 +79,37 @@ function ProfileStat({ label, value, icon: Icon }: {
 
 function StudyGoalSection({
   profile,
-  onGoalChange,
+  onSave,
   isSaving,
 }: {
   profile: StudentProfile;
-  onGoalChange: (hours: number) => void;
+  onSave: (request: UpdateProfileRequest) => void;
   isSaving: boolean;
 }) {
+  const [academicYear, setAcademicYear] = useState(profile.academicYear ?? 1);
+  const [hoursPerWeek, setHoursPerWeek] = useState(profile.hoursPerWeek);
+  const [timezone, setTimezone] = useState(profile.timezone);
+  const [careerGoalText, setCareerGoalText] = useState(profile.careerGoalText ?? '');
+  const [interests, setInterests] = useState(profile.interests);
+
+  const toggleInterest = (value: string) => {
+    setInterests((current) =>
+      current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+    );
+  };
+
+  const saveProfile = (hours = hoursPerWeek) => {
+    onSave({
+      academicYear,
+      hoursPerWeek: hours,
+      timezone,
+      careerGoalText: careerGoalText.trim() || null,
+      interests,
+    });
+  };
+
   return (
-    <ProfileSection title="Weekly Study Goal (hours/week) & Timezone">
+    <ProfileSection title="Weekly Study Goal & Profile">
       <div className="flex flex-wrap gap-2">
         {[2, 3, 5, 10].map((hours) => (
           <Button
@@ -80,16 +118,68 @@ function StudyGoalSection({
             variant={profile.hoursPerWeek === hours ? 'secondary' : 'outline'}
             aria-pressed={profile.hoursPerWeek === hours}
             disabled={isSaving}
-            onClick={() => onGoalChange(hours)}
+            onClick={() => {
+              setHoursPerWeek(hours);
+              saveProfile(hours);
+            }}
           >
-            {hours} hrs{hours === 5 ? ' (≈43m/day)' : ''}
+            {hours} hrs
           </Button>
         ))}
       </div>
+      <Input
+        label="Custom weekly study hours"
+        type="number"
+        min={1}
+        max={20}
+        value={hoursPerWeek}
+        onChange={(event) => setHoursPerWeek(Math.min(20, Math.max(1, Number(event.target.value) || 1)))}
+      />
       <p className="text-xs leading-5 text-neutral-600">
-        Timezone: {profile.timezone} <span aria-hidden="true">·</span> Academic Year: {profile.academicYear}
-        <span aria-hidden="true"> · </span> Interests: {profile.interests.join(', ')}
+        Derived daily goal: <span className="font-semibold text-neutral-900">{profile.dailyGoalMinutes} minutes/day</span>
       </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-xs font-medium text-neutral-700">
+          Academic year
+          <select
+            className="mt-1 w-full rounded-lg border-2 border-neutral-border bg-neutral-surface px-3 py-2 text-neutral-text"
+            value={academicYear}
+            onChange={(event) => setAcademicYear(Number(event.target.value))}
+          >
+            {[1, 2, 3, 4, 5].map((year) => (
+              <option key={year} value={year}>Year {year}</option>
+            ))}
+          </select>
+        </label>
+        <Input
+          label="Timezone"
+          value={timezone}
+          onChange={(event) => setTimezone(event.target.value)}
+          placeholder="Africa/Cairo"
+        />
+      </div>
+      <Textarea
+        label="Career goal"
+        value={careerGoalText}
+        onChange={(event) => setCareerGoalText(event.target.value)}
+        maxLength={500}
+      />
+      <fieldset>
+        <legend className="mb-2 text-xs font-medium text-neutral-700">Interests</legend>
+        <div className="flex flex-wrap gap-3">
+          {interestOptions.map((option) => (
+            <label key={option.value} className="inline-flex items-center gap-1.5 text-xs text-neutral-700">
+              <input
+                type="checkbox"
+                checked={interests.includes(option.value)}
+                onChange={() => toggleInterest(option.value)}
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Button size="sm" onClick={() => saveProfile()} isLoading={isSaving}>Save profile</Button>
     </ProfileSection>
   );
 }
@@ -101,14 +191,17 @@ function SkillClaimsSection({
 }: {
   claims: SkillClaim[];
   catalogue: SkillDto[];
-  onSaveLevel: (skillId: number, level: number) => void;
+  onSaveLevel: (skillId: number, level: number, evidenceUrl: string | null) => void;
 }) {
   const [query, setQuery] = useState('');
-  const [activeSkillId, setActiveSkillId] = useState(claims[0]?.skillId ?? 0);
+  const [activeSkillId, setActiveSkillId] = useState(claims[0]?.skillId ?? catalogue[0]?.id ?? 0);
   const [levelBySkill, setLevelBySkill] = useState<Record<number, number>>(
-    () => Object.fromEntries(claims.map((claim) => [claim.skillId, claim.effectiveLevel]))
+    () => Object.fromEntries(claims.map((claim) => [claim.skillId, claim.selfLevel]))
   );
-  const activeSkill = catalogue.find((skill) => skill.skillId === activeSkillId)
+  const [evidenceBySkill, setEvidenceBySkill] = useState<Record<number, string>>(
+    () => Object.fromEntries(claims.map((claim) => [claim.skillId, claim.evidenceUrl ?? '']))
+  );
+  const activeSkill = catalogue.find((skill) => skill.id === activeSkillId)
     ?? claims.find((claim) => claim.skillId === activeSkillId);
   const matches = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -121,13 +214,15 @@ function SkillClaimsSection({
       .slice(0, 5);
   }, [catalogue, query]);
   const level = levelBySkill[activeSkillId]
-    ?? claims.find((claim) => claim.skillId === activeSkillId)?.effectiveLevel
+    ?? claims.find((claim) => claim.skillId === activeSkillId)?.selfLevel
     ?? 0;
 
   const chooseLevel = (nextLevel: number) => {
     setLevelBySkill((current) => ({ ...current, [activeSkillId]: nextLevel }));
-    onSaveLevel(activeSkillId, nextLevel);
+    onSaveLevel(activeSkillId, nextLevel, evidenceBySkill[activeSkillId]?.trim() || null);
   };
+
+  const skillName = 'skillName' in (activeSkill ?? {}) ? (activeSkill as SkillClaim).skillName : (activeSkill as SkillDto)?.canonicalName;
 
   return (
     <ProfileSection title="Skill Claims — 0–5 Written Definitions Always Inline">
@@ -143,17 +238,17 @@ function SkillClaimsSection({
           <div
             role="listbox"
             aria-label="Matching skills"
-            className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg"
+            className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-surface shadow-lg"
           >
             {matches.map((skill) => (
               <button
-                key={skill.skillId}
+                key={skill.id}
                 type="button"
                 role="option"
-                aria-selected={skill.skillId === activeSkillId}
-                className="block w-full px-4 py-2 text-left text-sm text-neutral-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                aria-selected={skill.id === activeSkillId}
+                className="block w-full px-4 py-2 text-start text-sm text-neutral-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                 onClick={() => {
-                  setActiveSkillId(skill.skillId);
+                  setActiveSkillId(skill.id);
                   setQuery('');
                 }}
               >
@@ -165,58 +260,69 @@ function SkillClaimsSection({
       </div>
       {activeSkill && (
         <p className="text-xs text-neutral-600">
-          Editing skill claim: <span className="font-semibold text-neutral-900">{activeSkill.canonicalName}</span>
+          Editing skill claim: <span className="font-semibold text-neutral-900">{skillName}</span>
         </p>
       )}
       <div className="space-y-1">
-        {skillLevels.map((item, index) => {
-          const isSelected = level === index;
-          return (
-            <button
-              key={item.name}
-              type="button"
-              aria-pressed={isSelected}
-              className={`flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 ${
-                isSelected
-                  ? 'border-brand-600 bg-brand-50 text-brand-800'
-                  : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300'
-              }`}
-              onClick={() => chooseLevel(index)}
-            >
-              <span className="font-bold text-neutral-900">{index} · {item.name}</span>
-              <span>{item.description}</span>
-            </button>
-          );
-        })}
+        {skillLevels.map((item, index) => (
+          <button
+            key={item.name}
+            type="button"
+            aria-pressed={level === index}
+            className={`flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 ${
+              level === index
+                ? 'border-brand-600 bg-brand-50 text-brand-800'
+                : 'border-neutral-200 bg-neutral-surface text-neutral-600 hover:border-neutral-300'
+            }`}
+            onClick={() => chooseLevel(index)}
+          >
+            <span className="font-bold text-neutral-900">{index} · {item.name}</span>
+            <span>{item.description}</span>
+          </button>
+        ))}
       </div>
+      {activeSkillId > 0 && (
+        <Input
+          label="Evidence URL (optional)"
+          type="url"
+          value={evidenceBySkill[activeSkillId] ?? ''}
+          onChange={(event) =>
+            setEvidenceBySkill((current) => ({ ...current, [activeSkillId]: event.target.value }))
+          }
+          onBlur={() =>
+            onSaveLevel(activeSkillId, level, evidenceBySkill[activeSkillId]?.trim() || null)
+          }
+          placeholder="https://github.com/..."
+        />
+      )}
     </ProfileSection>
   );
 }
 
 function PrivacySection({
-  profile,
+  consent,
   notifications,
-  onProfileChange,
+  onConsentChange,
   onNotificationsChange,
   onLogout,
   onDelete,
 }: {
-  profile: StudentProfile;
+  consent: ConsentPreferences;
   notifications: NotificationPreferences;
-  onProfileChange: (field: 'advisorVisibility' | 'researchUse', value: boolean) => void;
-  onNotificationsChange: (value: boolean) => void;
+  onConsentChange: (field: 'advisorVisibility' | 'researchUse', value: boolean) => void;
+  onNotificationsChange: (field: 'emailStreakReminders' | 'emailWeeklyDigest', value: boolean) => void;
   onLogout: () => void;
   onDelete: () => void;
 }) {
   const preferences = [
-    { label: 'Advisor visibility', checked: Boolean(profile.advisorVisibility), onChange: (value: boolean) => onProfileChange('advisorVisibility', value) },
-    { label: 'Research use', checked: Boolean(profile.researchUse), onChange: (value: boolean) => onProfileChange('researchUse', value) },
-    { label: 'Streak emails (off by default, OD-4)', checked: notifications.emailStreakReminders, onChange: onNotificationsChange },
+    { label: 'Advisor visibility', checked: consent.advisorVisibility, onChange: (value: boolean) => onConsentChange('advisorVisibility', value) },
+    { label: 'Research use', checked: consent.researchUse, onChange: (value: boolean) => onConsentChange('researchUse', value) },
+    { label: 'Streak emails', checked: notifications.emailStreakReminders, onChange: (value: boolean) => onNotificationsChange('emailStreakReminders', value) },
+    { label: 'Weekly digest emails', checked: notifications.emailWeeklyDigest, onChange: (value: boolean) => onNotificationsChange('emailWeeklyDigest', value) },
   ];
-
   return (
     <ProfileSection title="Privacy, Opt-in Email & Account">
-      <div className="flex flex-wrap gap-x-2 gap-y-2 text-xs text-neutral-600">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-neutral-600">
         {preferences.map((preference) => (
           <label key={preference.label} className="inline-flex items-center gap-1.5">
             <input
@@ -239,13 +345,18 @@ function PrivacySection({
   );
 }
 
-function WeeklyStudyCard({ study }: { study: GameSummaryResponse }) {
-  const progress = Math.min(100, Math.round((study.minutesCompletedThisWeek / (study.hoursPerWeek * 60)) * 100));
+function WeeklyStudyCard({ study, profile }: { study: GameSummaryResponse | null; profile: StudentProfile }) {
+  if (!study) return null;
+  const divisor = study.hoursPerWeek > 0 ? study.hoursPerWeek * 60 : 0;
+  const progress = divisor > 0
+    ? Math.min(100, Math.round((study.minutesCompletedThisWeek / divisor) * 100))
+    : 0;
   return (
     <ProfileSection title="Weekly study goal">
       <p className="text-xs text-neutral-600">
-        {(study.minutesCompletedThisWeek / 60).toFixed(1)} of {study.hoursPerWeek} hours this week
+        {(study.minutesCompletedThisWeek / 60).toFixed(1)} of {profile.hoursPerWeek} hours this week
       </p>
+      <p className="text-xs text-neutral-600">Daily goal: {profile.dailyGoalMinutes} minutes</p>
       <div
         className="h-2 overflow-hidden rounded-full bg-brand-50"
         role="progressbar"
@@ -260,14 +371,12 @@ function WeeklyStudyCard({ study }: { study: GameSummaryResponse }) {
   );
 }
 
-function ReviewsCard({ reviews }: { reviews: ReviewsDueResponse }) {
+function ReviewsCard({ reviews, onReview }: { reviews: ReviewsDueResponse; onReview: () => void }) {
   return (
     <ProfileSection title="Reviews due today">
-      <p className="text-sm font-bold text-neutral-900">
-        {reviews.dueCount} concepts ready to review
-      </p>
+      <p className="text-sm font-bold text-neutral-900">{reviews.dueCount} concepts ready to review</p>
       <p className="text-xs leading-5 text-neutral-600">A short review helps keep these skills fresh.</p>
-      <Button variant="secondary" className="w-full">Review now</Button>
+      <Button variant="secondary" className="w-full" onClick={onReview}>Review now</Button>
     </ProfileSection>
   );
 }
@@ -276,58 +385,31 @@ function CareerCard({ readiness, onView }: { readiness: number; onView: () => vo
   return (
     <ProfileSection title="Career readiness">
       <p className="text-xs text-neutral-600">{readiness}% · See how your fit is progressing</p>
-      <Button variant="primary" className="w-full" onClick={onView}>
-        View gap analysis
-      </Button>
+      <Button variant="primary" className="w-full" onClick={onView}>View gap analysis</Button>
     </ProfileSection>
   );
 }
 
 function AssessmentCard() {
-  const [notice, setNotice] = useState('');
   return (
-    <ProfileSection title="22-Item Assessment">
+    <ProfileSection title="Career Assessment">
       <p className="text-xs leading-5 text-neutral-600">
-        Resume saved Likert progress (12 / 22 answered) to rank your best career fit.
+        Assessment progress is unavailable until the assessment API is connected.
       </p>
-      <Button
-        variant="primary"
-        className="w-full"
-        onClick={() => setNotice('Assessment resume is not available in this preview yet.')}
-      >
-        Resume (≤ 2 min)
-      </Button>
-      {notice && <p role="status" className="text-xs text-neutral-600">{notice}</p>}
     </ProfileSection>
   );
 }
 
 function AppearanceSection({
-  appearance,
   language,
-  onAppearanceChange,
   onLanguageChange,
 }: {
-  appearance: 'light' | 'dark';
   language: 'English (LTR)' | 'العربية (RTL)';
-  onAppearanceChange: (mode: 'light' | 'dark') => void;
   onLanguageChange: (value: 'English (LTR)' | 'العربية (RTL)') => void;
 }) {
   return (
     <ProfileSection title="Appearance & Language">
-      <div className="flex flex-wrap gap-2 text-xs">
-        {(['light', 'dark'] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={appearance === mode}
-            className={`rounded px-1 py-0.5 ${appearance === mode ? 'font-semibold text-brand-700' : 'text-neutral-600'}`}
-            onClick={() => onAppearanceChange(mode)}
-          >
-            {mode === 'light' ? '☀ Light' : '☾ Dark'}
-          </button>
-        ))}
-      </div>
+      <ThemeToggle />
       <div className="flex flex-wrap gap-2 text-xs">
         {(['English (LTR)', 'العربية (RTL)'] as const).map((option) => (
           <button
@@ -348,74 +430,115 @@ function AppearanceSection({
 function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () => Promise<void> }) {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(data.profile);
+  const [claims, setClaims] = useState(data.claims);
   const [notifications, setNotifications] = useState(data.notifications);
+  const [consent, setConsent] = useState(data.consent);
   const [savingGoal, setSavingGoal] = useState(false);
   const [message, setMessage] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [appearance, setAppearance] = useState<'light' | 'dark'>(
-    () => localStorage.getItem('masar-theme') === 'dark' ? 'dark' : 'light'
-  );
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [language, setLanguage] = useState<'English (LTR)' | 'العربية (RTL)'>(() =>
     localStorage.getItem('masar-language') === 'العربية (RTL)' ? 'العربية (RTL)' : 'English (LTR)'
   );
+  const [optionalStudy, setOptionalStudy] = useState<GameSummaryResponse | null>(null);
+  const [optionalReviews, setOptionalReviews] = useState<ReviewsDueResponse | null>(null);
+  const [optionalCareer, setOptionalCareer] = useState<GapAnalysisResponse | null>(null);
 
-  const handleGoalChange = async (hours: number) => {
+  useEffect(() => {
+    let active = true;
+    api.get<GameSummaryResponse>('/api/game/summary').then((value) => {
+      if (active) setOptionalStudy(value);
+    }).catch(() => { if (active) setOptionalStudy(null); });
+    api.get<ReviewsDueResponse>('/api/reviews/due').then((value) => {
+      if (active) setOptionalReviews(value);
+    }).catch(() => { if (active) setOptionalReviews(null); });
+    api.get<GapAnalysisResponse>('/api/gap-analysis').then((value) => {
+      if (active) setOptionalCareer(value);
+    }).catch(() => { if (active) setOptionalCareer(null); });
+    return () => { active = false; };
+  }, []);
+
+  const saveProfile = async (request: UpdateProfileRequest) => {
     setSavingGoal(true);
     setMessage('');
     try {
-      const result = await api.put<WeeklyGoalResponse>('/api/game/weekly-goal', { hoursPerWeek: hours });
-      setProfile((current) => ({ ...current, hoursPerWeek: result.hoursPerWeek, dailyGoalMinutes: result.dailyGoalMinutes }));
-      setMessage('Weekly study goal updated.');
+      const saved = await api.put<StudentProfile>('/api/profile', request);
+      setProfile(saved);
+      setMessage('Profile updated.');
     } catch (error) {
-      setMessage(error instanceof Error ? `Could not update study goal: ${error.message}` : 'Could not update study goal.');
+      setMessage(error instanceof Error ? `Could not update profile: ${error.message}` : 'Could not update profile.');
     } finally {
       setSavingGoal(false);
     }
   };
 
-  const handlePrivacyChange = (field: 'advisorVisibility' | 'researchUse', value: boolean) => {
-    setProfile((current) => ({ ...current, [field]: value }));
+  const handleConsentChange = async (field: 'advisorVisibility' | 'researchUse', value: boolean) => {
+    const previous = consent;
+    const next = { ...consent, [field]: value };
+    setConsent(next);
+    setMessage('');
+    try {
+      setConsent(await api.put<ConsentPreferences>('/api/profile/consent', next));
+    } catch (error) {
+      setConsent(previous);
+      setMessage(error instanceof Error ? `Could not update privacy settings: ${error.message}` : 'Could not update privacy settings.');
+    }
   };
 
-  const handleNotificationChange = async (value: boolean) => {
-    const next = { ...notifications, emailStreakReminders: value };
+  const handleNotificationChange = async (
+    field: 'emailStreakReminders' | 'emailWeeklyDigest',
+    value: boolean
+  ) => {
+    const previous = notifications;
+    const next = { ...notifications, [field]: value };
     setNotifications(next);
     setMessage('');
     try {
-      const saved = await api.put<NotificationPreferences>('/api/profile/notifications', next);
-      setNotifications(saved);
+      setNotifications(await api.put<NotificationPreferences>('/api/profile/notifications', next));
     } catch (error) {
-      setNotifications(notifications);
+      setNotifications(previous);
       setMessage(error instanceof Error ? `Could not update email preferences: ${error.message}` : 'Could not update email preferences.');
     }
   };
 
-  const handleSkillLevelSave = async (skillId: number, level: number) => {
-    const skills = data.claims.map((claim) => ({
-      skillId: claim.skillId,
-      selfLevel: claim.skillId === skillId ? level : claim.selfLevel,
-      ...(claim.evidenceUrl ? { evidenceUrl: claim.evidenceUrl } : {}),
-    }));
-    if (!skills.some((claim) => claim.skillId === skillId)) {
-      skills.push({ skillId, selfLevel: level });
-    }
+  const handleSkillLevelSave = async (skillId: number, level: number, evidenceUrl: string | null) => {
     setMessage('');
     try {
-      await api.put<UpdateSkillsResponse>('/api/profile/skills', { skills });
+      const latest = claims.map((claim) =>
+        claim.skillId === skillId
+          ? { skillId, selfLevel: level, evidenceUrl }
+          : { skillId: claim.skillId, selfLevel: claim.selfLevel, ...(claim.evidenceUrl ? { evidenceUrl: claim.evidenceUrl } : {}) }
+      );
+      if (!latest.some((claim) => claim.skillId === skillId)) {
+        latest.push({ skillId, selfLevel: level, evidenceUrl });
+      }
+      const result = await api.put<UpdateSkillsResponse>(
+        '/api/profile/skills',
+        latest as SkillClaimInput[]
+      );
+      setClaims(result.skills);
       setMessage('Skill claim updated.');
     } catch (error) {
       setMessage(error instanceof Error ? `Could not update skill claim: ${error.message}` : 'Could not update skill claim.');
     }
   };
 
-  const closeDelete = () => {
-    setDeleteOpen(false);
-    setMessage('Account deletion is not available in this preview. No account data was changed.');
-  };
-
-  const handleAppearanceChange = (mode: 'light' | 'dark') => {
-    setAppearance(mode);
-    localStorage.setItem('masar-theme', mode);
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) return;
+    setDeleting(true);
+    setMessage('');
+    try {
+      await api.delete('/api/auth/account', { data: { password: deletePassword } });
+      setAccessToken(null);
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
+      navigate('/login');
+    } catch (error) {
+      setMessage(error instanceof Error ? `Could not delete account: ${error.message}` : 'Could not delete account.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleLanguageChange = (value: 'English (LTR)' | 'العربية (RTL)') => {
@@ -423,98 +546,104 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
     localStorage.setItem('masar-language', value);
   };
 
+  const isCompleteWarning = data.completeness.percentage < 60;
+
   return (
     <div
-      className={`profile-page min-h-full bg-neutral-background ${appearance === 'dark' ? 'profile-page--dark' : ''}`}
+      className="profile-page min-h-full bg-neutral-background"
       dir={language === 'العربية (RTL)' ? 'rtl' : 'ltr'}
     >
       <div className="profile-layout mx-auto grid min-h-full max-w-[1440px] grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-6 lg:px-7 lg:py-6 xl:grid-cols-[minmax(0,1fr)_280px]">
-        <main className="min-w-0">
+        <section className="min-w-0">
           <header className="mb-5 flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h1 className="text-xl font-black leading-tight text-neutral-900 sm:text-2xl">
                 Student Profile & Settings
               </h1>
-              <p className="mt-1 text-xs font-medium text-severity-moderate-800 sm:text-sm">
-                Completeness: {data.completeness.percentage}% — add {data.completeness.missing.length} more skills & courses for sharper gap results
+              <p className={`mt-1 text-xs font-medium sm:text-sm ${isCompleteWarning ? 'text-severity-moderate-800' : 'text-neutral-600'}`}>
+                Completeness: {data.completeness.percentage}% — {data.completeness.missing.length} profile items remaining
               </p>
             </div>
-            <Bot className="mt-1 h-8 w-8 shrink-0 text-brand-700 sm:h-10 sm:w-10" aria-label="Masar assistant" />
+            <Mascot pose="normal" size={40} halo className="mt-1 shrink-0" decorative />
           </header>
 
-          <div className="profile-stat-strip mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 lg:hidden">
-            <span className="text-xs font-semibold text-neutral-700">Study stats</span>
-            <ProfileStat label="career fit" value={`${data.career.readinessScore}%`} icon={Compass} />
-            <ProfileStat label="day streak" value={`${data.study.currentStreak}-day`} icon={Flame} />
-            <ProfileStat label="XP" value={data.study.totalXp.toLocaleString()} icon={Star} />
-          </div>
+          {optionalStudy && (
+            <div className="profile-stat-strip mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-neutral-200 bg-neutral-surface px-3 py-2 lg:hidden">
+              <span className="text-xs font-semibold text-neutral-700">Study stats</span>
+              {optionalCareer && <ProfileStat label="career fit" value={`${optionalCareer.readinessScore}%`} icon={Compass} />}
+              <ProfileStat label="day streak" value={`${optionalStudy.currentStreak}-day`} icon={Flame} />
+              <ProfileStat label="XP" value={optionalStudy.totalXp.toLocaleString()} icon={Star} />
+            </div>
+          )}
 
           <div className="space-y-4">
-            <StudyGoalSection profile={profile} onGoalChange={handleGoalChange} isSaving={savingGoal} />
-            <SkillClaimsSection
-              claims={data.claims}
-              catalogue={data.catalogue}
-              onSaveLevel={handleSkillLevelSave}
-            />
+            <StudyGoalSection profile={profile} onSave={saveProfile} isSaving={savingGoal} />
+            <SkillClaimsSection claims={claims} catalogue={data.catalogue} onSaveLevel={handleSkillLevelSave} />
             <PrivacySection
-              profile={profile}
+              consent={consent}
               notifications={notifications}
-              onProfileChange={handlePrivacyChange}
+              onConsentChange={handleConsentChange}
               onNotificationsChange={handleNotificationChange}
               onLogout={() => void onLogout()}
               onDelete={() => setDeleteOpen(true)}
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:hidden">
               <AssessmentCard />
-              <AppearanceSection
-                appearance={appearance}
-                language={language}
-                onAppearanceChange={handleAppearanceChange}
-                onLanguageChange={handleLanguageChange}
-              />
+              <AppearanceSection language={language} onLanguageChange={handleLanguageChange} />
             </div>
           </div>
           {message && <p role="status" className="mt-3 text-xs text-neutral-600">{message}</p>}
 
           <ConfirmationModal
             isOpen={deleteOpen}
-            onClose={() => setDeleteOpen(false)}
-            onConfirm={closeDelete}
+            onClose={() => {
+              if (!deleting) {
+                setDeleteOpen(false);
+                setDeletePassword('');
+              }
+            }}
+            onConfirm={() => void handleDeleteAccount()}
             variant="destructive"
             title="Delete account"
-            description="Account deletion is not available in this preview. No account data will be changed."
-            confirmText="Got it"
-            cancelText="Cancel"
-          />
-        </main>
+            description="This action deletes your account. Enter your password to confirm."
+            confirmText="Delete account"
+            isLoading={deleting}
+            confirmDisabled={!deletePassword || deleting}
+          >
+            <div className="px-6 pb-2">
+              <Input
+                label="Password"
+                type="password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
+          </ConfirmationModal>
+        </section>
 
         <aside className="hidden space-y-4 lg:block">
-          <Card className="profile-panel rounded-2xl border-2 shadow-none">
-            <CardContent className="space-y-3 p-4">
-              <h2 className="text-sm font-bold text-neutral-900">Your study stats</h2>
-              <div className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-neutral-600">
-                <span>{data.career.readinessScore}% career fit</span>
-                <span aria-hidden="true">·</span>
-                <span>{data.study.currentStreak}-day streak</span>
-                <span aria-hidden="true">·</span>
-                <span>{data.study.totalXp.toLocaleString()} XP</span>
-              </div>
-            </CardContent>
-          </Card>
-          <WeeklyStudyCard study={data.study} />
-          <ReviewsCard reviews={data.reviews} />
-          <CareerCard
-            readiness={data.career.readinessScore}
-            onView={() => navigate('/gap-analysis')}
-          />
+          {optionalStudy && (
+            <Card className="profile-panel rounded-2xl border-2 shadow-none">
+              <CardContent className="space-y-3 p-4">
+                <h2 className="text-sm font-bold text-neutral-900">Your study stats</h2>
+                <div className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-neutral-600">
+                  {optionalCareer && <><span>{optionalCareer.readinessScore}% career fit</span><span aria-hidden="true">·</span></>}
+                  <span>{optionalStudy.currentStreak}-day streak</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{optionalStudy.totalXp.toLocaleString()} XP</span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          <WeeklyStudyCard study={optionalStudy} profile={profile} />
+          {optionalReviews && <ReviewsCard reviews={optionalReviews} onReview={() => navigate('/path')} />}
+          {optionalCareer && (
+            <CareerCard readiness={optionalCareer.readinessScore} onView={() => navigate('/gap-analysis')} />
+          )}
           <div className="hidden space-y-4 xl:block">
             <AssessmentCard />
-            <AppearanceSection
-              appearance={appearance}
-              language={language}
-              onAppearanceChange={handleAppearanceChange}
-              onLanguageChange={handleLanguageChange}
-            />
+            <AppearanceSection language={language} onLanguageChange={handleLanguageChange} />
           </div>
         </aside>
       </div>
@@ -534,21 +663,24 @@ export function ProfilePage() {
       api.get<StudentProfile>('/api/profile'),
       api.get<ProfileCompleteness>('/api/profile/completeness'),
       api.get<SkillClaim[]>('/api/profile/skills'),
-      api.get<SkillDto[]>('/api/skills'),
-      api.get<GameSummaryResponse>('/api/game/summary'),
-      api.get<ReviewsDueResponse>('/api/reviews/due'),
-      api.get<GapAnalysisResponse>('/api/gap-analysis'),
+      api.get<PagedResult<SkillDto>>('/api/skills'),
       api.get<NotificationPreferences>('/api/profile/notifications'),
+      api.get<ConsentPreferences>('/api/profile/consent'),
     ])
-      .then(([profile, completeness, claims, catalogue, study, reviews, career, notifications]) => {
-        if (active) setData({ profile, completeness, claims, catalogue, study, reviews, career, notifications });
+      .then(([profile, completeness, claims, catalogue, notifications, consent]) => {
+        if (active) setData({
+          profile,
+          completeness,
+          claims,
+          catalogue: catalogue.items,
+          notifications,
+          consent,
+        });
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load profile settings.');
       });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [retry]);
 
   if (error) {
@@ -556,14 +688,7 @@ export function ProfilePage() {
       <div className="mx-auto max-w-xl p-6" role="alert">
         <h1 className="text-lg font-bold text-neutral-900">Profile settings could not be loaded</h1>
         <p className="mt-2 text-sm text-neutral-600">{error}</p>
-        <Button
-          className="mt-4"
-          onClick={() => {
-            setError('');
-            setData(null);
-            setRetry((current) => current + 1);
-          }}
-        >
+        <Button className="mt-4" onClick={() => { setError(''); setData(null); setRetry((current) => current + 1); }}>
           Try again
         </Button>
       </div>
@@ -576,6 +701,5 @@ export function ProfilePage() {
       </div>
     );
   }
-
   return <ProfileContent data={data} onLogout={onLogout} />;
 }

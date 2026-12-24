@@ -19,6 +19,8 @@ export interface ConfirmationModalProps {
   cancelText?: string;
   variant?: 'primary' | 'destructive';
   isLoading?: boolean;
+  confirmDisabled?: boolean;
+  children?: React.ReactNode;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -31,6 +33,8 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   cancelText = 'Cancel',
   variant = 'primary',
   isLoading = false,
+  confirmDisabled = false,
+  children,
 }) => {
   const isDestructive = variant === 'destructive';
   const cancelBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -42,6 +46,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {children}
         <DialogFooter>
           <Button
             ref={isDestructive ? cancelBtnRef : undefined}
@@ -55,6 +60,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             variant={isDestructive ? 'destructive' : 'primary'}
             onClick={onConfirm}
             isLoading={isLoading}
+            disabled={confirmDisabled}
           >
             {confirmText}
           </Button>

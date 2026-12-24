@@ -104,8 +104,6 @@ assert.strictEqual(
   'dailyGoalMinutes must be derived as round(hoursPerWeek * 60 / 7)'
 );
 assert.strictEqual(typeof mockProfile.timezone, 'string');
-assert.strictEqual(typeof mockProfile.targetCareerId, 'number');
-assert.strictEqual(typeof mockProfile.targetTrackId, 'number');
 assert.ok(mockProfile.interests.length > 0);
 console.log('✓ Student Profile & derived dailyGoalMinutes verified.');
 
@@ -113,8 +111,8 @@ console.log('✓ Student Profile & derived dailyGoalMinutes verified.');
 assert.ok(Array.isArray(mockProfileSkills));
 for (const s of mockProfileSkills) {
   assert.strictEqual(typeof s.skillId, 'number');
-  assert.strictEqual(typeof s.canonicalName, 'string');
-  assert.ok(s.effectiveLevel >= 0 && s.effectiveLevel <= 5, 'Level must be 0-5');
+  assert.strictEqual(typeof s.skillName, 'string');
+  assert.ok(s.selfLevel >= 0 && s.selfLevel <= 5, 'Level must be 0-5');
 }
 console.log('✓ Profile Skills mock fixture verified.');
 
@@ -124,9 +122,9 @@ assert.ok(Array.isArray(mockProfileCompleteness.missing));
 console.log('✓ Profile Completeness mock fixture verified.');
 
 // 7. Verify Skills Catalogue mock
-assert.ok(mockSkillsCatalogue.length >= 5);
-for (const item of mockSkillsCatalogue) {
-  assert.strictEqual(typeof item.skillId, 'number');
+assert.ok(mockSkillsCatalogue.items.length >= 5);
+for (const item of mockSkillsCatalogue.items) {
+  assert.strictEqual(typeof item.id, 'number');
   assert.ok(Array.isArray(item.aliases), 'Aliases must be array');
 }
 console.log('✓ Skills Catalogue mock fixture verified.');

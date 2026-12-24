@@ -1,42 +1,53 @@
-[
+{
+  "items": [
   {
-    "skillId": 12,
+    "id": 12,
+    "slug": "csharp-dotnet",
     "canonicalName": "C# / .NET",
-    "category": "Backend",
+    "category": "framework",
     "description": "Modern C# programming language, ASP.NET Core, and Entity Framework Core.",
-    "aliases": ["C#", "dotnet", ".NET", "C-Sharp", "ASP.NET"],
-    "prerequisites": [10]
+    "typicalLearningHours": 40,
+    "aliases": ["C#", "dotnet", ".NET", "C-Sharp", "ASP.NET"]
   },
   {
-    "skillId": 14,
+    "id": 14,
+    "slug": "react",
     "canonicalName": "React",
-    "category": "Frontend",
+    "category": "framework",
     "description": "React component architecture, hooks, state management, and modern SPA design.",
-    "aliases": ["React.js", "ReactJS", "React 19"],
-    "prerequisites": [11, 13]
+    "typicalLearningHours": 30,
+    "aliases": ["React.js", "ReactJS", "React 19"]
   },
   {
-    "skillId": 19,
+    "id": 19,
+    "slug": "postgresql",
     "canonicalName": "PostgreSQL",
-    "category": "Database",
+    "category": "database",
     "description": "Relational database design, SQL querying, indexing, and pgvector.",
-    "aliases": ["Postgres", "psql", "Postgre"],
-    "prerequisites": []
+    "typicalLearningHours": 24,
+    "aliases": ["Postgres", "psql", "Postgre"]
   },
   {
-    "skillId": 44,
+    "id": 44,
+    "slug": "docker",
     "canonicalName": "Docker",
-    "category": "DevOps",
+    "category": "tooling",
     "description": "Containerization, Dockerfiles, multi-stage builds, and Docker Compose.",
-    "aliases": ["Docker container", "Containers", "Compose"],
-    "prerequisites": []
+    "typicalLearningHours": 16,
+    "aliases": ["Docker container", "Containers", "Compose"]
   },
   {
-    "skillId": 45,
+    "id": 45,
+    "slug": "cicd-pipelines",
     "canonicalName": "CI/CD Pipelines",
-    "category": "DevOps",
+    "category": "practice",
     "description": "Automated build, test, and deployment workflows with GitHub Actions.",
-    "aliases": ["GitHub Actions", "CI", "CD", "Continuous Integration"],
-    "prerequisites": [44]
+    "typicalLearningHours": 12,
+    "aliases": ["GitHub Actions", "CI", "CD", "Continuous Integration"]
   }
-]
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 5,
+  "hasNextPage": false
+}
