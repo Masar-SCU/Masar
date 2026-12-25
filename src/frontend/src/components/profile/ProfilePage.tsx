@@ -15,6 +15,7 @@ import type {
   StudentProfile,
   UpdateProfileRequest,
   UpdateSkillsResponse,
+  AssessmentAttempt,
 } from '../../types/api';
 import { api, setAccessToken } from '../../lib/api';
 import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from '../../lib/constants';
@@ -413,12 +414,13 @@ function WeeklyStudyCard({ study, profile }: { study: GameSummaryResponse | null
   );
 }
 
-function ReviewsCard({ reviews, onReview }: { reviews: ReviewsDueResponse; onReview: () => void }) {
+function ReviewsCard({ reviews }: { reviews: ReviewsDueResponse }) {
   return (
     <ProfileSection title="Reviews due today">
       <p className="text-sm font-bold text-neutral-text">{reviews.dueCount} concepts ready to review</p>
-      <p className="text-xs leading-5 text-neutral-muted">A short review helps keep these skills fresh.</p>
-      <Button variant="secondary" className="w-full" onClick={onReview}>Review now</Button>
+      <p className="text-xs leading-5 text-neutral-muted">
+        Review destination is unavailable until the reviews API is connected.
+      </p>
     </ProfileSection>
   );
 }
@@ -432,11 +434,27 @@ function CareerCard({ readiness, onView }: { readiness: number; onView: () => vo
   );
 }
 
-function AssessmentCard() {
+function AssessmentCard({ attempt }: { attempt: AssessmentAttempt | null }) {
+  if (!attempt) {
+    return (
+      <ProfileSection title="Career Assessment">
+        <p className="text-xs leading-5 text-neutral-muted">
+          Assessment progress is unavailable until the assessment API is connected.
+        </p>
+      </ProfileSection>
+    );
+  }
+
+  const progress = attempt.status === 'completed'
+    ? attempt.questions.length
+    : attempt.answers.length;
   return (
     <ProfileSection title="Career Assessment">
+      <p className="text-sm font-bold text-neutral-text">
+        {progress} / {attempt.questions.length} answered
+      </p>
       <p className="text-xs leading-5 text-neutral-muted">
-        Assessment progress is unavailable until the assessment API is connected.
+        Progress is loaded from your saved assessment attempt.
       </p>
     </ProfileSection>
   );
@@ -487,6 +505,7 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
   const [optionalStudy, setOptionalStudy] = useState<GameSummaryResponse | null>(null);
   const [optionalReviews, setOptionalReviews] = useState<ReviewsDueResponse | null>(null);
   const [optionalCareer, setOptionalCareer] = useState<GapAnalysisResponse | null>(null);
+  const [assessmentAttempt, setAssessmentAttempt] = useState<AssessmentAttempt | null>(null);
 
   useEffect(() => {
     const isArabic = language === 'العربية (RTL)';
@@ -505,6 +524,18 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
     api.get<GapAnalysisResponse>('/api/gap-analysis').then((value) => {
       if (active) setOptionalCareer(value);
     }).catch(() => { if (active) setOptionalCareer(null); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api.post<AssessmentAttempt>('/api/assessments')
+      .then((attempt) => {
+        if (active) setAssessmentAttempt(attempt);
+      })
+      .catch(() => {
+        if (active) setAssessmentAttempt(null);
+      });
     return () => { active = false; };
   }, []);
 
@@ -642,7 +673,7 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
               }}
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:hidden">
-              <AssessmentCard />
+              <AssessmentCard attempt={assessmentAttempt} />
               <AppearanceSection language={language} onLanguageChange={handleLanguageChange} />
             </div>
           </div>
@@ -697,12 +728,12 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
             </Card>
           )}
           <WeeklyStudyCard study={optionalStudy} profile={profile} />
-          {optionalReviews && <ReviewsCard reviews={optionalReviews} onReview={() => navigate('/path')} />}
+          {optionalReviews && <ReviewsCard reviews={optionalReviews} />}
           {optionalCareer && (
             <CareerCard readiness={optionalCareer.readinessScore} onView={() => navigate('/gap-analysis')} />
           )}
           <div className="hidden space-y-4 xl:block">
-            <AssessmentCard />
+            <AssessmentCard attempt={assessmentAttempt} />
             <AppearanceSection language={language} onLanguageChange={handleLanguageChange} />
           </div>
         </aside>

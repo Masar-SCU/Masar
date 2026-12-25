@@ -22,6 +22,8 @@ import type {
   RegisterResponse,
   PagedResult,
   SkillDto,
+  AssessmentAttempt,
+  SaveAssessmentAnswersResult,
 } from '../src/types/api.ts';
 import {
   mockAuth,
@@ -516,6 +518,24 @@ const accountDeleteResponse = await apiClient.delete('/api/auth/account', {
   data: { password: 'SecurePassword123!' },
 });
 assert.strictEqual(accountDeleteResponse.status, 202);
+
+const assessmentAttempt = await api.post<AssessmentAttempt>('/api/assessments');
+assert.strictEqual(assessmentAttempt.status, 'in_progress');
+assert.strictEqual(assessmentAttempt.questions.length, 22);
+assert.strictEqual(assessmentAttempt.answers.length, 0);
+
+const savedAssessmentAnswers = await api.put<SaveAssessmentAnswersResult>(
+  `/api/assessments/${assessmentAttempt.attemptId}/answers`,
+  {
+    answers: [
+      { questionId: assessmentAttempt.questions[0].id, value: 4 },
+      { questionId: assessmentAttempt.questions[1].id, value: 3 },
+    ],
+  }
+);
+assert.strictEqual(savedAssessmentAnswers.answeredCount, 2);
+assert.strictEqual(savedAssessmentAnswers.questionCount, 22);
+assert.strictEqual(savedAssessmentAnswers.answers.length, 2);
 
 console.log('✓ Full-catalogue search and account deletion contract mocks verified.');
 

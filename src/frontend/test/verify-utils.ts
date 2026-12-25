@@ -77,6 +77,10 @@ assert.ok(profileSource.includes("document.documentElement.setAttribute('dir'"))
 assert.ok(profileSource.includes("document.documentElement.setAttribute('lang'"));
 assert.ok(profileSource.includes('/api/skills?search='));
 assert.ok(profileSource.includes('trimmedUrl !== savedUrl'));
+assert.ok(profileSource.includes("api.post<AssessmentAttempt>('/api/assessments')"));
+assert.ok(!profileSource.includes('12 / 22 answered'));
+assert.ok(profileSource.includes('function ReviewsCard'));
+assert.ok(!profileSource.includes('onClick={onReview}'));
 assert.ok(!profileSource.includes('bg-white'));
 assert.ok(profileSectionSource.includes('text-neutral-text'));
 assert.ok(profileSectionSource.includes('border-neutral-border'));

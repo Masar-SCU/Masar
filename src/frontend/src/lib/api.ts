@@ -204,6 +204,28 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
   }
 
   if (method === 'post') {
+    if (pathname === '/api/assessments') {
+      return {
+        status: 200,
+        data: {
+          attemptId: '11111111-1111-1111-1111-111111111111',
+          status: 'in_progress',
+          startedAt: '2026-12-20T10:00:00Z',
+          questions: mocks.meta.contentVersion > 0
+            ? Array.from({ length: 22 }, (_, index) => ({
+                id: index + 1,
+                code: `assessment-q-${index + 1}`,
+                category: ['interest', 'work_style', 'problem_type', 'career_intent'][index % 4],
+                prompt: `Assessment question ${index + 1}`,
+                minLabel: 'Strongly disagree',
+                maxLabel: 'Strongly agree',
+                sequence: index + 1,
+              }))
+            : [],
+          answers: [],
+        },
+      };
+    }
     if (pathname === '/api/auth/login') {
       return { status: 200, data: mocks.auth };
     }
@@ -272,6 +294,26 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
   }
 
   if (method === 'put') {
+    if (/^\/api\/assessments\/[^/]+\/answers$/.test(pathname)) {
+      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const answers = Array.isArray(body?.answers)
+        ? body.answers.filter((answer: { questionId?: unknown; value?: unknown }) =>
+            typeof answer.questionId === 'number'
+            && typeof answer.value === 'number'
+            && answer.value >= 1
+            && answer.value <= 5
+          )
+        : [];
+      return {
+        status: 200,
+        data: {
+          attemptId: pathname.split('/')[3],
+          answeredCount: answers.length,
+          questionCount: 22,
+          answers,
+        },
+      };
+    }
     if (pathname === '/api/profile/skills') {
       const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
       const claims = Array.isArray(body) ? body : [];

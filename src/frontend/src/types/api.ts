@@ -407,19 +407,37 @@ export interface ProjectDto {
 // =============================================================================
 
 export interface AssessmentQuestion {
+  id: number;
+  code: string;
+  category: 'interest' | 'work_style' | 'problem_type' | 'career_intent';
+  prompt: string;
+  minLabel: string;
+  maxLabel: string;
+  sequence: number;
+}
+
+export interface AssessmentAnswer {
   questionId: number;
-  text: string;
-  category: string;
-  weight: number;
+  value: number;
 }
 
-export interface StartAssessmentResponse {
-  attemptId: number;
+export interface AssessmentAttempt {
+  attemptId: string;
+  status: 'in_progress' | 'completed' | 'abandoned';
+  startedAt: string;
   questions: AssessmentQuestion[];
+  answers: AssessmentAnswer[];
 }
 
-export interface SaveAnswersRequest {
-  answers: Array<{ questionId: number; value: number }>;
+export interface SaveAssessmentAnswersRequest {
+  answers: AssessmentAnswer[];
+}
+
+export interface SaveAssessmentAnswersResult {
+  attemptId: string;
+  answeredCount: number;
+  questionCount: number;
+  answers: AssessmentAnswer[];
 }
 
 export type RecommendationReasonType = 'skill' | 'interest';
