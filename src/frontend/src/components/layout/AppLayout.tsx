@@ -48,7 +48,9 @@ export const AppLayout: React.FC = () => {
         >
           <Menu size={22} />
         </button>
-        <span className="font-bold text-brand-700 dark:text-brand-300">masar</span>
+        <span className="font-bold text-brand-700 dark:text-brand-300">
+          masar
+        </span>
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
           OT
         </div>
@@ -65,9 +67,11 @@ export const AppLayout: React.FC = () => {
           border-e border-neutral-border
           flex flex-col
           transform transition-transform duration-300
-          ${sidebarOpen
-            ? "translate-x-0"
-            : "ltr:-translate-x-full rtl:translate-x-full md:translate-x-0"}
+          ${
+            sidebarOpen
+              ? "translate-x-0"
+              : "ltr:-translate-x-full rtl:translate-x-full md:translate-x-0"
+          }
         `}
       >
         {/* Logo */}
@@ -75,7 +79,9 @@ export const AppLayout: React.FC = () => {
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
             M
           </div>
-          <h1 className="hidden font-bold text-brand-700 dark:text-brand-300 lg:block">masar</h1>
+          <h1 className="hidden font-bold text-brand-700 dark:text-brand-300 lg:block">
+            masar
+          </h1>
 
           {/* Close button - Mobile only */}
           <button
@@ -117,11 +123,11 @@ export const AppLayout: React.FC = () => {
         </nav>
 
         {/* Logout */}
-        <div className="border-t border-neutral-100 p-2 lg:p-3">
+        <div className="border-t border-neutral-border p-2 lg:p-3">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-bold uppercase text-error-700 transition-colors hover:bg-error-bg lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs"
+            className="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-bold uppercase text-error-400 dark:hover:bg-error-900/20  transition-colors hover:bg-error-bg lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs"
           >
             <LogOut size={18} />
             Sign Out
