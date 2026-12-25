@@ -77,7 +77,9 @@ assert.ok(profileSource.includes("document.documentElement.setAttribute('dir'"))
 assert.ok(profileSource.includes("document.documentElement.setAttribute('lang'"));
 assert.ok(profileSource.includes('/api/skills?search='));
 assert.ok(profileSource.includes('trimmedUrl !== savedUrl'));
+assert.ok(profileSource.includes('const handleStartAssessment = async () =>'));
 assert.ok(profileSource.includes("api.post<AssessmentAttempt>('/api/assessments')"));
+assert.ok(!/useEffect\([^)]*=>\s*\{[\s\S]{0,200}\/api\/assessments/.test(profileSource));
 assert.ok(!profileSource.includes('12 / 22 answered'));
 assert.ok(profileSource.includes('function ReviewsCard'));
 assert.ok(!profileSource.includes('onClick={onReview}'));
