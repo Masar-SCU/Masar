@@ -154,8 +154,33 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
     if (pathname === '/api/profile/skills') return { status: 200, data: mocks.skills };
     if (pathname === '/api/profile/projects') return { status: 200, data: mocks.projects };
     if (pathname === '/api/profile/notifications') return { status: 200, data: mocks.notifications };
+    if (pathname === '/api/profile/consent') return { status: 200, data: mocks.consent };
     if (pathname === '/api/profile') return { status: 200, data: mocks.profile };
-    if (pathname === '/api/skills') return { status: 200, data: mocks.catalogue };
+    if (pathname === '/api/skills') {
+      const requestUrl = new URL(url, 'http://localhost');
+      const search = requestUrl.searchParams.get('search')?.trim().toLocaleLowerCase() ?? '';
+      const page = Math.max(1, Number(requestUrl.searchParams.get('page') ?? 1) || 1);
+      const requestedPageSize = Number(requestUrl.searchParams.get('pageSize') ?? 20) || 20;
+      const pageSize = Math.min(100, Math.max(1, requestedPageSize));
+      const items = search
+        ? mocks.catalogue.items.filter((skill) =>
+            skill.canonicalName.toLocaleLowerCase().includes(search)
+            || skill.aliases.some((alias) => alias.toLocaleLowerCase().includes(search))
+          )
+        : mocks.catalogue.items;
+      const start = (page - 1) * pageSize;
+      const pagedItems = items.slice(start, start + pageSize);
+      return {
+        status: 200,
+        data: {
+          items: pagedItems,
+          page,
+          pageSize,
+          totalCount: items.length,
+          hasNextPage: start + pagedItems.length < items.length,
+        },
+      };
+    }
     if (pathname === '/api/careers') return { status: 200, data: mocks.careers };
     if (pathname === '/api/recommendations') return { status: 200, data: mocks.recommendations };
     if (pathname === '/api/gap-analysis') return { status: 200, data: mocks.gapAnalysis };
@@ -179,6 +204,28 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
   }
 
   if (method === 'post') {
+    if (pathname === '/api/assessments') {
+      return {
+        status: 200,
+        data: {
+          attemptId: '11111111-1111-1111-1111-111111111111',
+          status: 'in_progress',
+          startedAt: '2026-12-20T10:00:00Z',
+          questions: mocks.meta.contentVersion > 0
+            ? Array.from({ length: 22 }, (_, index) => ({
+                id: index + 1,
+                code: `assessment-q-${index + 1}`,
+                category: ['interest', 'work_style', 'problem_type', 'career_intent'][index % 4],
+                prompt: `Assessment question ${index + 1}`,
+                minLabel: 'Strongly disagree',
+                maxLabel: 'Strongly agree',
+                sequence: index + 1,
+              }))
+            : [],
+          answers: [],
+        },
+      };
+    }
     if (pathname === '/api/auth/login') {
       return { status: 200, data: mocks.auth };
     }
@@ -247,36 +294,68 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
   }
 
   if (method === 'put') {
+    if (/^\/api\/assessments\/[^/]+\/answers$/.test(pathname)) {
+      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const answers = Array.isArray(body?.answers)
+        ? body.answers.filter((answer: { questionId?: unknown; value?: unknown }) =>
+            typeof answer.questionId === 'number'
+            && typeof answer.value === 'number'
+            && answer.value >= 1
+            && answer.value <= 5
+          )
+        : [];
+      return {
+        status: 200,
+        data: {
+          attemptId: pathname.split('/')[3],
+          answeredCount: answers.length,
+          questionCount: 22,
+          answers,
+        },
+      };
+    }
     if (pathname === '/api/profile/skills') {
-      return { status: 200, data: { updated: mocks.skills.length, skills: mocks.skills } };
+      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const claims = Array.isArray(body) ? body : [];
+      const byId = new Map(mocks.skills.map((claim) => [claim.skillId, claim]));
+      const skills = claims.map((claim: { skillId: number; selfLevel: number; evidenceUrl?: string | null }) => {
+        const existing = byId.get(claim.skillId);
+        return {
+          ...(existing ?? {
+            skillId: claim.skillId,
+            skillName: mocks.catalogue.items.find((skill) => skill.id === claim.skillId)?.canonicalName ?? `Skill ${claim.skillId}`,
+            category: 'practice',
+            calibratedLevel: null,
+            source: 'self',
+            evidenceVerified: false,
+            updatedAt: new Date().toISOString(),
+          }),
+          selfLevel: claim.selfLevel,
+          evidenceUrl: claim.evidenceUrl ?? existing?.evidenceUrl ?? null,
+        };
+      });
+      return { status: 200, data: { updated: skills.length, skills } };
     }
     if (pathname === '/api/profile/notifications') {
       const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
       return { status: 200, data: body || mocks.notifications };
+    }
+    if (pathname === '/api/profile/consent') {
+      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      return { status: 200, data: body || mocks.consent };
     }
     if (pathname === '/api/path/preferences') {
       const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
       return { status: 200, data: body || mocks.pathPreferences };
     }
     if (pathname === '/api/profile') {
-      return { status: 200, data: mocks.profile };
-    }
-    if (pathname === '/api/game/weekly-goal') {
-      let hours = 5;
-      try {
-        if (config.data) {
-          const parsed = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
-          if (parsed && typeof parsed.hoursPerWeek === 'number') hours = parsed.hoursPerWeek;
-        }
-      } catch {
-        // fallback to default
-      }
+      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const merged = body ? { ...mocks.profile, ...body } : mocks.profile;
       return {
         status: 200,
         data: {
-          hoursPerWeek: hours,
-          dailyGoalMinutes: Math.round((hours * 60) / 7),
-          projectedCompletion: '2027-03-12',
+          ...merged,
+          dailyGoalMinutes: Math.round((Number(merged.hoursPerWeek) * 60) / 7),
         },
       };
     }
@@ -285,6 +364,9 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
   if (method === 'delete') {
     if (pathname === '/api/game/exam-pause') {
       return { status: 204 };
+    }
+    if (pathname === '/api/auth/account') {
+      return { status: 202 };
     }
   }
 

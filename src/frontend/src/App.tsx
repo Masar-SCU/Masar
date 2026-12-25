@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
+import { ProfilePage } from './components/profile/ProfilePage';
 import { Input, Button } from './components/ui';
 
 const DesignSystemShowcase =
@@ -57,7 +58,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Navigate to="/path" replace />} />
           <Route path="/path" element={<div className="text-neutral-600">Path Page (Slice 2/3)</div>} />
-          <Route path="/profile" element={<div className="text-neutral-600">Profile Page (Slice 1)</div>} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/gap-analysis" element={<div className="text-neutral-600">Gap Analysis Page (Slice 2)</div>} />
           <Route path="/mentor" element={<div className="text-neutral-600">AI Mentor Page (Slice 7)</div>} />
           {DesignSystemShowcase && (

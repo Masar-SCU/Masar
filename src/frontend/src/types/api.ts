@@ -83,6 +83,8 @@ export interface PagedResponse<T> {
   hasNextPage: boolean;
 }
 
+export type PagedResult<T> = PagedResponse<T>;
+
 /** @deprecated Alias for PagedResponse */
 export type PaginatedResponse<T> = PagedResponse<T>;
 
@@ -205,29 +207,27 @@ export interface AuthResponse {
 // =============================================================================
 
 export interface StudentProfile {
-  userId: string;
-  email: string;
-  academicYear: number;
+  id: string;
+  academicYear: number | null;
   /** Authoritative weekly study goal (1..20 hours, default 5) */
   hoursPerWeek: number;
   /** Read-only derived daily goal in minutes: round(hoursPerWeek * 60 / 7) */
   dailyGoalMinutes: number;
   /** IANA timezone string (e.g. 'Africa/Cairo') */
   timezone: string;
-  careerGoalText: string;
+  careerGoalText: string | null;
   interests: string[];
-  targetCareerId?: number | null;
-  targetTrackId?: number | null;
-  advisorVisibility?: boolean;
-  researchUse?: boolean;
+  onboardingStep: number;
+  onboardingCompletedAt: string | null;
+  updatedAt: string;
 }
 
 export interface UpdateProfileRequest {
-  academicYear?: number;
-  hoursPerWeek?: number;
-  timezone?: string;
-  careerGoalText?: string;
-  interests?: string[];
+  academicYear: number | null;
+  hoursPerWeek: number;
+  timezone: string;
+  careerGoalText?: string | null;
+  interests: string[];
 }
 
 export interface ProfileCompleteness {
@@ -235,27 +235,24 @@ export interface ProfileCompleteness {
   missing: string[];
 }
 
-export type SkillClaimSource = 'self' | 'calibration' | 'course';
+export type SkillClaimSource = 'self' | 'placement' | 'course_map';
 
 export interface SkillClaim {
   skillId: number;
-  canonicalName: string;
+  skillName: string;
+  category: 'language' | 'framework' | 'database' | 'tooling' | 'cloud' | 'practice' | 'theory' | 'soft';
   selfLevel: number;
   calibratedLevel: number | null;
-  effectiveLevel: number;
   source: SkillClaimSource;
-  verified: boolean;
-  evidenceUrl?: string;
+  evidenceUrl: string | null;
+  evidenceVerified: boolean;
+  updatedAt: string;
 }
 
 export interface SkillClaimInput {
   skillId: number;
   selfLevel: number;
-  evidenceUrl?: string;
-}
-
-export interface UpdateSkillsRequest {
-  skills: SkillClaimInput[];
+  evidenceUrl?: string | null;
 }
 
 export interface UpdateSkillsResponse {
@@ -333,12 +330,13 @@ export interface UpdatePathPreferencesRequest {
 // =============================================================================
 
 export interface SkillDto {
-  skillId: number;
+  id: number;
+  slug: string;
   canonicalName: string;
-  category: string;
-  description: string;
+  category: 'language' | 'framework' | 'database' | 'tooling' | 'cloud' | 'practice' | 'theory' | 'soft';
+  description: string | null;
+  typicalLearningHours: number | null;
   aliases: string[];
-  prerequisites: number[];
 }
 
 export interface TrackDto {
@@ -409,19 +407,37 @@ export interface ProjectDto {
 // =============================================================================
 
 export interface AssessmentQuestion {
+  id: number;
+  code: string;
+  category: 'interest' | 'work_style' | 'problem_type' | 'career_intent';
+  prompt: string;
+  minLabel: string;
+  maxLabel: string;
+  sequence: number;
+}
+
+export interface AssessmentAnswer {
   questionId: number;
-  text: string;
-  category: string;
-  weight: number;
+  value: number;
 }
 
-export interface StartAssessmentResponse {
-  attemptId: number;
+export interface AssessmentAttempt {
+  attemptId: string;
+  status: 'in_progress' | 'completed' | 'abandoned';
+  startedAt: string;
   questions: AssessmentQuestion[];
+  answers: AssessmentAnswer[];
 }
 
-export interface SaveAnswersRequest {
-  answers: Array<{ questionId: number; value: number }>;
+export interface SaveAssessmentAnswersRequest {
+  answers: AssessmentAnswer[];
+}
+
+export interface SaveAssessmentAnswersResult {
+  attemptId: string;
+  answeredCount: number;
+  questionCount: number;
+  answers: AssessmentAnswer[];
 }
 
 export type RecommendationReasonType = 'skill' | 'interest';
