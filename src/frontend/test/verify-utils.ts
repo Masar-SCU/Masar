@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cn } from '../src/lib/utils.ts';
 import { calculateWeeklyProgress } from '../src/lib/profile.ts';
+import { fetchAllSkillSearchResults } from '../src/lib/skillSearch.ts';
+import type { PagedResult, SkillDto } from '../src/types/api.ts';
 
 console.log('--- Verifying cn() tailwind-merge configuration ---');
 
@@ -70,6 +72,7 @@ assert.ok(profileSource.includes('text-neutral-text'));
 assert.ok(profileSource.includes('dark:text-brand-300'));
 assert.ok(profileSource.includes('dark:text-warning-300'));
 assert.ok(profileSource.includes('dark:bg-brand-950'));
+assert.ok(profileSource.includes('dark:bg-neutral-800'));
 assert.ok(profileSource.includes("document.documentElement.setAttribute('dir'"));
 assert.ok(profileSource.includes("document.documentElement.setAttribute('lang'"));
 assert.ok(profileSource.includes('/api/skills?search='));
@@ -81,5 +84,56 @@ assert.ok(!profileSectionSource.includes('hover:border-neutral-200'));
 assert.ok(appLayoutSource.includes('bg-neutral-surface'));
 assert.ok(appLayoutSource.includes('border-neutral-border'));
 assert.ok(!appLayoutSource.includes('bg-white'));
+
+const firstPageSkills: SkillDto[] = Array.from({ length: 100 }, (_, index) => ({
+  id: index + 1,
+  slug: `skill-${index + 1}`,
+  canonicalName: `Matching Skill ${index + 1}`,
+  category: 'practice',
+  description: null,
+  typicalLearningHours: null,
+  aliases: [],
+}));
+const laterPageSkill: SkillDto = {
+  id: 127,
+  slug: 'late-catalogue-match',
+  canonicalName: 'Late Catalogue Match',
+  category: 'tooling',
+  description: null,
+  typicalLearningHours: null,
+  aliases: ['LateResult'],
+};
+const pagedByPage = new Map<number, PagedResult<SkillDto>>([
+  [1, { items: firstPageSkills, page: 1, pageSize: 100, totalCount: 101, hasNextPage: true }],
+  [2, { items: [laterPageSkill], page: 2, pageSize: 100, totalCount: 101, hasNextPage: false }],
+]);
+
+const paginatedResults = await fetchAllSkillSearchResults(
+  'matching',
+  async (page) => pagedByPage.get(page)!,
+);
+assert.strictEqual(paginatedResults.length, 101);
+assert.strictEqual(paginatedResults[100].id, 127);
+assert.strictEqual(paginatedResults[100].canonicalName, 'Late Catalogue Match');
+
+let stale = true;
+const staleResults = await fetchAllSkillSearchResults(
+  'old query',
+  async (page) => page === 1
+    ? { items: firstPageSkills, page: 1, pageSize: 100, totalCount: 101, hasNextPage: true }
+    : { items: [laterPageSkill], page: 2, pageSize: 100, totalCount: 101, hasNextPage: false },
+  () => stale
+);
+assert.strictEqual(staleResults.length, 101);
+stale = false;
+const invalidatedResults = await fetchAllSkillSearchResults(
+  'new query',
+  async () => {
+    stale = false;
+    return { items: [laterPageSkill], page: 1, pageSize: 100, totalCount: 1, hasNextPage: false };
+  },
+  () => stale
+);
+assert.deepStrictEqual(invalidatedResults, []);
 
 console.log('✓ Profile dark-mode, RTL, catalogue search, evidence blur, and progress guards verified.');

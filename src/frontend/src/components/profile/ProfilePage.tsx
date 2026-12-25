@@ -19,6 +19,7 @@ import type {
 import { api, setAccessToken } from '../../lib/api';
 import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from '../../lib/constants';
 import { calculateWeeklyProgress } from '../../lib/profile';
+import { fetchAllSkillSearchResults } from '../../lib/skillSearch';
 import { ProfileSection } from './ProfileSection';
 import {
   Button,
@@ -196,6 +197,7 @@ function SkillClaimsSection({
 }) {
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SkillDto[]>(catalogue);
+  const [searchResultsQuery, setSearchResultsQuery] = useState('');
   const [activeSkillId, setActiveSkillId] = useState(claims[0]?.skillId ?? catalogue[0]?.id ?? 0);
   const [levelBySkill, setLevelBySkill] = useState<Record<number, number>>(
     () => Object.fromEntries(claims.map((claim) => [claim.skillId, claim.selfLevel]))
@@ -208,13 +210,9 @@ function SkillClaimsSection({
   const matches = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     if (!normalizedQuery) return catalogue.slice(0, 5);
-    return searchResults
-      .filter((skill) =>
-        skill.canonicalName.toLocaleLowerCase().includes(normalizedQuery)
-        || skill.aliases.some((alias) => alias.toLocaleLowerCase().includes(normalizedQuery))
-      )
-      .slice(0, 5);
-  }, [catalogue, searchResults, query]);
+    if (searchResultsQuery !== normalizedQuery) return [];
+    return searchResults.slice(0, 5);
+  }, [catalogue, searchResults, searchResultsQuery, query]);
 
   useEffect(() => {
     const normalizedQuery = query.trim();
@@ -224,12 +222,23 @@ function SkillClaimsSection({
 
     let active = true;
     const timeoutId = window.setTimeout(() => {
-      api.get<PagedResult<SkillDto>>(
-        `/api/skills?search=${encodeURIComponent(normalizedQuery)}&page=1&pageSize=100`
-      ).then((result) => {
-        if (active) setSearchResults(result.items);
+      fetchAllSkillSearchResults(
+        normalizedQuery,
+        (page) =>
+          api.get<PagedResult<SkillDto>>(
+            `/api/skills?search=${encodeURIComponent(normalizedQuery)}&page=${page}&pageSize=100`
+          ),
+        () => active
+      ).then((results) => {
+        if (active) {
+          setSearchResults(results);
+          setSearchResultsQuery(normalizedQuery.toLocaleLowerCase());
+        }
       }).catch(() => {
-        if (active) setSearchResults([]);
+        if (active) {
+          setSearchResults([]);
+          setSearchResultsQuery(normalizedQuery.toLocaleLowerCase());
+        }
       });
     }, 250);
 
@@ -257,7 +266,10 @@ function SkillClaimsSection({
           aria-label="Search skills or aliases"
           placeholder={'Search skills or aliases (e.g. "Postgres" → PostgreSQL)...'}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSearchResultsQuery('');
+          }}
         />
         {matches.length > 0 && (
           <div
@@ -388,7 +400,7 @@ function WeeklyStudyCard({ study, profile }: { study: GameSummaryResponse | null
       </p>
       <p className="text-xs text-neutral-muted">Daily goal: {profile.dailyGoalMinutes} minutes</p>
       <div
-        className="h-2 overflow-hidden rounded-full bg-brand-50"
+        className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
         role="progressbar"
         aria-label="Weekly study goal progress"
         aria-valuemin={0}
