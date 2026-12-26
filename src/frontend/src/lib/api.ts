@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiErrorDetail, ApiErrorEnvelope, ProblemDetails } from '../types/api.ts';
+import type { ApiErrorDetail, ApiErrorEnvelope, AuthResponse, ProblemDetails } from '../types/api.ts';
 import { mocks } from '../mocks/index.ts';
+import { clearLegacyAuthStorage, isAuthEndpoint } from './auth.ts';
 
 /**
  * Standard RFC 9457 / ProblemDetails-compliant API error thrown by Masar client.
@@ -53,6 +54,64 @@ export function getAccessToken(): string | null {
   return inMemoryAccessToken;
 }
 
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  _retried?: boolean;
+  _sessionEpoch?: number;
+};
+
+let refreshInFlight: Promise<AuthResponse> | null = null;
+let authFailureHandler: (() => void) | null = null;
+let sessionEpoch = 0;
+
+export function getSessionEpoch(): number {
+  return sessionEpoch;
+}
+
+export function invalidateSession(): number {
+  sessionEpoch += 1;
+  refreshInFlight = null;
+  return sessionEpoch;
+}
+
+export function setAuthFailureHandler(handler: (() => void) | null): void {
+  authFailureHandler = handler;
+}
+
+export async function refreshAccessToken(): Promise<AuthResponse> {
+  if (refreshInFlight) return refreshInFlight;
+
+  const epochAtStart = sessionEpoch;
+  const promise = apiClient
+    .post<AuthResponse>('/api/auth/refresh', undefined, { _retried: true } as RetryableRequestConfig)
+    .then((res) => {
+      if (epochAtStart !== sessionEpoch) {
+        throw new ApiClientError(401, 'UNAUTHENTICATED', 'Session changed during refresh.');
+      }
+      setAccessToken(res.data.accessToken);
+      return res.data;
+    })
+    .catch((err) => {
+      // Only 401 means invalid/expired refresh cookie; 403 on /api/auth/refresh is CSRF/origin misconfiguration.
+      if (epochAtStart === sessionEpoch) {
+        const status = err instanceof ApiClientError ? err.status : err?.response?.status;
+        if (status === 401) {
+          setAccessToken(null);
+          clearLegacyAuthStorage();
+          authFailureHandler?.();
+        }
+      }
+      throw err;
+    })
+    .finally(() => {
+      if (refreshInFlight === promise) {
+        refreshInFlight = null;
+      }
+    });
+
+  refreshInFlight = promise;
+  return promise;
+}
+
 // Mock mode toggle:
 // In production builds, mocks are disabled by default to prevent serving fixture data.
 // In development or test environments, mocks default to enabled unless explicitly disabled.
@@ -88,7 +147,8 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
     'X-Masar-Client': 'web',
   },
-  timeout: 15000,
+  // Exceeds free-tier Azure Container Apps cold-start wake-up (~30s, ADR-0005).
+  timeout: 40000,
 });
 
 // =============================================================================
@@ -238,6 +298,12 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
     if (pathname === '/api/auth/logout') {
       return { status: 204 };
     }
+    if (pathname === '/api/auth/verify-email' || pathname === '/api/auth/reset-password') {
+      return { status: 204 };
+    }
+    if (pathname === '/api/auth/resend-verification' || pathname === '/api/auth/forgot-password') {
+      return { status: 202 };
+    }
     if (pathname.startsWith('/api/assessments/') && pathname.endsWith('/submit')) {
       return { status: 200, data: mocks.recommendations };
     }
@@ -375,6 +441,11 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
 
 // Request Interceptor: Auth Token, CSRF Header & Mock Adapter Injection
 apiClient.interceptors.request.use(async (config) => {
+  const retryConfig = config as RetryableRequestConfig;
+  if (retryConfig._sessionEpoch === undefined) {
+    retryConfig._sessionEpoch = sessionEpoch;
+  }
+
   // Always attach client identification for CSRF defense on cookie auth
   if (config.headers) {
     config.headers['X-Masar-Client'] = 'web';
@@ -449,10 +520,33 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Response Interceptor: RFC 9457 ProblemDetails & RFC Error Envelope Unpacking
+// Response Interceptor: Single-Flight 401 Refresh & RFC 9457 ProblemDetails Unpacking
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ProblemDetails | ApiErrorEnvelope>) => {
+  async (error: AxiosError<ProblemDetails | ApiErrorEnvelope>) => {
+    const config = error.config as RetryableRequestConfig | undefined;
+    const isSameSession =
+      config?._sessionEpoch === undefined || config._sessionEpoch === sessionEpoch;
+    if (
+      error.response?.status === 401 &&
+      config &&
+      !config._retried &&
+      !isAuthEndpoint(config.url) &&
+      isSameSession
+    ) {
+      config._retried = true;
+      try {
+        const refreshed = await refreshAccessToken();
+        if (config.headers) {
+          config.headers.Authorization = `Bearer ${refreshed.accessToken}`;
+        }
+        return await apiClient.request(config);
+      } catch (refreshError) {
+        if (refreshError instanceof ApiClientError) throw refreshError;
+        throw new ApiClientError(401, 'UNAUTHENTICATED', 'Session expired. Please sign in again.');
+      }
+    }
+
     if (error.response) {
       const httpStatus = error.response.status || 500;
       const fallbackCode = `HTTP_${httpStatus}`;

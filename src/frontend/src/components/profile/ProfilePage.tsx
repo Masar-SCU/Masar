@@ -17,8 +17,8 @@ import type {
   UpdateSkillsResponse,
   AssessmentAttempt,
 } from '../../types/api';
-import { api, setAccessToken } from '../../lib/api';
-import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from '../../lib/constants';
+import { api } from '../../lib/api';
+import { useAuthStore } from '../../stores/useAuthStore';
 import { calculateWeeklyProgress } from '../../lib/profile';
 import { fetchAllSkillSearchResults } from '../../lib/skillSearch';
 import { ProfileSection } from './ProfileSection';
@@ -636,10 +636,8 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
     setMessage('');
     try {
       await api.delete('/api/auth/account', { data: { password: deletePassword } });
-      setAccessToken(null);
-      localStorage.removeItem(AUTH_TOKEN_KEY);
-      localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
-      navigate('/login');
+      useAuthStore.getState().clearSession({ preserveReturnPath: false });
+      navigate('/login', { replace: true, state: null });
     } catch (error) {
       setDeleteError(error instanceof Error ? `Could not delete account: ${error.message}` : 'Could not delete account.');
     } finally {
