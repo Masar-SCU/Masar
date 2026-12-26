@@ -1,6 +1,14 @@
-import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiErrorDetail, ApiErrorEnvelope, ProblemDetails } from '../types/api.ts';
-import { mocks } from '../mocks/index.ts';
+import axios, {
+  type AxiosError,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
+import type {
+  ApiErrorDetail,
+  ApiErrorEnvelope,
+  ProblemDetails,
+} from "../types/api.ts";
+import { mocks } from "../mocks/index.ts";
 
 /**
  * Standard RFC 9457 / ProblemDetails-compliant API error thrown by Masar client.
@@ -21,10 +29,10 @@ export class ApiClientError extends Error {
     details?: Array<{ field?: string; message: string }>,
     correlationId?: string,
     problemDetails?: ProblemDetails,
-    envelope?: ApiErrorEnvelope
+    envelope?: ApiErrorEnvelope,
   ) {
     super(message);
-    this.name = 'ApiClientError';
+    this.name = "ApiClientError";
     this.status = status;
     this.code = code;
     this.details = details;
@@ -35,10 +43,11 @@ export class ApiClientError extends Error {
 }
 
 const rawBaseURL =
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || 'http://localhost:5080';
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) ||
+  "http://localhost:5080";
 
 const baseURL =
-  rawBaseURL.startsWith('http://') || rawBaseURL.startsWith('https://')
+  rawBaseURL.startsWith("http://") || rawBaseURL.startsWith("https://")
     ? rawBaseURL
     : `https://${rawBaseURL}`;
 
@@ -61,14 +70,15 @@ const globalProcess = (
 ).process;
 
 const isProduction =
-  (typeof import.meta !== 'undefined' && Boolean(import.meta.env?.PROD)) ||
-  globalProcess?.env?.NODE_ENV === 'production';
+  (typeof import.meta !== "undefined" && Boolean(import.meta.env?.PROD)) ||
+  globalProcess?.env?.NODE_ENV === "production";
 
 const rawMockFlag =
-  typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK_DATA !== undefined
-    ? import.meta.env.VITE_USE_MOCK_DATA === 'true'
+  typeof import.meta !== "undefined" &&
+  import.meta.env?.VITE_USE_MOCK_DATA !== undefined
+    ? import.meta.env.VITE_USE_MOCK_DATA === "true"
     : globalProcess?.env?.VITE_USE_MOCK_DATA !== undefined
-      ? globalProcess.env.VITE_USE_MOCK_DATA === 'true'
+      ? globalProcess.env.VITE_USE_MOCK_DATA === "true"
       : undefined;
 
 let mockDataEnabled = rawMockFlag ?? !isProduction;
@@ -85,8 +95,8 @@ export const apiClient = axios.create({
   baseURL,
   withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
-    'X-Masar-Client': 'web',
+    "Content-Type": "application/json",
+    "X-Masar-Client": "web",
   },
   timeout: 15000,
 });
@@ -106,8 +116,13 @@ async function findPilotBundleUrl(): Promise<string | undefined> {
   const root = `/content/v${version}`;
   let manifest: unknown;
   try {
-    const response = await fetch(`${root}/manifest.json`, { cache: 'no-cache' });
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    const response = await fetch(`${root}/manifest.json`, {
+      cache: "no-cache",
+    });
+    if (
+      !response.ok ||
+      !response.headers.get("content-type")?.includes("application/json")
+    ) {
       return undefined;
     }
     manifest = await response.json();
@@ -115,57 +130,86 @@ async function findPilotBundleUrl(): Promise<string | undefined> {
     return undefined;
   }
 
-  const url = manifest && typeof manifest === 'object' && Object.hasOwn(manifest, slug)
-    ? (manifest as Record<string, unknown>)[slug]
-    : undefined;
+  const url =
+    manifest && typeof manifest === "object" && Object.hasOwn(manifest, slug)
+      ? (manifest as Record<string, unknown>)[slug]
+      : undefined;
   const prefix = `${root}/units/${slug}.`;
-  if (typeof url !== 'string' || !url.startsWith(prefix) || !/^[a-f0-9]{8}\.json$/.test(url.slice(prefix.length))) {
+  if (
+    typeof url !== "string" ||
+    !url.startsWith(prefix) ||
+    !/^[a-f0-9]{8}\.json$/.test(url.slice(prefix.length))
+  ) {
     return undefined;
   }
   return url;
 }
 
-async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<MockResolution | undefined> {
-  const url = config.url || '';
-  const method = (config.method || 'get').toLowerCase();
-  const pathname = new URL(url, 'http://localhost').pathname;
+async function resolveMockResponse(
+  config: InternalAxiosRequestConfig,
+): Promise<MockResolution | undefined> {
+  const url = config.url || "";
+  const method = (config.method || "get").toLowerCase();
+  const pathname = new URL(url, "http://localhost").pathname;
 
   // Deprecated legacy roadmap routes strictly return 410 Gone per contract §8
-  if (pathname === '/api/roadmap' || pathname.startsWith('/api/roadmap/')) {
+  if (pathname === "/api/roadmap" || pathname.startsWith("/api/roadmap/")) {
     throw new ApiClientError(
       410,
-      'ENDPOINT_DEPRECATED',
-      'Legacy roadmap endpoint deprecated in v2.1.0; use /api/path.'
+      "ENDPOINT_DEPRECATED",
+      "Legacy roadmap endpoint deprecated in v2.1.0; use /api/path.",
     );
   }
 
-  if (method === 'get') {
-    if (pathname === '/api/meta') return { status: 200, data: mocks.meta };
-    if (pathname === '/api/health') {
-      return { status: 200, data: { status: 'ok', timestamp: new Date().toISOString() } };
-    }
-    if (pathname === '/api/ready') {
+  if (method === "get") {
+    if (pathname === "/api/meta") return { status: 200, data: mocks.meta };
+    if (pathname === "/api/health") {
       return {
         status: 200,
-        data: { status: 'ready', database: 'ok', aiService: 'ok', contentHost: 'ok' },
+        data: { status: "ok", timestamp: new Date().toISOString() },
       };
     }
-    if (pathname === '/api/profile/completeness') return { status: 200, data: mocks.completeness };
-    if (pathname === '/api/profile/skills') return { status: 200, data: mocks.skills };
-    if (pathname === '/api/profile/projects') return { status: 200, data: mocks.projects };
-    if (pathname === '/api/profile/notifications') return { status: 200, data: mocks.notifications };
-    if (pathname === '/api/profile/consent') return { status: 200, data: mocks.consent };
-    if (pathname === '/api/profile') return { status: 200, data: mocks.profile };
-    if (pathname === '/api/skills') {
-      const requestUrl = new URL(url, 'http://localhost');
-      const search = requestUrl.searchParams.get('search')?.trim().toLocaleLowerCase() ?? '';
-      const page = Math.max(1, Number(requestUrl.searchParams.get('page') ?? 1) || 1);
-      const requestedPageSize = Number(requestUrl.searchParams.get('pageSize') ?? 20) || 20;
+    if (pathname === "/api/ready") {
+      return {
+        status: 200,
+        data: {
+          status: "ready",
+          database: "ok",
+          aiService: "ok",
+          contentHost: "ok",
+        },
+      };
+    }
+    if (pathname === "/api/profile/completeness")
+      return { status: 200, data: mocks.completeness };
+    if (pathname === "/api/profile/skills")
+      return { status: 200, data: mocks.skills };
+    if (pathname === "/api/profile/projects")
+      return { status: 200, data: mocks.projects };
+    if (pathname === "/api/profile/notifications")
+      return { status: 200, data: mocks.notifications };
+    if (pathname === "/api/profile/consent")
+      return { status: 200, data: mocks.consent };
+    if (pathname === "/api/profile")
+      return { status: 200, data: mocks.profile };
+    if (pathname === "/api/skills") {
+      const requestUrl = new URL(url, "http://localhost");
+      const search =
+        requestUrl.searchParams.get("search")?.trim().toLocaleLowerCase() ?? "";
+      const page = Math.max(
+        1,
+        Number(requestUrl.searchParams.get("page") ?? 1) || 1,
+      );
+      const requestedPageSize =
+        Number(requestUrl.searchParams.get("pageSize") ?? 20) || 20;
       const pageSize = Math.min(100, Math.max(1, requestedPageSize));
       const items = search
-        ? mocks.catalogue.items.filter((skill) =>
-            skill.canonicalName.toLocaleLowerCase().includes(search)
-            || skill.aliases.some((alias) => alias.toLocaleLowerCase().includes(search))
+        ? mocks.catalogue.items.filter(
+            (skill) =>
+              skill.canonicalName.toLocaleLowerCase().includes(search) ||
+              skill.aliases.some((alias) =>
+                alias.toLocaleLowerCase().includes(search),
+              ),
           )
         : mocks.catalogue.items;
       const start = (page - 1) * pageSize;
@@ -181,13 +225,18 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
         },
       };
     }
-    if (pathname === '/api/careers') return { status: 200, data: mocks.careers };
-    if (pathname === '/api/recommendations') return { status: 200, data: mocks.recommendations };
-    if (pathname === '/api/gap-analysis') return { status: 200, data: mocks.gapAnalysis };
-    if (pathname === '/api/path/preferences') return { status: 200, data: mocks.pathPreferences };
-    if (pathname === '/api/path') {
+    if (pathname === "/api/careers")
+      return { status: 200, data: mocks.careers };
+    if (pathname === "/api/recommendations")
+      return { status: 200, data: mocks.recommendations };
+    if (pathname === "/api/gap-analysis")
+      return { status: 200, data: mocks.gapAnalysis };
+    if (pathname === "/api/path/preferences")
+      return { status: 200, data: mocks.pathPreferences };
+    if (pathname === "/api/path") {
       const path = structuredClone(mocks.path);
-      const pilot = path.stages.flatMap((stage) => stage.units)
+      const pilot = path.stages
+        .flatMap((stage) => stage.units)
         .find((unit) => unit.slug === mocks.unitDetail.slug);
       if (pilot) {
         const bundleUrl = await findPilotBundleUrl();
@@ -195,85 +244,117 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
       }
       return { status: 200, data: path };
     }
-    if (pathname === '/api/game/summary') return { status: 200, data: mocks.gameSummary };
-    if (pathname === '/api/reviews/due') return { status: 200, data: mocks.reviewsDue };
+    if (pathname === "/api/game/summary")
+      return { status: 200, data: mocks.gameSummary };
+    if (pathname === "/api/reviews/due")
+      return { status: 200, data: mocks.reviewsDue };
     if (pathname === `/api/path/units/${mocks.unitDetail.unitId}`) {
       const bundleUrl = await findPilotBundleUrl();
-      return { status: 200, data: bundleUrl ? { ...mocks.unitDetail, bundleUrl } : mocks.unitDetail };
+      return {
+        status: 200,
+        data: bundleUrl ? { ...mocks.unitDetail, bundleUrl } : mocks.unitDetail,
+      };
     }
   }
 
-  if (method === 'post') {
-    if (pathname === '/api/assessments') {
+  if (method === "post") {
+    if (pathname === "/api/assessments") {
       return {
         status: 200,
         data: {
-          attemptId: '11111111-1111-1111-1111-111111111111',
-          status: 'in_progress',
-          startedAt: '2026-12-20T10:00:00Z',
-          questions: mocks.meta.contentVersion > 0
-            ? Array.from({ length: 22 }, (_, index) => ({
-                id: index + 1,
-                code: `assessment-q-${index + 1}`,
-                category: ['interest', 'work_style', 'problem_type', 'career_intent'][index % 4],
-                prompt: `Assessment question ${index + 1}`,
-                minLabel: 'Strongly disagree',
-                maxLabel: 'Strongly agree',
-                sequence: index + 1,
-              }))
-            : [],
+          attemptId: "11111111-1111-1111-1111-111111111111",
+          status: "in_progress",
+          startedAt: "2026-12-20T10:00:00Z",
+          questions:
+            mocks.meta.contentVersion > 0
+              ? Array.from({ length: 22 }, (_, index) => ({
+                  id: index + 1,
+                  code: `assessment-q-${index + 1}`,
+                  category: [
+                    "interest",
+                    "work_style",
+                    "problem_type",
+                    "career_intent",
+                  ][index % 4],
+                  prompt: `Assessment question ${index + 1}`,
+                  minLabel: "Strongly disagree",
+                  maxLabel: "Strongly agree",
+                  sequence: index + 1,
+                }))
+              : [],
           answers: [],
         },
       };
     }
-    if (pathname === '/api/auth/login') {
+    if (pathname === "/api/auth/login") {
       return { status: 200, data: mocks.auth };
     }
-    if (pathname === '/api/auth/register') {
+    if (pathname === "/api/auth/register") {
       return { status: 201, data: mocks.register };
     }
-    if (pathname === '/api/auth/refresh') {
+    if (pathname === "/api/auth/refresh") {
       return { status: 200, data: mocks.auth };
     }
-    if (pathname === '/api/auth/logout') {
+    if (pathname === "/api/auth/logout") {
       return { status: 204 };
     }
-    if (pathname.startsWith('/api/assessments/') && pathname.endsWith('/submit')) {
+    if (
+      pathname.startsWith("/api/assessments/") &&
+      pathname.endsWith("/submit")
+    ) {
       return { status: 200, data: mocks.recommendations };
     }
-    if (pathname === '/api/lessons') {
-      const request = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
-      if (!['lesson', 'replay', 'review'].includes(request?.kind)) return undefined;
-      if (!mocks.unitDetail.atoms.some((atom) => atom.atomId === request.atomId)) return undefined;
+    if (pathname === "/api/lessons") {
+      const request =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
+      if (!["lesson", "replay", "review"].includes(request?.kind))
+        return undefined;
+      if (
+        !mocks.unitDetail.atoms.some((atom) => atom.atomId === request.atomId)
+      )
+        return undefined;
       const bundleUrl = await findPilotBundleUrl();
       if (!bundleUrl) {
         throw new ApiClientError(
           503,
-          'CONTENT_UNAVAILABLE',
-          'The SQL lesson bundle is unavailable. Run python tools/content-factory/cli.py build from the repository root.'
+          "CONTENT_UNAVAILABLE",
+          "The SQL lesson bundle is unavailable. Run python tools/content-factory/cli.py build from the repository root.",
         );
       }
       return {
         status: 201,
         data: {
-          sessionId: 's-mock-session-001',
+          sessionId: "s-mock-session-001",
           kind: request.kind,
           contentVersion: mocks.meta.contentVersion,
           bundleUrl,
-          expiresAt: '2026-11-20T00:00:00Z',
+          expiresAt: "2026-11-20T00:00:00Z",
         },
       };
     }
-    if (pathname.startsWith('/api/lessons/') && pathname.endsWith('/complete')) {
+    if (
+      pathname.startsWith("/api/lessons/") &&
+      pathname.endsWith("/complete")
+    ) {
       return {
         status: 200,
         data: {
-          sessionId: 's-mock-session-001',
+          sessionId: "s-mock-session-001",
           passed: true,
           accuracy: 1.0,
-          xp: { base: 15, bonus: 5, totalAwarded: 20, replayDailyCapReached: false },
-          persistedState: 'learned',
-          streak: { current: 7, longest: 14, extendedToday: true, freezesAvailable: 2 },
+          xp: {
+            base: 15,
+            bonus: 5,
+            totalAwarded: 20,
+            replayDailyCapReached: false,
+          },
+          persistedState: "learned",
+          streak: {
+            current: 7,
+            longest: 14,
+            extendedToday: true,
+            freezesAvailable: 2,
+          },
           readiness: { before: 65.0, after: 66.5, delta: 1.5 },
           newlyUnlockedAtoms: [],
           achievements: [],
@@ -282,74 +363,94 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
         },
       };
     }
-    if (pathname.startsWith('/api/projects/') && pathname.endsWith('/start')) {
+    if (pathname.startsWith("/api/projects/") && pathname.endsWith("/start")) {
       return { status: 201, data: mocks.projects[0] };
     }
-    if (pathname === '/api/content-reports') {
+    if (pathname === "/api/content-reports") {
       return {
         status: 201,
-        data: { reportId: 'cr-mock-001', status: 'pending', createdAt: new Date().toISOString() },
+        data: {
+          reportId: "cr-mock-001",
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        },
       };
     }
   }
 
-  if (method === 'put') {
+  if (method === "put") {
     if (/^\/api\/assessments\/[^/]+\/answers$/.test(pathname)) {
-      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const body =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
       const answers = Array.isArray(body?.answers)
-        ? body.answers.filter((answer: { questionId?: unknown; value?: unknown }) =>
-            typeof answer.questionId === 'number'
-            && typeof answer.value === 'number'
-            && answer.value >= 1
-            && answer.value <= 5
+        ? body.answers.filter(
+            (answer: { questionId?: unknown; value?: unknown }) =>
+              typeof answer.questionId === "number" &&
+              typeof answer.value === "number" &&
+              answer.value >= 1 &&
+              answer.value <= 5,
           )
         : [];
       return {
         status: 200,
         data: {
-          attemptId: pathname.split('/')[3],
+          attemptId: pathname.split("/")[3],
           answeredCount: answers.length,
           questionCount: 22,
           answers,
         },
       };
     }
-    if (pathname === '/api/profile/skills') {
-      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    if (pathname === "/api/profile/skills") {
+      const body =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
       const claims = Array.isArray(body) ? body : [];
       const byId = new Map(mocks.skills.map((claim) => [claim.skillId, claim]));
-      const skills = claims.map((claim: { skillId: number; selfLevel: number; evidenceUrl?: string | null }) => {
-        const existing = byId.get(claim.skillId);
-        return {
-          ...(existing ?? {
-            skillId: claim.skillId,
-            skillName: mocks.catalogue.items.find((skill) => skill.id === claim.skillId)?.canonicalName ?? `Skill ${claim.skillId}`,
-            category: 'practice',
-            calibratedLevel: null,
-            source: 'self',
-            evidenceVerified: false,
-            updatedAt: new Date().toISOString(),
-          }),
-          selfLevel: claim.selfLevel,
-          evidenceUrl: claim.evidenceUrl ?? existing?.evidenceUrl ?? null,
-        };
-      });
+      const skills = claims.map(
+        (claim: {
+          skillId: number;
+          selfLevel: number;
+          evidenceUrl?: string | null;
+        }) => {
+          const existing = byId.get(claim.skillId);
+          return {
+            ...(existing ?? {
+              skillId: claim.skillId,
+              skillName:
+                mocks.catalogue.items.find(
+                  (skill) => skill.id === claim.skillId,
+                )?.canonicalName ?? `Skill ${claim.skillId}`,
+              category: "practice",
+              calibratedLevel: null,
+              source: "self",
+              evidenceVerified: false,
+              updatedAt: new Date().toISOString(),
+            }),
+            selfLevel: claim.selfLevel,
+            evidenceUrl: claim.evidenceUrl ?? existing?.evidenceUrl ?? null,
+          };
+        },
+      );
       return { status: 200, data: { updated: skills.length, skills } };
     }
-    if (pathname === '/api/profile/notifications') {
-      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    if (pathname === "/api/profile/notifications") {
+      const body =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
       return { status: 200, data: body || mocks.notifications };
     }
-    if (pathname === '/api/profile/consent') {
-      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    if (pathname === "/api/profile/consent") {
+      const body =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
       return { status: 200, data: body || mocks.consent };
     }
-    if (pathname === '/api/path/preferences') {
-      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    if (pathname === "/api/path/preferences") {
+      const body =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
       return { status: 200, data: body || mocks.pathPreferences };
     }
-    if (pathname === '/api/profile') {
-      const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    if (pathname === "/api/profile") {
+      const body =
+        typeof config.data === "string" ? JSON.parse(config.data) : config.data;
       const merged = body ? { ...mocks.profile, ...body } : mocks.profile;
       return {
         status: 200,
@@ -361,11 +462,11 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
     }
   }
 
-  if (method === 'delete') {
-    if (pathname === '/api/game/exam-pause') {
+  if (method === "delete") {
+    if (pathname === "/api/game/exam-pause") {
       return { status: 204 };
     }
-    if (pathname === '/api/auth/account') {
+    if (pathname === "/api/auth/account") {
       return { status: 202 };
     }
   }
@@ -377,7 +478,7 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
 apiClient.interceptors.request.use(async (config) => {
   // Always attach client identification for CSRF defense on cookie auth
   if (config.headers) {
-    config.headers['X-Masar-Client'] = 'web';
+    config.headers["X-Masar-Client"] = "web";
   }
 
   if (mockDataEnabled) {
@@ -386,9 +487,13 @@ apiClient.interceptors.request.use(async (config) => {
       if (mockResult) {
         config.adapter = async () => {
           return {
-            data: mockResult.data !== undefined ? structuredClone(mockResult.data) : undefined,
+            data:
+              mockResult.data !== undefined
+                ? structuredClone(mockResult.data)
+                : undefined,
             status: mockResult.status,
-            statusText: mockResult.status === 204 ? 'No Content (Mock)' : 'OK (Mock)',
+            statusText:
+              mockResult.status === 204 ? "No Content (Mock)" : "OK (Mock)",
             headers: {},
             config,
           };
@@ -399,12 +504,12 @@ apiClient.interceptors.request.use(async (config) => {
       // Explicitly reject unsupported/unmocked endpoints in mock mode
       config.adapter = async () => {
         const problem: ProblemDetails = {
-          type: 'https://masar.app/errors/not-found',
-          title: 'Mock Route Not Found',
+          type: "https://masar.app/errors/not-found",
+          title: "Mock Route Not Found",
           status: 404,
-          code: 'MOCK_NOT_FOUND',
+          code: "MOCK_NOT_FOUND",
           detail: `No mock handler registered for ${config.method?.toUpperCase()} ${config.url}`,
-          correlationId: 'mock-correlation-id',
+          correlationId: "mock-correlation-id",
         };
         throw {
           response: {
@@ -420,12 +525,14 @@ apiClient.interceptors.request.use(async (config) => {
       if (err instanceof ApiClientError) {
         config.adapter = async () => {
           const problem: ProblemDetails = {
-            type: 'https://masar.app/errors/' + err.code.toLowerCase().replace(/_/g, '-'),
+            type:
+              "https://masar.app/errors/" +
+              err.code.toLowerCase().replace(/_/g, "-"),
             title: err.message,
             status: err.status,
             code: err.code,
             detail: err.message,
-            correlationId: 'mock-correlation-id',
+            correlationId: "mock-correlation-id",
           };
           throw {
             response: {
@@ -467,18 +574,19 @@ apiClient.interceptors.response.use(
           })
         | undefined;
 
-      if (data && typeof data === 'object') {
+      if (data && typeof data === "object") {
         // 1. Standard RFC 9457 ProblemDetails (preserves error even when custom code is absent)
         if (data.code || data.detail || data.title) {
           const code = data.code || fallbackCode;
-          const message = data.detail || data.title || error.message || 'An error occurred.';
+          const message =
+            data.detail || data.title || error.message || "An error occurred.";
           throw new ApiClientError(
             data.status || httpStatus,
             code,
             message,
             data.details,
             data.correlationId,
-            data as ProblemDetails
+            data as ProblemDetails,
           );
         }
 
@@ -488,11 +596,11 @@ apiClient.interceptors.response.use(
           throw new ApiClientError(
             httpStatus,
             err.code || fallbackCode,
-            err.message || 'An unexpected error occurred.',
+            err.message || "An unexpected error occurred.",
             err.details,
             err.correlationId,
             undefined,
-            data as ApiErrorEnvelope
+            data as ApiErrorEnvelope,
           );
         }
       }
@@ -501,31 +609,34 @@ apiClient.interceptors.response.use(
       throw new ApiClientError(
         httpStatus,
         fallbackCode,
-        error.message || `Request failed with status ${httpStatus}`
+        error.message || `Request failed with status ${httpStatus}`,
       );
     }
 
     // Pure network error (no response received from server)
     throw new ApiClientError(
       0,
-      'NETWORK_ERROR',
-      error.message || 'Network communication error.'
+      "NETWORK_ERROR",
+      error.message || "Network communication error.",
     );
-  }
+  },
 );
 
 /**
  * Convenience typed API client helpers returning response.data directly.
  */
 export const api = {
-  get: async <T>(url: string, config?: Parameters<typeof apiClient.get>[1]): Promise<T> => {
+  get: async <T>(
+    url: string,
+    config?: Parameters<typeof apiClient.get>[1],
+  ): Promise<T> => {
     const res = await apiClient.get<T>(url, config);
     return res.data;
   },
   post: async <T>(
     url: string,
     data?: unknown,
-    config?: Parameters<typeof apiClient.post>[2]
+    config?: Parameters<typeof apiClient.post>[2],
   ): Promise<T> => {
     const res = await apiClient.post<T>(url, data, config);
     return res.data;
@@ -533,12 +644,15 @@ export const api = {
   put: async <T>(
     url: string,
     data?: unknown,
-    config?: Parameters<typeof apiClient.put>[2]
+    config?: Parameters<typeof apiClient.put>[2],
   ): Promise<T> => {
     const res = await apiClient.put<T>(url, data, config);
     return res.data;
   },
-  delete: async <T>(url: string, config?: Parameters<typeof apiClient.delete>[1]): Promise<T> => {
+  delete: async <T>(
+    url: string,
+    config?: Parameters<typeof apiClient.delete>[1],
+  ): Promise<T> => {
     const res = await apiClient.delete<T>(url, config);
     return res.data;
   },

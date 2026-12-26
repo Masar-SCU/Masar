@@ -34,16 +34,16 @@ export interface ProblemDetails {
  * @deprecated Legacy error code union kept for backwards compatibility.
  */
 export type ApiErrorCode =
-  | 'VALIDATION_FAILED'
-  | 'UNAUTHENTICATED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'ENDPOINT_DEPRECATED'
-  | 'PRECONDITION_UNMET'
-  | 'RATE_LIMITED'
-  | 'INTERNAL_ERROR'
-  | 'DEPENDENCY_UNAVAILABLE';
+  | "VALIDATION_FAILED"
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "ENDPOINT_DEPRECATED"
+  | "PRECONDITION_UNMET"
+  | "RATE_LIMITED"
+  | "INTERNAL_ERROR"
+  | "DEPENDENCY_UNAVAILABLE";
 
 /** @deprecated Legacy detail shape */
 export interface ApiErrorDetail {
@@ -109,12 +109,12 @@ export interface SystemMetaResponse {
 }
 
 export interface HealthResponse {
-  status: 'ok';
+  status: "ok";
   timestamp: string;
 }
 
 export interface ReadyResponse {
-  status: 'ready' | 'loading' | 'unhealthy';
+  status: "ready" | "loading" | "unhealthy";
   database: string;
   aiService: string;
   contentHost: string;
@@ -125,12 +125,12 @@ export interface ReadyResponse {
 // =============================================================================
 
 export type UserRole =
-  | 'Student'
-  | 'Advisor'
-  | 'Admin'
-  | 'student'
-  | 'advisor'
-  | 'admin';
+  | "Student"
+  | "Advisor"
+  | "Admin"
+  | "student"
+  | "advisor"
+  | "admin";
 
 export interface RegisterRequest {
   email: string;
@@ -235,12 +235,20 @@ export interface ProfileCompleteness {
   missing: string[];
 }
 
-export type SkillClaimSource = 'self' | 'placement' | 'course_map';
+export type SkillClaimSource = "self" | "placement" | "course_map";
 
 export interface SkillClaim {
   skillId: number;
   skillName: string;
-  category: 'language' | 'framework' | 'database' | 'tooling' | 'cloud' | 'practice' | 'theory' | 'soft';
+  category:
+    | "language"
+    | "framework"
+    | "database"
+    | "tooling"
+    | "cloud"
+    | "practice"
+    | "theory"
+    | "soft";
   selfLevel: number;
   calibratedLevel: number | null;
   source: SkillClaimSource;
@@ -333,7 +341,15 @@ export interface SkillDto {
   id: number;
   slug: string;
   canonicalName: string;
-  category: 'language' | 'framework' | 'database' | 'tooling' | 'cloud' | 'practice' | 'theory' | 'soft';
+  category:
+    | "language"
+    | "framework"
+    | "database"
+    | "tooling"
+    | "cloud"
+    | "practice"
+    | "theory"
+    | "soft";
   description: string | null;
   typicalLearningHours: number | null;
   aliases: string[];
@@ -348,7 +364,7 @@ export interface TrackDto {
 export interface CareerRequirementGroupDto {
   groupId: number;
   name: string;
-  rule: 'all_of' | 'any_of';
+  rule: "all_of" | "any_of";
   skills: Array<{
     skillId: number;
     canonicalName: string;
@@ -381,7 +397,7 @@ export interface CourseDto {
   department: string;
 }
 
-export type ResourceType = 'docs' | 'video' | 'course' | 'interactive';
+export type ResourceType = "docs" | "video" | "course" | "interactive";
 
 export interface LearningResourceDto {
   resourceId: number;
@@ -392,7 +408,7 @@ export interface LearningResourceDto {
   isFree: boolean;
 }
 
-export type ProjectDifficulty = 'beginner' | 'intermediate' | 'advanced';
+export type ProjectDifficulty = "beginner" | "intermediate" | "advanced";
 
 export interface ProjectDto {
   projectId: number;
@@ -409,7 +425,7 @@ export interface ProjectDto {
 export interface AssessmentQuestion {
   id: number;
   code: string;
-  category: 'interest' | 'work_style' | 'problem_type' | 'career_intent';
+  category: "interest" | "work_style" | "problem_type" | "career_intent";
   prompt: string;
   minLabel: string;
   maxLabel: string;
@@ -423,7 +439,7 @@ export interface AssessmentAnswer {
 
 export interface AssessmentAttempt {
   attemptId: string;
-  status: 'in_progress' | 'completed' | 'abandoned';
+  status: "in_progress" | "completed" | "abandoned";
   startedAt: string;
   questions: AssessmentQuestion[];
   answers: AssessmentAnswer[];
@@ -440,7 +456,7 @@ export interface SaveAssessmentAnswersResult {
   answers: AssessmentAnswer[];
 }
 
-export type RecommendationReasonType = 'skill' | 'interest';
+export type RecommendationReasonType = "skill" | "interest";
 
 export interface RecommendationReason {
   type: RecommendationReasonType;
@@ -469,7 +485,7 @@ export interface CareerRecommendation {
   tracks: TrackDto[];
 }
 
-export type RecommendationMode = 'model-first' | 'fallback' | 'unavailable';
+export type RecommendationMode = "model-first" | "fallback" | "unavailable";
 
 export interface RecommendationResponseDto {
   mode: RecommendationMode;
@@ -513,8 +529,18 @@ export interface PlacementAnswerResponse {
 // 7. Atomic Roadmap, Path, Lessons, Projects & Gamification (§8)
 // =============================================================================
 
-export type SeverityLevel = 'critical' | 'moderate' | 'minor' | 'met' | 'strengths';
-export type SeverityLabel = 'Critical' | 'Moderate' | 'Minor' | 'Met' | 'Strength';
+export type SeverityLevel =
+  | "critical"
+  | "moderate"
+  | "minor"
+  | "met"
+  | "strengths";
+export type SeverityLabel =
+  | "Critical"
+  | "Moderate"
+  | "Minor"
+  | "Met"
+  | "Strength";
 
 export interface GapRow {
   skillId: number;
@@ -564,26 +590,26 @@ export interface PathTotals {
   projectedCompletion: string;
 }
 
-export type UnitState = 'available' | 'locked' | 'completed';
-export type CheckpointState = 'locked' | 'available' | 'passed';
+export type UnitState = "available" | "locked" | "completed";
+export type CheckpointState = "locked" | "available" | "passed";
 
 /**
  * 6 Derived UI Display States for atoms and units in the visual learning path.
  * Aligns docs/13-learning-experience.md §3 with docs/07-api-contract.md §8.
  */
 export type AtomDisplayState =
-  | 'learned'
-  | 'assumed'
-  | 'current'
-  | 'available'
-  | 'shaky'
-  | 'locked';
+  | "learned"
+  | "assumed"
+  | "current"
+  | "available"
+  | "shaky"
+  | "locked";
 
 /**
  * 3 Persisted Database Mastery States matching PostgreSQL table check constraints.
  * CHECK (status IN ('learned', 'shaky', 'assumed'))
  */
-export type PersistedAtomState = 'learned' | 'shaky' | 'assumed';
+export type PersistedAtomState = "learned" | "shaky" | "assumed";
 
 /** @deprecated Alias for backward compatibility */
 export type AtomMasteryState = PersistedAtomState | AtomDisplayState;
@@ -609,7 +635,7 @@ export interface PathStage {
   units: PathUnitSummary[];
 }
 
-export type PathMode = 'canonical' | 'prioritized';
+export type PathMode = "canonical" | "prioritized";
 
 export interface PathResponse {
   pathVersion: number;
@@ -651,11 +677,11 @@ export interface UpdatePathModeRequest {
  * 'placement' diagnostic is held strictly under /api/placement.
  */
 export type LessonSessionKind =
-  | 'lesson'
-  | 'review'
-  | 'checkpoint'
-  | 'test_out'
-  | 'replay';
+  | "lesson"
+  | "review"
+  | "checkpoint"
+  | "test_out"
+  | "replay";
 
 export interface CreateLessonSessionRequest {
   kind: LessonSessionKind;
@@ -670,14 +696,14 @@ export interface BaseLessonSessionResponse {
 }
 
 export interface BundleBackedLessonSessionResponse extends BaseLessonSessionResponse {
-  kind?: 'lesson' | 'review' | 'replay';
+  kind?: "lesson" | "review" | "replay";
   bundleUrl: string;
   exercises?: never;
   reviewItems?: Array<{ atomId: string; exercise: KeylessExercise }>;
 }
 
 export interface AssessmentLessonSessionResponse extends BaseLessonSessionResponse {
-  kind: 'checkpoint' | 'test_out';
+  kind: "checkpoint" | "test_out";
   bundleUrl?: string;
   exercises: KeylessExercise[];
   reviewItems?: never;
@@ -691,14 +717,14 @@ export type CreateLessonSessionResponse =
  * Discriminated union of client answer submissions across the 8 canonical exercise types.
  */
 export type ExerciseAnswer =
-  | { type: 'multiple_choice'; selectedIndex: number }
-  | { type: 'fill_blank_tokens'; selectedTokenIndices: number[] }
-  | { type: 'true_false_code'; selected: boolean }
-  | { type: 'reorder_tokens'; orderedTokenIds: string[] }
-  | { type: 'match_pairs'; pairs: Array<{ leftId: string; rightId: string }> }
-  | { type: 'predict_output'; selectedIndex: number }
-  | { type: 'spot_defect'; selectedLine: number }
-  | { type: 'multi_select'; selectedIndices: number[] };
+  | { type: "multiple_choice"; selectedIndex: number }
+  | { type: "fill_blank_tokens"; selectedTokenIndices: number[] }
+  | { type: "true_false_code"; selected: boolean }
+  | { type: "reorder_tokens"; orderedTokenIds: string[] }
+  | { type: "match_pairs"; pairs: Array<{ leftId: string; rightId: string }> }
+  | { type: "predict_output"; selectedIndex: number }
+  | { type: "spot_defect"; selectedLine: number }
+  | { type: "multi_select"; selectedIndices: number[] };
 
 export interface LessonAttemptItem {
   exerciseId: string;
@@ -779,7 +805,7 @@ export interface StudentProjectDto {
   projectId: number;
   title: string;
   difficulty: ProjectDifficulty;
-  status: 'available' | 'in_progress' | 'submitted';
+  status: "available" | "in_progress" | "submitted";
   repoUrl?: string;
   liveUrl?: string;
   milestones: ProjectMilestoneDto[];
@@ -877,14 +903,14 @@ export interface InternshipReadinessResponse {
 // =============================================================================
 
 export type ExerciseType =
-  | 'multiple_choice'
-  | 'fill_blank_tokens'
-  | 'true_false_code'
-  | 'reorder_tokens'
-  | 'match_pairs'
-  | 'predict_output'
-  | 'spot_defect'
-  | 'multi_select';
+  | "multiple_choice"
+  | "fill_blank_tokens"
+  | "true_false_code"
+  | "reorder_tokens"
+  | "match_pairs"
+  | "predict_output"
+  | "spot_defect"
+  | "multi_select";
 
 export interface BaseKeylessExercise {
   exerciseId: string;
@@ -893,23 +919,23 @@ export interface BaseKeylessExercise {
 }
 
 export interface KeylessMultipleChoiceExercise extends BaseKeylessExercise {
-  type: 'multiple_choice';
+  type: "multiple_choice";
   options: string[];
 }
 
 export interface KeylessFillBlankTokensExercise extends BaseKeylessExercise {
-  type: 'fill_blank_tokens';
+  type: "fill_blank_tokens";
   codeTemplate: string;
   tokens: string[];
 }
 
 export interface KeylessTrueFalseCodeExercise extends BaseKeylessExercise {
-  type: 'true_false_code';
+  type: "true_false_code";
   code: string;
 }
 
 export interface KeylessReorderTokensExercise extends BaseKeylessExercise {
-  type: 'reorder_tokens';
+  type: "reorder_tokens";
   tokens: Array<{ tokenId: string; text: string }>;
 }
 
@@ -924,24 +950,24 @@ export interface MatchPairRightItem {
 }
 
 export interface KeylessMatchPairsExercise extends BaseKeylessExercise {
-  type: 'match_pairs';
+  type: "match_pairs";
   leftItems: MatchPairLeftItem[];
   rightItems: MatchPairRightItem[];
 }
 
 export interface KeylessPredictOutputExercise extends BaseKeylessExercise {
-  type: 'predict_output';
+  type: "predict_output";
   code: string;
   options: string[];
 }
 
 export interface KeylessSpotDefectExercise extends BaseKeylessExercise {
-  type: 'spot_defect';
+  type: "spot_defect";
   codeLines: string[];
 }
 
 export interface KeylessMultiSelectExercise extends BaseKeylessExercise {
-  type: 'multi_select';
+  type: "multi_select";
   options: string[];
 }
 
@@ -1042,7 +1068,7 @@ export interface MentorMessage {
   messageId: number;
   question: string;
   answer: string;
-  mode: 'llm' | 'template';
+  mode: "llm" | "template";
   citations: MentorCitation[];
   retrievedAtoms?: MentorRetrievedAtom[];
   createdAt: string;
@@ -1173,7 +1199,7 @@ export interface StudentListResponse {
 
 export interface ContentPublishJobResponse {
   jobId: string;
-  status: 'queued' | 'processing' | 'completed' | 'failed';
+  status: "queued" | "processing" | "completed" | "failed";
   createdAt: string;
   completedAt?: string | null;
 }
@@ -1184,7 +1210,7 @@ export interface ContentReportDto {
   exerciseId?: string;
   reason: string;
   text?: string;
-  status: 'pending' | 'resolved' | 'dismissed';
+  status: "pending" | "resolved" | "dismissed";
   createdAt: string;
 }
 
@@ -1193,7 +1219,7 @@ export interface ContentReportDto {
 // =============================================================================
 
 /** @deprecated Replaced by UnitState and AtomDisplayState in Atomic Roadmap */
-export type RoadmapItemStatus = 'pending' | 'in_progress' | 'completed';
+export type RoadmapItemStatus = "pending" | "in_progress" | "completed";
 
 /** @deprecated Replaced by PathAtomNode */
 export interface RoadmapItemDto {

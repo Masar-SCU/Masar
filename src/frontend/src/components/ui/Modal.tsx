@@ -1,4 +1,4 @@
-import * as React from 'react';
+import * as React from "react";
 import {
   Dialog,
   DialogContent,
@@ -6,8 +6,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from './Dialog';
-import { Button } from './Button';
+} from "./Dialog";
+import { Button } from "./Button";
 
 export interface ConfirmationModalProps {
   isOpen: boolean;
@@ -17,7 +17,7 @@ export interface ConfirmationModalProps {
   description: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'primary' | 'destructive';
+  variant?: "primary" | "destructive";
   isLoading?: boolean;
   confirmDisabled?: boolean;
   children?: React.ReactNode;
@@ -29,14 +29,14 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onConfirm,
   title,
   description,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
-  variant = 'primary',
+  confirmText = "Confirm",
+  cancelText = "Cancel",
+  variant = "primary",
   isLoading = false,
   confirmDisabled = false,
   children,
 }) => {
-  const isDestructive = variant === 'destructive';
+  const isDestructive = variant === "destructive";
   const cancelBtnRef = React.useRef<HTMLButtonElement>(null);
 
   return (
@@ -57,7 +57,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             {cancelText}
           </Button>
           <Button
-            variant={isDestructive ? 'destructive' : 'primary'}
+            variant={isDestructive ? "destructive" : "primary"}
             onClick={onConfirm}
             isLoading={isLoading}
             disabled={confirmDisabled}
@@ -79,4 +79,4 @@ export {
   DialogTitle as ModalTitle,
   DialogDescription as ModalDescription,
   DialogClose as ModalClose,
-} from './Dialog';
+} from "./Dialog";

@@ -1,50 +1,50 @@
 {
   "items": [
-  {
-    "id": 12,
-    "slug": "csharp-dotnet",
-    "canonicalName": "C# / .NET",
-    "category": "framework",
-    "description": "Modern C# programming language, ASP.NET Core, and Entity Framework Core.",
-    "typicalLearningHours": 40,
-    "aliases": ["C#", "dotnet", ".NET", "C-Sharp", "ASP.NET"]
-  },
-  {
-    "id": 14,
-    "slug": "react",
-    "canonicalName": "React",
-    "category": "framework",
-    "description": "React component architecture, hooks, state management, and modern SPA design.",
-    "typicalLearningHours": 30,
-    "aliases": ["React.js", "ReactJS", "React 19"]
-  },
-  {
-    "id": 19,
-    "slug": "postgresql",
-    "canonicalName": "PostgreSQL",
-    "category": "database",
-    "description": "Relational database design, SQL querying, indexing, and pgvector.",
-    "typicalLearningHours": 24,
-    "aliases": ["Postgres", "psql", "Postgre"]
-  },
-  {
-    "id": 44,
-    "slug": "docker",
-    "canonicalName": "Docker",
-    "category": "tooling",
-    "description": "Containerization, Dockerfiles, multi-stage builds, and Docker Compose.",
-    "typicalLearningHours": 16,
-    "aliases": ["Docker container", "Containers", "Compose"]
-  },
-  {
-    "id": 45,
-    "slug": "cicd-pipelines",
-    "canonicalName": "CI/CD Pipelines",
-    "category": "practice",
-    "description": "Automated build, test, and deployment workflows with GitHub Actions.",
-    "typicalLearningHours": 12,
-    "aliases": ["GitHub Actions", "CI", "CD", "Continuous Integration"]
-  }
+    {
+      "id": 12,
+      "slug": "csharp-dotnet",
+      "canonicalName": "C# / .NET",
+      "category": "framework",
+      "description": "Modern C# programming language, ASP.NET Core, and Entity Framework Core.",
+      "typicalLearningHours": 40,
+      "aliases": ["C#", "dotnet", ".NET", "C-Sharp", "ASP.NET"]
+    },
+    {
+      "id": 14,
+      "slug": "react",
+      "canonicalName": "React",
+      "category": "framework",
+      "description": "React component architecture, hooks, state management, and modern SPA design.",
+      "typicalLearningHours": 30,
+      "aliases": ["React.js", "ReactJS", "React 19"]
+    },
+    {
+      "id": 19,
+      "slug": "postgresql",
+      "canonicalName": "PostgreSQL",
+      "category": "database",
+      "description": "Relational database design, SQL querying, indexing, and pgvector.",
+      "typicalLearningHours": 24,
+      "aliases": ["Postgres", "psql", "Postgre"]
+    },
+    {
+      "id": 44,
+      "slug": "docker",
+      "canonicalName": "Docker",
+      "category": "tooling",
+      "description": "Containerization, Dockerfiles, multi-stage builds, and Docker Compose.",
+      "typicalLearningHours": 16,
+      "aliases": ["Docker container", "Containers", "Compose"]
+    },
+    {
+      "id": 45,
+      "slug": "cicd-pipelines",
+      "canonicalName": "CI/CD Pipelines",
+      "category": "practice",
+      "description": "Automated build, test, and deployment workflows with GitHub Actions.",
+      "typicalLearningHours": 12,
+      "aliases": ["GitHub Actions", "CI", "CD", "Continuous Integration"]
+    }
   ],
   "page": 1,
   "pageSize": 20,

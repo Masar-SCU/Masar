@@ -7,8 +7,13 @@
     <title>Masar — Career Guidance Platform</title>
     <script>
       try {
-        if (localStorage.getItem('masar-theme') === 'dark') {
-          document.documentElement.classList.add('dark');
+        if (localStorage.getItem("masar-theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+        const language = localStorage.getItem("masar-language");
+        if (language === "ar" || language === "العربية (RTL)") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
         }
       } catch {}
     </script>

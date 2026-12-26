@@ -1,9 +1,9 @@
-import type { PagedResult, SkillDto } from '../types/api';
+import type { PagedResult, SkillDto } from "../types/api";
 
 export async function fetchAllSkillSearchResults(
   search: string,
   fetchPage: (page: number) => Promise<PagedResult<SkillDto>>,
-  isCurrent: () => boolean = () => true
+  isCurrent: () => boolean = () => true,
 ): Promise<SkillDto[]> {
   const normalizedSearch = search.trim();
   if (!normalizedSearch) return [];
