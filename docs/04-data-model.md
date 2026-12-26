@@ -384,7 +384,7 @@ LEFT JOIN student_skill_progress ssp
     ON ssp.profile_id = p.id AND ssp.skill_id = s.id;
 ```
 
-Gap analysis, severity classification, and skill-level prerequisite checks read `effective_level` from this single interface (verified-only; unverified `'assumed'` atoms count as 0). Path-order progression within a unit or path treats `'assumed'` atoms with `verified = false` as provisionally bypassed so later units are not blocked before the checkpoint.
+Gap analysis, severity classification, and skill-level prerequisite checks read `effective_level` from this single interface (verified-only; unverified `'assumed'` atoms count as 0). Path-order progression within a unit or path treats `'assumed'` atoms with `verified = false` as provisionally bypassed so the student goes straight to the checkpoint. When the two conflict, `hard` skill prerequisites win: a downstream unit whose `hard` skill prerequisite has `effective_level` below `min_level` stays locked until verified (via placement or passing the prerequisite unit's checkpoint at `>= 75%`, no cooldown).
 
 ### 6.1 Assessment and diagnostic data
 

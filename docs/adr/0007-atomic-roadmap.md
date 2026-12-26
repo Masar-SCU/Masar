@@ -54,7 +54,7 @@ Curricula are authored as structured, canonical sequences of Units, Sections, an
 - **High Daily Engagement:** Granular 3–8 minute atoms lower activation energy, enabling daily habit formation.
 - **Verifiable Mastery:** Every atom requires active exercise completion, guaranteeing demonstrated capability.
 - **Deterministic & Fast:** Path calculation requires no LLM calls and executes in < 50 ms.
-- **Smooth Readiness Progression:** Derived continuous mastery $c(s)$ rewards every single completed atom with immediate, visible progress.
+- **Smooth Readiness Progression:** Derived continuous mastery $c(s)$ rewards every `learned` atom in the next band ($L(s) + 1$) with immediate, visible progress.
 
 ### Negative
 
