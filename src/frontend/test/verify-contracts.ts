@@ -550,8 +550,12 @@ console.log('✓ Full-catalogue search and account deletion contract mocks verif
 assert.strictEqual(isAuthEndpoint('/api/auth/login'), true);
 assert.strictEqual(isAuthEndpoint('/api/auth/refresh'), true);
 assert.strictEqual(isAuthEndpoint('https://api.masar.megahed.tech/api/auth/logout'), true);
+assert.strictEqual(isAuthEndpoint('/API/AUTH/LOGIN'), true);
+assert.strictEqual(isAuthEndpoint('/api/auth/password'), false);
 assert.strictEqual(isAuthEndpoint('/api/profile'), false);
 assert.strictEqual(isAuthEndpoint('/api/authors'), false);
+assert.strictEqual(apiClient.defaults.withCredentials, true);
+assert.ok((apiClient.defaults.timeout ?? 0) >= 30000, 'apiClient timeout must cover ~30s cold starts');
 
 const fieldErr = new ApiClientError(
   400,
@@ -643,8 +647,42 @@ try {
   );
   assert.strictEqual(refreshCalls, 1, '401 on /api/auth/login must not trigger refresh');
 
-  // Refresh failure clears token and triggers auth failure callback
+  // Transient 503 during refresh must NOT clear the active token or trigger auth failure
   apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshCalls += 1;
+      throw Object.assign(new Error('Request failed with status code 503'), {
+        config,
+        response: { status: 503, data: { code: 'DEPENDENCY_UNAVAILABLE', detail: 'Waking up.' }, headers: {}, config },
+      });
+    }
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  await assert.rejects(
+    () => api.get('/api/profile'),
+    (err: unknown) => err instanceof ApiClientError && err.status === 503
+  );
+  assert.strictEqual(refreshCalls, 2, 'Transient refresh error must attempt refresh once');
+  assert.strictEqual(getAccessToken(), 'fresh-token', 'Transient 503 must not clear access token');
+  assert.strictEqual(authFailedCount, 0, 'Transient 503 must not invoke auth failure handler');
+
+  // Double-401 on retried request must NOT loop refresh calls
+  let double401ProfileCalls = 0;
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshCalls += 1;
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+        data: { accessToken: 'still-bad-token', expiresIn: 900, role: 'student' },
+      };
+    }
+    double401ProfileCalls += 1;
     throw Object.assign(new Error('Request failed with status code 401'), {
       config,
       response: { status: 401, data: {}, headers: {}, config },
@@ -654,6 +692,24 @@ try {
     () => api.get('/api/profile'),
     (err: unknown) => err instanceof ApiClientError && err.status === 401
   );
+  assert.strictEqual(refreshCalls, 3, 'Double 401 must only refresh once');
+  assert.strictEqual(double401ProfileCalls, 2, 'Double 401 must retry the original request only once');
+
+  // Refresh 401 failure clears token and triggers auth failure callback
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshCalls += 1;
+    }
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  await assert.rejects(
+    () => api.get('/api/profile'),
+    (err: unknown) => err instanceof ApiClientError && err.status === 401
+  );
+  assert.strictEqual(refreshCalls, 4, 'Failed refresh must increment refreshCalls once');
   assert.strictEqual(getAccessToken(), null);
   assert.strictEqual(authFailedCount, 1);
 } finally {

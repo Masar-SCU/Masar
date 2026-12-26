@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { Input, Button } from '../ui';
@@ -22,6 +22,15 @@ export function LoginPage() {
   const [correlationId, setCorrelationId] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
   const [showColdStart, setShowColdStart] = useState(false);
+  const coldStartTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (coldStartTimerRef.current !== null) {
+        window.clearTimeout(coldStartTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -38,7 +47,8 @@ export function LoginPage() {
     }
 
     setSubmitting(true);
-    const timer = window.setTimeout(() => setShowColdStart(true), COLD_START_DELAY_MS);
+    if (coldStartTimerRef.current !== null) window.clearTimeout(coldStartTimerRef.current);
+    coldStartTimerRef.current = window.setTimeout(() => setShowColdStart(true), COLD_START_DELAY_MS);
     try {
       const auth = await api.post<AuthResponse>('/api/auth/login', {
         email: email.trim(),
@@ -57,7 +67,10 @@ export function LoginPage() {
         setCorrelationId(getCorrelationId(err));
       }
     } finally {
-      window.clearTimeout(timer);
+      if (coldStartTimerRef.current !== null) {
+        window.clearTimeout(coldStartTimerRef.current);
+        coldStartTimerRef.current = null;
+      }
       setShowColdStart(false);
       setSubmitting(false);
     }

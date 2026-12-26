@@ -73,9 +73,12 @@ export async function refreshAccessToken(): Promise<AuthResponse> {
       return res.data;
     })
     .catch((err) => {
-      setAccessToken(null);
-      clearLegacyAuthStorage();
-      authFailureHandler?.();
+      const status = err instanceof ApiClientError ? err.status : err?.response?.status;
+      if (status === 401 || status === 403) {
+        setAccessToken(null);
+        clearLegacyAuthStorage();
+        authFailureHandler?.();
+      }
       throw err;
     })
     .finally(() => {
@@ -120,7 +123,8 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
     'X-Masar-Client': 'web',
   },
-  timeout: 15000,
+  // Exceeds free-tier Azure Container Apps cold-start wake-up (~30s, ADR-0005).
+  timeout: 40000,
 });
 
 // =============================================================================

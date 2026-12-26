@@ -3,7 +3,9 @@ import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from './constants.ts';
 export function isAuthEndpoint(url?: string): boolean {
   if (!url) return false;
   try {
-    const pathname = new URL(url, 'http://localhost').pathname;
+    const pathname = new URL(url, 'http://localhost').pathname.toLowerCase();
+    // Wrong current password returns 400 on the backend, so 401 means an expired token.
+    if (pathname === '/api/auth/password') return false;
     return pathname === '/api/auth' || pathname.startsWith('/api/auth/');
   } catch {
     return false;

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Input, Button } from '../ui';
@@ -20,7 +20,17 @@ export function RegisterPage() {
   const [showColdStart, setShowColdStart] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [resendMessage, setResendMessage] = useState('');
+  const [resendError, setResendError] = useState('');
   const [resending, setResending] = useState(false);
+  const coldStartTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (coldStartTimerRef.current !== null) {
+        window.clearTimeout(coldStartTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -42,7 +52,8 @@ export function RegisterPage() {
     }
 
     setSubmitting(true);
-    const timer = window.setTimeout(() => setShowColdStart(true), COLD_START_DELAY_MS);
+    if (coldStartTimerRef.current !== null) window.clearTimeout(coldStartTimerRef.current);
+    coldStartTimerRef.current = window.setTimeout(() => setShowColdStart(true), COLD_START_DELAY_MS);
     try {
       await api.post<RegisterResponse>('/api/auth/register', {
         email: email.trim(),
@@ -60,7 +71,10 @@ export function RegisterPage() {
         setCorrelationId(getCorrelationId(err));
       }
     } finally {
-      window.clearTimeout(timer);
+      if (coldStartTimerRef.current !== null) {
+        window.clearTimeout(coldStartTimerRef.current);
+        coldStartTimerRef.current = null;
+      }
       setShowColdStart(false);
       setSubmitting(false);
     }
@@ -69,11 +83,12 @@ export function RegisterPage() {
   const handleResend = async () => {
     setResending(true);
     setResendMessage('');
+    setResendError('');
     try {
       await api.post('/api/auth/resend-verification', { email: email.trim() });
       setResendMessage('If an unverified account exists for this email, a new link was sent.');
     } catch (err) {
-      setResendMessage(err instanceof Error ? err.message : 'Unable to resend verification email.');
+      setResendError(err instanceof Error ? err.message : 'Unable to resend verification email.');
     } finally {
       setResending(false);
     }
@@ -105,6 +120,12 @@ export function RegisterPage() {
           Resend verification email
         </Button>
         {resendMessage && <p role="status" className="text-center text-caption text-neutral-muted">{resendMessage}</p>}
+        {resendError && (
+          <p role="alert" className="flex items-center justify-center gap-1.5 text-center text-caption font-medium text-error-700 dark:text-error-400">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{resendError}</span>
+          </p>
+        )}
       </AuthShell>
     );
   }
@@ -165,18 +186,26 @@ export function RegisterPage() {
           </label>
           <select
             id="register-academic-year"
+            name="academicYear"
             value={academicYear}
+            disabled={submitting}
             onChange={(e) => setAcademicYear(Number(e.target.value))}
             aria-invalid={Boolean(fieldErrors.academicyear)}
-            className="w-full rounded-full border-2 border-neutral-border bg-neutral-surface px-4 py-2.5 text-b2 text-neutral-text focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:focus:border-brand-400"
+            aria-describedby={fieldErrors.academicyear ? 'register-academic-year-error' : undefined}
+            className={`w-full rounded-full border-2 bg-neutral-surface px-4 py-2.5 text-b2 text-neutral-text focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400 dark:disabled:bg-neutral-800 ${
+              fieldErrors.academicyear
+                ? 'border-error-700 text-error-700 focus:border-error-700 focus:ring-error-700/30 dark:border-error-400 dark:text-error-400'
+                : 'border-neutral-border focus:border-brand-700 focus:ring-brand-500/30 dark:focus:border-brand-400'
+            }`}
           >
             {[1, 2, 3, 4, 5].map((year) => (
               <option key={year} value={year}>Year {year}</option>
             ))}
           </select>
           {fieldErrors.academicyear && (
-            <p role="alert" className="text-caption font-medium text-error-700 dark:text-error-400">
-              {fieldErrors.academicyear}
+            <p id="register-academic-year-error" role="alert" className="flex items-center gap-1 text-caption font-medium text-error-700 dark:text-error-400">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{fieldErrors.academicyear}</span>
             </p>
           )}
         </div>
