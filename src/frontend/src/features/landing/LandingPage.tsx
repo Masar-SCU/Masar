@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Brand, Button, Mascot, ThemeToggle } from '../../components/ui';
+import { Button, Mascot, ThemeToggle } from '../../components/ui';
 
 const tracks = [
   'BACKEND .NET',
@@ -70,7 +70,10 @@ export function LandingPage() {
           className="inline-flex items-center gap-3 rounded-md text-neutral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900"
           aria-label="Masar home"
         >
-          <Brand />
+          <img src="/favicon.svg" alt="" className="h-6 w-6" aria-hidden="true" />
+          <span className="text-[24px] font-black leading-none text-brand-700 dark:text-brand-400">
+            masar
+          </span>
         </button>
 
         <div className="flex items-center gap-5 text-[12px] font-bold text-neutral-muted max-md:gap-3">
@@ -92,13 +95,12 @@ export function LandingPage() {
 
       <section className="flex flex-1 items-center justify-center px-5 pb-[52px] md:pb-[24px] max-md:h-[calc(100dvh-146px)] max-md:flex-none max-md:p-0 max-md:relative">
         <div className="grid w-full max-w-[800px] items-center gap-[86px] md:grid-cols-[296px_420px] max-md:absolute max-md:inset-0 max-md:block max-md:w-full">
-          <Mascot
-            pose="celebration"
-            size={174}
-            halo
-            haloVariant="landing"
-            className="md:translate-x-[8px] max-md:absolute max-md:left-1/2 max-md:top-[127px] max-md:-translate-x-1/2"
-          />
+          <div
+            className="flex h-[296px] w-[296px] items-center justify-center rounded-full border-2 border-[#67E8F9] bg-white md:translate-x-[8px] dark:border-[#334155] dark:bg-[rgba(226,232,240,0.12)] max-md:absolute max-md:left-1/2 max-md:top-[127px] max-md:h-[200px] max-md:w-[200px] max-md:-translate-x-1/2"
+            aria-label="Masar celebrating"
+          >
+            <Mascot pose="celebration" size={174} halo={false} />
+          </div>
 
           <div className="flex min-w-0 flex-col items-center text-center md:translate-x-[28px] max-md:absolute max-md:left-1/2 max-md:top-[358px] max-md:w-[375px] max-md:-translate-x-1/2">
             <h1 className="w-full text-[32px] font-black leading-[40px] tracking-[-0.4px] text-neutral-text max-md:max-w-[343px] max-md:text-[24px] max-md:leading-[32px]">

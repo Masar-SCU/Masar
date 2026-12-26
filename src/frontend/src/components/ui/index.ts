@@ -12,4 +12,3 @@ export * from './ProgressBar';
 export * from './TactileTile';
 export * from './ThemeToggle';
 export * from './Mascot';
-export * from './Brand';

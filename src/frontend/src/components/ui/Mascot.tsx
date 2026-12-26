@@ -25,7 +25,6 @@ export interface MascotProps {
   pose: MascotPose;
   size?: number;
   halo?: boolean;
-  haloVariant?: 'default' | 'landing';
   decorative?: boolean;
   className?: string;
 }
@@ -38,7 +37,6 @@ export const Mascot: React.FC<MascotProps> = ({
   pose,
   size = 120,
   halo = true,
-  haloVariant = 'default',
   decorative = false,
   className,
 }) => {
@@ -59,21 +57,6 @@ export const Mascot: React.FC<MascotProps> = ({
   );
 
   if (!halo) return img;
-
-  if (haloVariant === 'landing') {
-    return (
-      <span
-        className={cn(
-          'inline-flex h-[296px] w-[296px] shrink-0 items-center justify-center rounded-full border-2 border-[#67E8F9] bg-white',
-          'dark:border-[#334155] dark:bg-[rgba(226,232,240,0.12)]',
-          'max-md:h-[200px] max-md:w-[200px]',
-          className
-        )}
-      >
-        {img}
-      </span>
-    );
-  }
 
   return (
     <span
