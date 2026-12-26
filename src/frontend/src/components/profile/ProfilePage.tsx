@@ -434,28 +434,41 @@ function CareerCard({ readiness, onView }: { readiness: number; onView: () => vo
   );
 }
 
-function AssessmentCard({ attempt }: { attempt: AssessmentAttempt | null }) {
-  if (!attempt) {
-    return (
-      <ProfileSection title="Career Assessment">
-        <p className="text-xs leading-5 text-neutral-muted">
-          Assessment progress is unavailable until the assessment API is connected.
-        </p>
-      </ProfileSection>
-    );
-  }
-
-  const progress = attempt.status === 'completed'
+function AssessmentCard({
+  attempt,
+  onStart,
+  isStarting,
+  error,
+}: {
+  attempt: AssessmentAttempt | null;
+  onStart: () => void;
+  isStarting: boolean;
+  error: string;
+}) {
+  const progress = attempt?.status === 'completed'
     ? attempt.questions.length
-    : attempt.answers.length;
+    : attempt?.answers.length ?? 0;
+
   return (
     <ProfileSection title="Career Assessment">
-      <p className="text-sm font-bold text-neutral-text">
-        {progress} / {attempt.questions.length} answered
-      </p>
+      {attempt ? (
+        <p className="text-sm font-bold text-neutral-text">
+          {progress} / {attempt.questions.length} answered
+        </p>
+      ) : (
+        <p className="text-xs leading-5 text-neutral-muted">
+          Start a career assessment to explore your strengths and interests.
+        </p>
+      )}
       <p className="text-xs leading-5 text-neutral-muted">
-        Progress is loaded from your saved assessment attempt.
+        {attempt ? 'Progress is loaded from your saved assessment attempt.' : 'Your progress will be saved as you go.'}
       </p>
+      {error && <p role="alert" className="text-xs text-error-700 dark:text-error-400">{error}</p>}
+      {attempt?.status !== 'completed' && (
+        <Button size="sm" onClick={onStart} isLoading={isStarting}>
+          {attempt?.status === 'in_progress' ? 'Resume assessment' : 'Start assessment'}
+        </Button>
+      )}
     </ProfileSection>
   );
 }
@@ -506,6 +519,8 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
   const [optionalReviews, setOptionalReviews] = useState<ReviewsDueResponse | null>(null);
   const [optionalCareer, setOptionalCareer] = useState<GapAnalysisResponse | null>(null);
   const [assessmentAttempt, setAssessmentAttempt] = useState<AssessmentAttempt | null>(null);
+  const [startingAssessment, setStartingAssessment] = useState(false);
+  const [assessmentError, setAssessmentError] = useState('');
 
   useEffect(() => {
     const isArabic = language === 'العربية (RTL)';
@@ -527,17 +542,19 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    api.post<AssessmentAttempt>('/api/assessments')
-      .then((attempt) => {
-        if (active) setAssessmentAttempt(attempt);
-      })
-      .catch(() => {
-        if (active) setAssessmentAttempt(null);
-      });
-    return () => { active = false; };
-  }, []);
+  const handleStartAssessment = async () => {
+    setStartingAssessment(true);
+    setAssessmentError('');
+    try {
+      setAssessmentAttempt(await api.post<AssessmentAttempt>('/api/assessments'));
+    } catch (error) {
+      setAssessmentError(
+        error instanceof Error ? `Could not start the assessment: ${error.message}` : 'Could not start the assessment.'
+      );
+    } finally {
+      setStartingAssessment(false);
+    }
+  };
 
   const saveProfile = async (request: UpdateProfileRequest) => {
     setSavingGoal(true);
@@ -673,7 +690,12 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
               }}
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:hidden">
-              <AssessmentCard attempt={assessmentAttempt} />
+              <AssessmentCard
+                attempt={assessmentAttempt}
+                onStart={() => void handleStartAssessment()}
+                isStarting={startingAssessment}
+                error={assessmentError}
+              />
               <AppearanceSection language={language} onLanguageChange={handleLanguageChange} />
             </div>
           </div>
@@ -733,7 +755,12 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
             <CareerCard readiness={optionalCareer.readinessScore} onView={() => navigate('/gap-analysis')} />
           )}
           <div className="hidden space-y-4 xl:block">
-            <AssessmentCard attempt={assessmentAttempt} />
+            <AssessmentCard
+              attempt={assessmentAttempt}
+              onStart={() => void handleStartAssessment()}
+              isStarting={startingAssessment}
+              error={assessmentError}
+            />
             <AppearanceSection language={language} onLanguageChange={handleLanguageChange} />
           </div>
         </aside>

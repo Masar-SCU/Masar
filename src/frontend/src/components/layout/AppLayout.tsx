@@ -3,6 +3,7 @@ import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { User, Target, Map, Bot, LogOut, Menu, X } from "lucide-react";
 import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from "../../lib/constants.ts";
 import { api, setAccessToken } from "../../lib/api.ts";
+import { Brand } from "../ui/Brand";
 
 export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
@@ -48,7 +49,7 @@ export const AppLayout: React.FC = () => {
         >
           <Menu size={22} />
         </button>
-        <span className="font-bold text-brand-700 dark:text-brand-300">masar</span>
+        <Brand wordmarkClassName="text-[18px] lg:text-[24px] text-brand-700 dark:text-brand-300" />
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
           OT
         </div>
@@ -72,10 +73,10 @@ export const AppLayout: React.FC = () => {
       >
         {/* Logo */}
         <div className="flex min-h-16 items-center justify-center gap-2 px-2 lg:justify-start lg:px-5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-            M
-          </div>
-          <h1 className="hidden font-bold text-brand-700 dark:text-brand-300 lg:block">masar</h1>
+          <Brand
+            markClassName="h-8 w-8"
+            wordmarkClassName="hidden lg:block text-[18px] text-brand-700 dark:text-brand-300"
+          />
 
           {/* Close button - Mobile only */}
           <button
