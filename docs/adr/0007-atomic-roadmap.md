@@ -44,7 +44,7 @@ Curricula are authored as structured, canonical sequences of Units, Sections, an
    - Atoms marked `learned` or `assumed` (per database constraint `CHECK (status IN ('learned', 'shaky', 'assumed'))`) are skipped.
    - The first uncompleted atom whose prerequisites are fully satisfied is designated `in_progress` (or `available`).
    - Remaining downstream atoms are marked `locked`.
-3. **Mastery Derivation:** Skill proficiency levels (0–5, per [ADR-0004](0004-proficiency-scale.md)) are derived mathematically from atom states ($m_b \ge 0.80$), eliminating manual percentage inputs.
+3. **Mastery Derivation:** Skill proficiency levels (0–5, per [ADR-0004](0004-proficiency-scale.md)) are derived mathematically from atom states ($m_b \ge \tau$, exact `decimal` $\tau = 0.80$ / `0.80m` in C#, no pre-rounding), eliminating manual percentage inputs.
 4. **API Evolution:** Supersedes legacy phase endpoints (`/api/roadmap`, FR-16..19); introduces API v2 path endpoints (`/api/path`, `/api/lessons/**`).
 
 ## Consequences
@@ -54,7 +54,7 @@ Curricula are authored as structured, canonical sequences of Units, Sections, an
 - **High Daily Engagement:** Granular 3–8 minute atoms lower activation energy, enabling daily habit formation.
 - **Verifiable Mastery:** Every atom requires active exercise completion, guaranteeing demonstrated capability.
 - **Deterministic & Fast:** Path calculation requires no LLM calls and executes in < 50 ms.
-- **Smooth Readiness Progression:** Derived continuous mastery $c(s)$ rewards every single completed atom with immediate, visible progress.
+- **Smooth Readiness Progression:** Derived continuous mastery $c(s)$ rewards every `learned` atom in the next band ($L(s) + 1$) with immediate, visible progress.
 
 ### Negative
 

@@ -76,7 +76,7 @@ A story is done only when every criterion passes. These become the E2E test name
 - **AC2** The result marks atoms up to the tested band as `assumed` (`source = 'placement'`, `verified = true`), capped at level 4.
 - **AC3** If the tested level is 2 or more levels below my claim, the system explains this constructively, and gap analysis uses the verified level.
 - **AC4** I may retake a placement probe after 7 days; items are sampled without replacement across retakes.
-- **AC5** Skipping placement never blocks me — the profile uses self-reported claims marked as unverified.
+- **AC5** Skipping placement never blocks me — the profile uses self-reported claims marked as unverified (seeding provisional `assumed`, `verified = false` atoms that bypass those atoms on the path only and count as 0 for $m_b$, gap, and readiness until verified via placement or checkpoint $\ge 75\%$).
 
 ### US-03 — Discover matching careers · *P1* · **M**
 
@@ -114,9 +114,9 @@ A story is done only when every criterion passes. These become the E2E test name
 
 > As a student, I want to complete lessons and watch my readiness score increase smoothly, so my effort feels rewarded.
 
-- **AC1** Completing an atom's lesson with $\ge 80\%$ first-try accuracy marks the atom `learned` (and awards the +5 XP bonus); otherwise it is marked `shaky`.
-- **AC2** Every completed atom immediately increases my continuous readiness score $c(s)$, providing visible fractional progress.
-- **AC3** When band atoms reach the mastery threshold ($\tau = 0.80$), derived integer level $L(s)$ increments, reducing my gap.
+- **AC1** Completing an atom's lesson with $\ge 80\%$ first-try accuracy and all items resolved marks the atom `learned` (and awards the +5 XP bonus); otherwise it is marked `shaky`.
+- **AC2** Every `learned` atom in my next band ($L(s) + 1$) immediately increases my continuous readiness score $c(s)$, providing visible fractional progress.
+- **AC3** When band atoms reach the mastery threshold ($\tau = 0.80$, exact decimal with no pre-rounding), derived integer level $L(s)$ increments, reducing my gap.
 - **AC4** Lesson completion is idempotent via `idempotencyKey` and safely queues offline during network hiccups.
 - **AC5** I can reset an atom's state (`reset atom`), which cleanly recalculates derived mastery and readiness without side effects.
 - **AC6** I can view my readiness history as an append-only time series chart.
@@ -399,7 +399,7 @@ Three roles: `Student`, `Advisor`, `Admin`.
 
 - Layered architecture: `Api → Application → Domain → Infrastructure`.
 - `Domain` contains pure domain logic (`PathBuilder`, `MasteryCalculator`, `XpCalculator`, `StreakCalculator`, `ReviewScheduler`, `AtomGraphValidator`) with zero database or framework dependencies, making it 100% unit-testable.
-- All constants ($\tau = 0.80$, XP rewards, Leitner intervals, timeout limits) reside in a single configuration class.
+- All constants ($\tau = 0.80$ as exact decimal `0.80m`, XP rewards, Leitner intervals, timeout limits) reside in a single configuration class.
 
 ### NFR-12 — Testability
 
