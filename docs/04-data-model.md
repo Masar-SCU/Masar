@@ -329,8 +329,8 @@ STUDENT_SKILL
 STUDENT_SKILL_PROGRESS
   profile_id, skill_id,
   level_derived smallint (0..5) DEFAULT 0,
-  level_continuous numeric(3,2) DEFAULT 0.00,
-  mastered_by_band int[5] DEFAULT '{0,0,0,0,0}',
+  level_continuous numeric(3,2) DEFAULT 0.00, -- [0.00, 5.00], rounded half up on persistence (MidpointRounding.AwayFromZero)
+  mastered_by_band int[5] DEFAULT '{0,0,0,0,0}', -- band b at 1-based slot b (C# index b-1): published 'learned' or verified 'assumed'
   updated_at,
   PRIMARY KEY (profile_id, skill_id)
 
@@ -339,7 +339,7 @@ STUDENT_ATOM_STATE
   status ('learned' | 'shaky' | 'assumed'),
   verified BOOL DEFAULT false,
   assumed_source ('placement' | 'test_out' | 'course' | 'self') NULL,
-  first_try_accuracy numeric(3,2),
+  first_try_accuracy numeric(3,2), -- ratio in [0.00, 1.00], rounded half up on persistence
   attempts int DEFAULT 0,
   learned_at TIMESTAMP NULL,
   box smallint DEFAULT 1,          -- Leitner review box (1..5)
@@ -347,7 +347,7 @@ STUDENT_ATOM_STATE
   updated_at TIMESTAMP,
   PRIMARY KEY (profile_id, atom_id)
   -- verified=true for 'placement' / 'test_out'. 'course' / 'self' start verified=false (provisional bypass);
-  -- scoring >= 75% on the unit Checkpoint sets verified=true; scoring < 60% reopens them for active study.
+  -- scoring >= 75% on the unit Checkpoint sets verified=true; [60%, 75%) leaves them skipped and unverified (retake checkpoint or reset/study atoms); scoring < 60% reopens them for active study.
 
 STUDENT_PATH_PREFS
   profile_id PK, mode ('canonical' | 'prioritized') DEFAULT 'canonical',
@@ -364,7 +364,7 @@ STUDENT_PORTFOLIO_ITEM
 READINESS_SNAPSHOT
   id, profile_id, career_id, score numeric(5,2), local_date date, captured_at,
   UNIQUE (profile_id, career_id, local_date)
-  -- Idempotent daily upsert; powers the trend chart (FR-26)
+  -- score in [0.00, 100.00], rounded half up on persistence; idempotent daily upsert powering the trend chart (FR-26)
 ```
 
 ### The `v_effective_level` view
@@ -374,8 +374,8 @@ To preserve the fundamental architectural rule that **no consumer decides which 
 ```sql
 CREATE VIEW v_effective_level AS
 SELECT
-    sp.profile_id,
-    sp.skill_id,
+    p.id AS profile_id,
+    s.id AS skill_id,
     COALESCE(ssp.level_derived, 0) AS effective_level,
     COALESCE(ssp.level_continuous, 0.00) AS continuous_level
 FROM student_profile p
@@ -384,7 +384,7 @@ LEFT JOIN student_skill_progress ssp
     ON ssp.profile_id = p.id AND ssp.skill_id = s.id;
 ```
 
-Gap analysis, severity classification, prerequisite checks, and path gating read `effective_level` from this single interface.
+Gap analysis, severity classification, and skill-level prerequisite checks read `effective_level` from this single interface (verified-only; unverified `'assumed'` atoms count as 0). Path-order progression within a unit or path treats `'assumed'` atoms with `verified = false` as provisionally bypassed so later units are not blocked before the checkpoint.
 
 ### 6.1 Assessment and diagnostic data
 
@@ -519,7 +519,7 @@ LESSON_SESSION
   kind ('lesson' | 'review' | 'checkpoint' | 'placement'),
   atom_id uuid NULL, unit_id uuid NULL, content_version int,
   started_at TIMESTAMP, completed_at TIMESTAMP NULL,
-  accuracy numeric(3,2) NULL, xp_awarded int DEFAULT 0,
+  accuracy numeric(3,2) NULL, xp_awarded int DEFAULT 0, -- accuracy ratio in [0.00, 1.00], rounded half up on persistence
   idempotency_key text UNIQUE
 
 EXERCISE_ATTEMPT

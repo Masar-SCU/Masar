@@ -62,7 +62,7 @@ student levels, career requirements, resource levels, quiz outcomes, and course 
 - **The definition text appears beside the input**, not behind a help icon. A rating scale nobody reads produces noise.
 - Because requirements share the scale, `gap = required − current` has a real meaning: "levels of improvement needed".
 - **Percentages appear only for computed values** — the readiness score and the career match score — where a formula is stated and displayed.
-- `importance` remains a `0.0–1.0` float, because it is a **weight**, not a level. Weights are computed, never entered by a human.
+- `importance` remains a `0.00–1.00` decimal (`numeric(3,2)`), because it is a **weight**, not a level. Weights are computed, never entered by a human.
 
 ## Consequences
 
@@ -107,7 +107,7 @@ consistent and machine-verified, which the original was not.
 ## Addendum 2026-11-15 (Derived Mastery and Continuous Readiness via ADR-0007)
 
 1. **Integer Scale Remains Canonical:** The 0–5 integer proficiency scale defined in this ADR remains the sole user-facing rating scale for self-placement, onboarding assessment, career skill requirements, and high-level progress dashboards.
-2. **Mastery-Derived Current Level:** With the adoption of the atomic roadmap ([ADR-0007](0007-atomic-roadmap.md)), current proficiency level $L(s)$ is no longer adjusted manually or by coarse phase completion. Instead, it is computed deterministically from atom completion states:
-   $$L(s) = \max \{ L \in \{0,\dots,5\} : \forall b \le L,\, m_b(s) \ge 0.80 \}$$
-   where $m_b(s) = \frac{\text{completed or assumed atoms in band } b}{\text{total published atoms in band } b}$.
-3. **Continuous Level for Readiness:** To avoid coarse "staircase" feedback and ensure every completed atom immediately rewards the learner, career readiness incorporates the continuous level $c(s) = L(s) + \min(1, \frac{m_{L+1}(s)}{0.80})$. This preserves the conceptual integrity of the 0–5 scale while providing smooth, encouraging feedback.
+2. **Mastery-Derived Current Level:** With the adoption of the atomic roadmap ([ADR-0007](0007-atomic-roadmap.md)), current proficiency level $L(s) \in \{0..5\}$ is no longer adjusted manually or by coarse phase completion. It is derived deterministically from band mastery ratios $m_b(s)$ using exact `decimal` threshold $\tau = 0.80$ (`0.80m` in C#) with no pre-rounding. See the canonical formula, `published`-only left join, `verified = true` rule, empty-band handling, and integer check in [§05 5.9 — Mastery derivation rules](../05-features-mvp.md#59-lessons-mastery-and-progress).
+3. **Continuous Level for Readiness:** To avoid coarse "staircase" feedback and ensure every `learned` atom in the next band ($L(s) + 1$) immediately rewards the learner, career readiness incorporates the piecewise continuous level:
+   $$c(s) = \begin{cases} 5.00, & \text{if } L(s) = 5 \\ L(s) + \min\left(1, \frac{m_{L+1}(s)}{\tau}\right), & \text{if } L(s) < 5 \end{cases}$$
+   with $m_{L+1}(s) = 0$ if band $L+1$ has no published atoms. This preserves the conceptual integrity of the 0–5 scale while providing smooth, encouraging feedback.
