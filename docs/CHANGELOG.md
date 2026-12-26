@@ -8,6 +8,17 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 
 ---
 
+## Mastery Derivation Spec Fixes (2026-12-26)
+
+Resolves precision, edge-case, and cross-document inconsistencies affecting `MasteryCalculator` and the schema (for `#68`):
+
+1. **`m_b` formula (`docs/05`, `docs/04`, `ADR-0004`):** Restricted both numerator and denominator to `published` atoms, required `verified = true` for `'assumed'` atoms, documented `mastered_by_band int[5]` indexing (`1..5` Postgres / `0..4` C#), and clarified `[60%, 75%)` leaves unverified atoms `verified = false`.
+2. **Threshold precision & rounding (`docs/02`, `docs/04`, `docs/05`, `docs/07`, `ADR-0004`, `ADR-0007`):** Defined `tau = 0.80m` as exact `decimal` with no pre-rounding of `m_b` (integer check `mastered * 5 >= total * 4` when `total > 0`), set `m_b = 0` for empty bands, specified round half up (`MidpointRounding.AwayFromZero`) on persistence/serialization only, marked `numeric(3,2)` accuracy ratios as `[0.00, 1.00]`, and aligned `importance` in `ADR-0004` to `numeric(3,2)` decimal.
+3. **`L(s) = 5` clamp & worked example (`ADR-0004`, `docs/05`):** Added the `5.00` clamp for `L(s) = 5` in `ADR-0004`, marked the SQL Band 4 count of 10 illustrative (min `>= 3`), and clarified Omar's baseline assumes `c(s) = L(s)`.
+4. **`'learned'` / `'shaky'` & `v_effective_level` (`docs/02`, `docs/05`, `docs/11`, `docs/13`, `src/backend/AGENTS.md`, `docs/04`):** Added "and all items resolved" to match `ADR-0010`, removed "or verified placement" from `'learned'` in `src/backend/AGENTS.md`, tightened `docs/13` checkpoint wording to unit unverified assumed atoms, and fixed `sp.profile_id`/`sp.skill_id` aliases to `p.id`/`s.id` in `v_effective_level`.
+
+---
+
 ## UX Review Spec Conflicts Resolved (2026-12-22)
 
 Resolves the 3 doc contradictions flagged during `#108` sign-off:
