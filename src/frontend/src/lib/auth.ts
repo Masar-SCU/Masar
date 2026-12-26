@@ -1,0 +1,65 @@
+import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from './constants.ts';
+
+export function isAuthEndpoint(url?: string): boolean {
+  if (!url) return false;
+  try {
+    const pathname = new URL(url, 'http://localhost').pathname;
+    return pathname === '/api/auth' || pathname.startsWith('/api/auth/');
+  } catch {
+    return false;
+  }
+}
+
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!error || typeof error !== 'object' || !('details' in error)) return {};
+  const details = (error as { details?: Array<{ field?: string; message?: string }> }).details;
+  if (!Array.isArray(details)) return {};
+
+  const fieldErrors: Record<string, string> = {};
+  for (const item of details) {
+    if (typeof item?.field === 'string' && typeof item?.message === 'string') {
+      const key = item.field.trim().toLowerCase();
+      if (key && !(key in fieldErrors)) fieldErrors[key] = item.message;
+    }
+  }
+  return fieldErrors;
+}
+
+export function getCorrelationId(error: unknown): string | undefined {
+  if (!error || typeof error !== 'object' || !('correlationId' in error)) return undefined;
+  const value = (error as { correlationId?: unknown }).correlationId;
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+export function getSafeReturnPath(from: unknown, fallback = '/path'): string {
+  let candidate = '';
+  if (typeof from === 'string') {
+    candidate = from;
+  } else if (from && typeof from === 'object' && 'pathname' in from) {
+    const loc = from as { pathname?: unknown; search?: unknown; hash?: unknown };
+    const pathname = typeof loc.pathname === 'string' ? loc.pathname : '';
+    const search = typeof loc.search === 'string' ? loc.search : '';
+    const hash = typeof loc.hash === 'string' ? loc.hash : '';
+    candidate = `${pathname}${search}${hash}`;
+  }
+
+  if (!candidate.startsWith('/') || candidate.startsWith('//') || candidate.includes('\\')) {
+    return fallback;
+  }
+  const pathOnly = candidate.split(/[?#]/, 1)[0];
+  if (pathOnly === '/login' || pathOnly === '/register') {
+    return fallback;
+  }
+  return candidate;
+}
+
+export function clearLegacyAuthStorage(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+}

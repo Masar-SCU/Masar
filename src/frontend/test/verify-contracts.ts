@@ -7,7 +7,14 @@ import {
   getAccessToken,
   setUseMockData,
   isUseMockData,
+  setAuthFailureHandler,
 } from '../src/lib/api.ts';
+import {
+  getCorrelationId,
+  getFieldErrors,
+  getSafeReturnPath,
+  isAuthEndpoint,
+} from '../src/lib/auth.ts';
 import type {
   ProblemDetails,
   CohortGapItem,
@@ -538,5 +545,124 @@ assert.strictEqual(savedAssessmentAnswers.questionCount, 22);
 assert.strictEqual(savedAssessmentAnswers.answers.length, 2);
 
 console.log('✓ Full-catalogue search and account deletion contract mocks verified.');
+
+// Auth helpers, mock routes, and single-flight 401 refresh lifecycle
+assert.strictEqual(isAuthEndpoint('/api/auth/login'), true);
+assert.strictEqual(isAuthEndpoint('/api/auth/refresh'), true);
+assert.strictEqual(isAuthEndpoint('https://api.masar.megahed.tech/api/auth/logout'), true);
+assert.strictEqual(isAuthEndpoint('/api/profile'), false);
+assert.strictEqual(isAuthEndpoint('/api/authors'), false);
+
+const fieldErr = new ApiClientError(
+  400,
+  'VALIDATION_FAILED',
+  'Invalid input',
+  [
+    { field: 'Email', message: 'Invalid email.' },
+    { field: 'Password', message: 'Too short.' },
+  ],
+  'corr-123'
+);
+assert.deepStrictEqual(getFieldErrors(fieldErr), {
+  email: 'Invalid email.',
+  password: 'Too short.',
+});
+assert.strictEqual(getCorrelationId(fieldErr), 'corr-123');
+assert.strictEqual(getSafeReturnPath('/profile?tab=skills'), '/profile?tab=skills');
+assert.strictEqual(getSafeReturnPath({ pathname: '/profile', search: '?x=1' }), '/profile?x=1');
+assert.strictEqual(getSafeReturnPath('https://evil.example/phish'), '/path');
+assert.strictEqual(getSafeReturnPath('//evil.example/phish'), '/path');
+assert.strictEqual(getSafeReturnPath('/login'), '/path');
+assert.strictEqual(getSafeReturnPath('/register'), '/path');
+
+const resendRes = await apiClient.post('/api/auth/resend-verification', { email: 'a@suez.edu.eg' });
+assert.strictEqual(resendRes.status, 202);
+const forgotRes = await apiClient.post('/api/auth/forgot-password', { email: 'a@suez.edu.eg' });
+assert.strictEqual(forgotRes.status, 202);
+const verifyRes = await apiClient.post('/api/auth/verify-email', { token: 'tok' });
+assert.strictEqual(verifyRes.status, 204);
+const resetRes = await apiClient.post('/api/auth/reset-password', { token: 'tok', newPassword: 'newpassword123' });
+assert.strictEqual(resetRes.status, 204);
+
+// Single-flight 401 refresh: 2 concurrent 401s must call /api/auth/refresh only once and retry
+const savedAdapter = apiClient.defaults.adapter;
+setUseMockData(false);
+let refreshCalls = 0;
+let profileCalls = 0;
+let authFailedCount = 0;
+setAuthFailureHandler(() => { authFailedCount += 1; });
+try {
+  setAccessToken('expired-token');
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshCalls += 1;
+      assert.strictEqual(config.headers?.['X-Masar-Client'], 'web');
+      await new Promise((r) => setTimeout(r, 10));
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+        data: { accessToken: 'fresh-token', expiresIn: 900, role: 'student' },
+      };
+    }
+    if (config.url === '/api/profile' || config.url === '/api/profile/skills') {
+      profileCalls += 1;
+      const authHeader =
+        typeof config.headers?.get === 'function'
+          ? config.headers.get('Authorization')
+          : config.headers?.Authorization;
+      if (authHeader !== 'Bearer fresh-token') {
+        throw Object.assign(new Error('Request failed with status code 401'), {
+          config,
+          response: { status: 401, data: {}, headers: {}, config },
+        });
+      }
+      return { status: 200, statusText: 'OK', headers: {}, config, data: { ok: true } };
+    }
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: { code: 'UNAUTHENTICATED', detail: 'Bad creds.' }, headers: {}, config },
+    });
+  };
+
+  const [r1, r2] = await Promise.all([
+    api.get<{ ok: boolean }>('/api/profile'),
+    api.get<{ ok: boolean }>('/api/profile/skills'),
+  ]);
+  assert.strictEqual(r1.ok, true);
+  assert.strictEqual(r2.ok, true);
+  assert.strictEqual(refreshCalls, 1, 'Concurrent 401s must share one refresh request');
+  assert.strictEqual(profileCalls, 4, 'Both requests must retry once after refresh');
+  assert.strictEqual(getAccessToken(), 'fresh-token');
+
+  // 401 on /api/auth/* must NOT trigger refresh
+  await assert.rejects(
+    () => api.post('/api/auth/login', { email: 'a@suez.edu.eg', password: 'wrong' }),
+    (err: unknown) => err instanceof ApiClientError && err.status === 401
+  );
+  assert.strictEqual(refreshCalls, 1, '401 on /api/auth/login must not trigger refresh');
+
+  // Refresh failure clears token and triggers auth failure callback
+  apiClient.defaults.adapter = async (config) => {
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  await assert.rejects(
+    () => api.get('/api/profile'),
+    (err: unknown) => err instanceof ApiClientError && err.status === 401
+  );
+  assert.strictEqual(getAccessToken(), null);
+  assert.strictEqual(authFailedCount, 1);
+} finally {
+  apiClient.defaults.adapter = savedAdapter;
+  setAccessToken(null);
+  setAuthFailureHandler(null);
+  setUseMockData(true);
+}
+
+console.log('✓ Auth helpers, mock routes, and single-flight 401 refresh lifecycle verified.');
 
 console.log('--- All Contract & Mock Fixture Assertions Passed! ---');

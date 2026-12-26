@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiErrorDetail, ApiErrorEnvelope, ProblemDetails } from '../types/api.ts';
+import type { ApiErrorDetail, ApiErrorEnvelope, AuthResponse, ProblemDetails } from '../types/api.ts';
 import { mocks } from '../mocks/index.ts';
+import { clearLegacyAuthStorage, isAuthEndpoint } from './auth.ts';
 
 /**
  * Standard RFC 9457 / ProblemDetails-compliant API error thrown by Masar client.
@@ -51,6 +52,37 @@ export function setAccessToken(token: string | null): void {
 
 export function getAccessToken(): string | null {
   return inMemoryAccessToken;
+}
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & { _retried?: boolean };
+
+let refreshInFlight: Promise<AuthResponse> | null = null;
+let authFailureHandler: (() => void) | null = null;
+
+export function setAuthFailureHandler(handler: (() => void) | null): void {
+  authFailureHandler = handler;
+}
+
+export async function refreshAccessToken(): Promise<AuthResponse> {
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = apiClient
+    .post<AuthResponse>('/api/auth/refresh', undefined, { _retried: true } as RetryableRequestConfig)
+    .then((res) => {
+      setAccessToken(res.data.accessToken);
+      return res.data;
+    })
+    .catch((err) => {
+      setAccessToken(null);
+      clearLegacyAuthStorage();
+      authFailureHandler?.();
+      throw err;
+    })
+    .finally(() => {
+      refreshInFlight = null;
+    });
+
+  return refreshInFlight;
 }
 
 // Mock mode toggle:
@@ -237,6 +269,12 @@ async function resolveMockResponse(config: InternalAxiosRequestConfig): Promise<
     }
     if (pathname === '/api/auth/logout') {
       return { status: 204 };
+    }
+    if (pathname === '/api/auth/verify-email' || pathname === '/api/auth/reset-password') {
+      return { status: 204 };
+    }
+    if (pathname === '/api/auth/resend-verification' || pathname === '/api/auth/forgot-password') {
+      return { status: 202 };
     }
     if (pathname.startsWith('/api/assessments/') && pathname.endsWith('/submit')) {
       return { status: 200, data: mocks.recommendations };
@@ -449,10 +487,30 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Response Interceptor: RFC 9457 ProblemDetails & RFC Error Envelope Unpacking
+// Response Interceptor: Single-Flight 401 Refresh & RFC 9457 ProblemDetails Unpacking
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ProblemDetails | ApiErrorEnvelope>) => {
+  async (error: AxiosError<ProblemDetails | ApiErrorEnvelope>) => {
+    const config = error.config as RetryableRequestConfig | undefined;
+    if (
+      error.response?.status === 401 &&
+      config &&
+      !config._retried &&
+      !isAuthEndpoint(config.url)
+    ) {
+      config._retried = true;
+      try {
+        const refreshed = await refreshAccessToken();
+        if (config.headers) {
+          config.headers.Authorization = `Bearer ${refreshed.accessToken}`;
+        }
+        return await apiClient.request(config);
+      } catch (refreshError) {
+        if (refreshError instanceof ApiClientError) throw refreshError;
+        throw new ApiClientError(401, 'UNAUTHENTICATED', 'Session expired. Please sign in again.');
+      }
+    }
+
     if (error.response) {
       const httpStatus = error.response.status || 500;
       const fallbackCode = `HTTP_${httpStatus}`;
