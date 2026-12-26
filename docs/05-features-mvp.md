@@ -145,6 +145,7 @@ US-01 AC1–AC6. Additionally: free text is length-limited and escaped on render
 - Every unit ends with an **8-exercise Checkpoint** sampled from its atoms (prioritizing unverified assumed atoms, then standard atoms).
 - Passing threshold is **$\ge 75\%$**.
 - **Reopen rule:** If a unit contains unverified assumed atoms (e.g. from course mapping or self-claims) and checkpoint accuracy is $< 60\%$, those unverified atoms are reopened (their assumed status is cleared, unlocking them for active study).
+- **Middle band ($[60\%, 75\%)$):** Unverified assumed atoms remain bypassed and `verified = false`. The student can retake the checkpoint (no cooldown) to reach $\ge 75\%$ and verify them, or reset and study individual atoms.
 - **Test-out:** A student can attempt a unit Checkpoint early directly from the unit header. Scoring **$\ge 85\%$** marks all in-scope atoms of that unit as `assumed` (`source = 'test_out'`, `verified = true`).
 
 ---
@@ -294,7 +295,7 @@ All 11 skills reproduced with verified decimal boundaries:
 1. **Authored canonical order:** Each `PATH` contains an ordered list of curated units (`PATH_UNIT.sequence`, grouped across 4 stages: Foundations, Core, Advanced, Job-ready). CI graph validators enforce that unit sequence never violates hard skill or atom prerequisites.
 2. **Path scoping:** An atom is in-scope for a student iff its skill belongs to the requirement set of the committed (career, track) with $\text{band} \le \text{required\_level}$, or belongs to a foundational unit.
 3. **OR-group stability:** OR-group representatives are chosen once at path creation time (`STUDENT_PATH_PREFS.or_group_choices_json`) and stay fixed during learning.
-4. **Filtering:** Atoms in `learned` or `assumed` state are marked completed; units whose in-scope atoms are completed show as passed.
+4. **Filtering:** Atoms in `learned` or `assumed` state (including provisional `verified = false`) count as completed for path-order unlocking of downstream units; skill-level prerequisite checks read `effective_level` (verified-only, per [§04](04-data-model.md#the-v_effective_level-view)). Units whose in-scope atoms are completed show as passed.
 5. **Modes:**
    - `canonical` (default): Follows the authored pedagogical sequence.
    - `prioritized`: Re-sorts units **within each stage** by `(max_unit_gap_priority DESC, remaining_minutes ASC, unit_slug ASC)` subject to hard prerequisites.
@@ -330,9 +331,9 @@ $$c(s) = \begin{cases} 5.00, & \text{if } L(s) = 5 \\ L(s) + \min\left(1, \frac{
 
 Properties:
 
-- **Smooth feedback:** Every completed atom increases $m_{L+1}$, raising $c(s)$ and immediately lifting the headline readiness score.
+- **Smooth feedback:** Every `learned` atom in the next band ($L(s) + 1$) increases $m_{L+1}$, raising $c(s)$ and immediately lifting the headline readiness score. `shaky` atoms do not count toward $m_b$.
 - **Level-5 Boundary Clamping:** Level 5 is the maximum attainable mastery band; when $L(s) = 5$, $c(s)$ clamps to exactly $5.00$ without referencing a non-existent band 6.
-- **Monotone with progress:** Learning progress can only increase readiness. Recalibration via placement can lower it (the UI states this plainly). Spaced repetition decay **never** reduces readiness or $L(s)$ (F-19).
+- **Monotone with progress:** Learning progress can only increase readiness. Recalibration via placement can lower it (the UI states this plainly). Spaced repetition decay **never** reduces readiness or $L(s)$ (F-19). Publishing new atoms in a band grows its denominator and can lower $m_b$, $L(s)$, or $c(s)$ on recalculation (e.g., $8/10 = 0.80 \to 8/11 \approx 0.727$); this is a known consequence of the dynamic denominator, never review decay.
 - **Importance-weighted and bounded in $[0, 100]$.**
 
 ### Worked example — Omar
@@ -377,11 +378,11 @@ The integer gap table continues to display "SQL $3 \to 4$" until band 4 reaches 
    - Atoms marked `'assumed'` via diagnostic placement probes or unit test-outs carry `verified = true` and count fully toward $m_b$, `mastered_by_band`, $L(s)$, $c(s)$, and readiness.
    - Atoms marked `'assumed'` via unverified course mapping or self-claims carry `verified = false`. They provisionally bypass the active roadmap path only and are excluded from $m_b$, `mastered_by_band`, $L(s)$, $c(s)$, and readiness until confirmed at the unit Checkpoint:
      - Scoring $\ge 75\%$ on the unit Checkpoint validates all unverified assumed atoms in that unit, promoting them to `verified = true`.
-     - Scoring $[60\%, 75\%)$ leaves them `verified = false`.
+     - Scoring $[60\%, 75\%)$ leaves them bypassed and `verified = false`; the student can retake the checkpoint (no cooldown) to reach $\ge 75\%$ and verify them, or reset and study individual atoms.
      - Scoring $< 60\%$ on the Checkpoint reopens those unverified atoms, clearing their assumed status and unlocking them for active study.
 3. Derived integer level $L(s) \in \{0..5\}$ is the largest integer such that for all $b \le L(s)$, $m_b \ge \tau$ ($L(s) = 0$ when band 1 fails). Use exact `decimal` $\tau = 0.80$ (`0.80m` in C#) with no pre-rounding of $m_b$ (for $\tau = 0.80$, equivalent integer check: $\text{mastered} \times 5 \ge \text{total} \times 4$ when $\text{total} > 0$; for configurable $\tau$, compare $\text{mastered} \ge \tau \times \text{total}$ in exact `decimal`).
 4. Continuous level: $c(s) = 5.00$ if $L(s) = 5$; otherwise $c(s) = L(s) + \min(1, m_{L+1} / \tau)$ (with $m_{L+1} = 0$ when band $L+1$ has no published atoms). Compute all intermediates unrounded in `decimal`, and round half up (`MidpointRounding.AwayFromZero` for non-negative values in C#) only when persisting or serializing `level_continuous`, ratios (`numeric(3,2)`), and readiness (`numeric(5,2)`).
-5. If a lesson is completed with first-pass accuracy $\ge 80\%$ and all items resolved (none missed 3 times), the atom becomes `learned` (placed in Leitner Box 1); otherwise `shaky` (per [ADR-0010](adr/0010-lesson-grading-authority-and-content-delivery.md)).
+5. If a lesson is completed with first-pass accuracy $\ge 80\%$ and all items resolved (none missed 3 times), the atom becomes `learned` (placed in Leitner Box 1); otherwise `shaky` (per [ADR-0010](adr/0010-lesson-grading-authority-and-content-delivery.md)). A missed spaced review only resets the Leitner box to Box 1; it never changes `learned` to `shaky` or lowers $L(s)$ or readiness.
 
 ### Transactional completion cascade
 

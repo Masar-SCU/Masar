@@ -39,7 +39,7 @@ Implement non-punitive mechanics centered on daily consistency (streaks), master
 **Implement an ethical, positive-only engagement architecture built on three pillars:**
 
 1. **Experience Points (XP) & Positive Reinforcement:**
-   - XP is awarded for active effort: completing an atom (+15 XP base), acing on first attempt (+5 XP bonus for $\ge 80\%$ accuracy), completing a spaced review (+10 XP flat), passing Unit Checkpoints (+50 XP), and submitting accepted Stage Capstone Projects (+100 XP). Replays award +2 XP flat (max 20 XP/day).
+   - XP is awarded for active effort: completing an atom (+15 XP base), acing on first attempt (+5 XP bonus for $\ge 80\%$ first-pass accuracy and all items resolved), completing a spaced review (+10 XP flat), passing Unit Checkpoints (+50 XP), and submitting accepted Stage Capstone Projects (+100 XP). Replays award +2 XP flat (max 20 XP/day).
    - **Zero XP Deductions:** Mistakes never deduct XP.
 2. **Weekly Goals & Streaks:**
    - Students configure a weekly study goal during onboarding (1–20 hours/week; presets: 2, 3, 5, 10 hrs/week; default 5 hours/week $\approx 43$ min/day).

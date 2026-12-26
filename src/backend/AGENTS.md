@@ -81,7 +81,7 @@ dotnet run --project src/backend/src/Masar.Api -- seed
 * **Mastery & Content States**:
   * Atom mastery values strictly conform to `CHECK (status IN ('learned', 'shaky', 'assumed'))`:
     * `'learned'`: Mastered through lessons with first-pass accuracy $\ge 80\%$ and all items resolved (none missed 3 times).
-    * `'shaky'`: Completed with first-pass accuracy $< 80\%$ or any item unresolved, or missed spaced review.
+    * `'shaky'`: Completed with first-pass accuracy $< 80\%$ or any item unresolved. (A missed spaced review only resets the Leitner box to Box 1; it never changes `'learned'` to `'shaky'` or lowers $L(s)$ or readiness.)
     * `'assumed'`: Bypassed via placement test-out (`verified = true`) or unverified course/self claim (`verified = false`).
   * Content authoring lifecycle states conform to `CHECK (status IN ('draft', 'reviewed', 'approved', 'published', 'deprecated'))`.
 * **XP & Gamification Progression**:

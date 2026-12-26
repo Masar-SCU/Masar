@@ -347,7 +347,7 @@ STUDENT_ATOM_STATE
   updated_at TIMESTAMP,
   PRIMARY KEY (profile_id, atom_id)
   -- verified=true for 'placement' / 'test_out'. 'course' / 'self' start verified=false (provisional bypass);
-  -- scoring >= 75% on the unit Checkpoint sets verified=true; scoring < 60% reopens them for active study.
+  -- scoring >= 75% on the unit Checkpoint sets verified=true; [60%, 75%) leaves them skipped and unverified (retake checkpoint or reset/study atoms); scoring < 60% reopens them for active study.
 
 STUDENT_PATH_PREFS
   profile_id PK, mode ('canonical' | 'prioritized') DEFAULT 'canonical',
@@ -384,7 +384,7 @@ LEFT JOIN student_skill_progress ssp
     ON ssp.profile_id = p.id AND ssp.skill_id = s.id;
 ```
 
-Gap analysis, severity classification, prerequisite checks, and path gating read `effective_level` from this single interface.
+Gap analysis, severity classification, and skill-level prerequisite checks read `effective_level` from this single interface (verified-only; unverified `'assumed'` atoms count as 0). Path-order progression within a unit or path treats `'assumed'` atoms with `verified = false` as provisionally bypassed so later units are not blocked before the checkpoint.
 
 ### 6.1 Assessment and diagnostic data
 
