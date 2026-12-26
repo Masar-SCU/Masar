@@ -636,8 +636,8 @@ function ProfileContent({ data, onLogout }: { data: ProfileData; onLogout: () =>
     setMessage('');
     try {
       await api.delete('/api/auth/account', { data: { password: deletePassword } });
-      useAuthStore.getState().clearSession();
-      navigate('/login', { replace: true });
+      useAuthStore.getState().clearSession({ preserveReturnPath: false });
+      navigate('/login', { replace: true, state: null });
     } catch (error) {
       setDeleteError(error instanceof Error ? `Could not delete account: ${error.message}` : 'Could not delete account.');
     } finally {

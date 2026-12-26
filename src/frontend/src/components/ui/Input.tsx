@@ -21,6 +21,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       leftIcon,
       rightIcon,
       id,
+      dir,
       disabled,
       ...props
     },
@@ -57,7 +58,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
 
-        <div className="relative flex items-center">
+        <div className="relative flex items-center" dir={dir}>
           {/* Leading Search Icon if type is search */}
           {isSearch && !leftIcon && (
             <div className="absolute start-3.5 text-neutral-muted pointer-events-none flex items-center">

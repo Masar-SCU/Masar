@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { Input, Button } from '../ui';
 import { api, ApiClientError } from '../../lib/api';
-import { getCorrelationId, getFieldErrors, getSafeReturnPath } from '../../lib/auth';
+import { getCorrelationId, getSafeReturnPath, splitFieldErrors } from '../../lib/auth';
 import { useAuthStore } from '../../stores/useAuthStore';
 import type { AuthResponse } from '../../types/api';
 import { AuthShell } from './AuthShell';
@@ -58,9 +58,11 @@ export function LoginPage() {
       const from = (location.state as { from?: unknown } | null)?.from;
       navigate(getSafeReturnPath(from), { replace: true });
     } catch (err) {
-      const mapped = getFieldErrors(err);
+      const { fieldErrors: mapped, unmatchedMessages } = splitFieldErrors(err, ['email', 'password']);
       setFieldErrors(mapped);
-      if (Object.keys(mapped).length === 0) {
+      if (unmatchedMessages.length > 0) {
+        setFormError(unmatchedMessages.join(' '));
+      } else if (Object.keys(mapped).length === 0) {
         setFormError(err instanceof Error ? err.message : 'Unable to sign in.');
       }
       if (err instanceof ApiClientError && (err.status >= 500 || err.status === 0)) {
@@ -113,6 +115,7 @@ export function LoginPage() {
           type="email"
           name="email"
           autoComplete="email"
+          dir="ltr"
           placeholder="student@suez.edu.eg"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -125,6 +128,7 @@ export function LoginPage() {
           type="password"
           name="password"
           autoComplete="current-password"
+          dir="ltr"
           placeholder="••••••••"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

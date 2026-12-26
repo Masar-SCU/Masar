@@ -9,6 +9,7 @@ const COLD_START_DELAY_MS = 2000;
 
 export function RequireAuth() {
   const status = useAuthStore((s) => s.status);
+  const preserveReturnPath = useAuthStore((s) => s.preserveReturnPath);
   const bootstrapError = useAuthStore((s) => s.bootstrapError);
   const bootstrapCorrelationId = useAuthStore((s) => s.bootstrapCorrelationId);
   const bootstrap = useAuthStore((s) => s.bootstrap);
@@ -17,9 +18,16 @@ export function RequireAuth() {
 
   useEffect(() => {
     if (status !== 'checking') return;
+    let active = true;
     const timer = window.setTimeout(() => setShowColdStart(true), COLD_START_DELAY_MS);
-    void bootstrap().finally(() => window.clearTimeout(timer));
-    return () => window.clearTimeout(timer);
+    void bootstrap().finally(() => {
+      window.clearTimeout(timer);
+      if (active) setShowColdStart(false);
+    });
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [status, bootstrap]);
 
   if (status === 'checking') {
@@ -61,7 +69,15 @@ export function RequireAuth() {
             )}
           </div>
         </div>
-        <Button type="button" variant="primary" className="w-full" onClick={() => void bootstrap()}>
+        <Button
+          type="button"
+          variant="primary"
+          className="w-full"
+          onClick={() => {
+            setShowColdStart(false);
+            void bootstrap();
+          }}
+        >
           Try again
         </Button>
       </AuthShell>
@@ -69,7 +85,13 @@ export function RequireAuth() {
   }
 
   if (status === 'unauthenticated') {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={preserveReturnPath ? { from: location } : null}
+        replace
+      />
+    );
   }
 
   return <Outlet />;

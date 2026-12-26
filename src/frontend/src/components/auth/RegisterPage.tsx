@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Input, Button } from '../ui';
 import { api, ApiClientError } from '../../lib/api';
-import { getCorrelationId, getFieldErrors } from '../../lib/auth';
+import { getCorrelationId, splitFieldErrors } from '../../lib/auth';
 import type { RegisterResponse } from '../../types/api';
 import { AuthShell } from './AuthShell';
 
@@ -62,9 +62,15 @@ export function RegisterPage() {
       });
       setSubmitted(true);
     } catch (err) {
-      const mapped = getFieldErrors(err);
+      const { fieldErrors: mapped, unmatchedMessages } = splitFieldErrors(err, [
+        'email',
+        'password',
+        'academicyear',
+      ]);
       setFieldErrors(mapped);
-      if (Object.keys(mapped).length === 0) {
+      if (unmatchedMessages.length > 0) {
+        setFormError(unmatchedMessages.join(' '));
+      } else if (Object.keys(mapped).length === 0) {
         setFormError(err instanceof Error ? err.message : 'Unable to create account.');
       }
       if (err instanceof ApiClientError && (err.status >= 500 || err.status === 0)) {
@@ -160,6 +166,7 @@ export function RegisterPage() {
           type="email"
           name="email"
           autoComplete="email"
+          dir="ltr"
           placeholder="student@suez.edu.eg"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -172,6 +179,7 @@ export function RegisterPage() {
           type="password"
           name="password"
           autoComplete="new-password"
+          dir="ltr"
           placeholder="At least 8 characters"
           helperText="8 to 128 characters."
           value={password}

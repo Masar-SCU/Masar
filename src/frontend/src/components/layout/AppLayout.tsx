@@ -6,11 +6,12 @@ import { useAuthStore } from "../../stores/useAuthStore.ts";
 export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
   const logout = useAuthStore((s) => s.logout);
+  const isLoggingOut = useAuthStore((s) => s.isLoggingOut);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
-    navigate("/login", { replace: true });
+    navigate("/login", { replace: true, state: null });
   };
 
   const navItems = [
@@ -112,10 +113,11 @@ export const AppLayout: React.FC = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-bold uppercase text-error-700 transition-colors hover:bg-error-bg dark:text-error-400 dark:hover:bg-error-900/20 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs"
+            disabled={isLoggingOut}
+            className="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-bold uppercase text-error-700 transition-colors hover:bg-error-bg disabled:cursor-not-allowed disabled:opacity-60 dark:text-error-400 dark:hover:bg-error-900/20 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-xs"
           >
             <LogOut size={18} />
-            Sign Out
+            {isLoggingOut ? "Signing Out..." : "Sign Out"}
           </button>
         </div>
       </aside>

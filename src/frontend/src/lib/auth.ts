@@ -33,6 +33,33 @@ export function getCorrelationId(error: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
 }
 
+export function splitFieldErrors(
+  error: unknown,
+  knownFields: readonly string[]
+): { fieldErrors: Record<string, string>; unmatchedMessages: string[] } {
+  const allowed = new Set(knownFields.map((field) => field.toLowerCase()));
+  const fieldErrors: Record<string, string> = {};
+  const unmatchedMessages: string[] = [];
+
+  for (const [key, message] of Object.entries(getFieldErrors(error))) {
+    if (allowed.has(key)) {
+      fieldErrors[key] = message;
+    } else {
+      unmatchedMessages.push(message);
+    }
+  }
+
+  return { fieldErrors, unmatchedMessages };
+}
+
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 export function getSafeReturnPath(from: unknown, fallback = '/path'): string {
   let candidate = '';
   if (typeof from === 'string') {
@@ -45,13 +72,26 @@ export function getSafeReturnPath(from: unknown, fallback = '/path'): string {
     candidate = `${pathname}${search}${hash}`;
   }
 
-  if (!candidate.startsWith('/') || candidate.startsWith('//') || candidate.includes('\\')) {
+  if (
+    !candidate.startsWith('/') ||
+    candidate.startsWith('//') ||
+    candidate.includes('\\') ||
+    hasControlChars(candidate)
+  ) {
     return fallback;
   }
-  const pathOnly = candidate.split(/[?#]/, 1)[0];
-  if (pathOnly === '/login' || pathOnly === '/register') {
+
+  try {
+    const parsed = new URL(candidate, 'https://masar.local');
+    if (parsed.origin !== 'https://masar.local') return fallback;
+    const normalizedPath = parsed.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    if (normalizedPath === '/login' || normalizedPath === '/register') {
+      return fallback;
+    }
+  } catch {
     return fallback;
   }
+
   return candidate;
 }
 

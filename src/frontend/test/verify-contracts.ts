@@ -8,13 +8,17 @@ import {
   setUseMockData,
   isUseMockData,
   setAuthFailureHandler,
+  refreshAccessToken,
+  invalidateSession,
 } from '../src/lib/api.ts';
 import {
   getCorrelationId,
   getFieldErrors,
   getSafeReturnPath,
   isAuthEndpoint,
+  splitFieldErrors,
 } from '../src/lib/auth.ts';
+import { useAuthStore } from '../src/stores/useAuthStore.ts';
 import type {
   ProblemDetails,
   CohortGapItem,
@@ -578,6 +582,25 @@ assert.strictEqual(getSafeReturnPath('https://evil.example/phish'), '/path');
 assert.strictEqual(getSafeReturnPath('//evil.example/phish'), '/path');
 assert.strictEqual(getSafeReturnPath('/login'), '/path');
 assert.strictEqual(getSafeReturnPath('/register'), '/path');
+assert.strictEqual(getSafeReturnPath('/login/'), '/path');
+assert.strictEqual(getSafeReturnPath('/LOGIN'), '/path');
+assert.strictEqual(getSafeReturnPath('/register/'), '/path');
+assert.strictEqual(getSafeReturnPath('/REGISTER?x=1'), '/path');
+assert.strictEqual(getSafeReturnPath('/\t/evil.example'), '/path');
+assert.strictEqual(getSafeReturnPath('/\n/evil.example'), '/path');
+assert.strictEqual(getSafeReturnPath('/\r/evil.example'), '/path');
+assert.strictEqual(getSafeReturnPath('/\u0000/evil.example'), '/path');
+assert.strictEqual(getSafeReturnPath('/profile?tab=skills#top'), '/profile?tab=skills#top');
+
+const mixedValidationErr = new ApiClientError(400, 'VALIDATION_FAILED', 'One or more fields are invalid.', [
+  { field: 'Email', message: 'Invalid email.' },
+  { field: '$.academicYear', message: 'Invalid JSON value.' },
+  { field: 'request', message: 'Body is required.' },
+]);
+assert.deepStrictEqual(splitFieldErrors(mixedValidationErr, ['email', 'password', 'academicyear']), {
+  fieldErrors: { email: 'Invalid email.' },
+  unmatchedMessages: ['Invalid JSON value.', 'Body is required.'],
+});
 
 const resendRes = await apiClient.post('/api/auth/resend-verification', { email: 'a@suez.edu.eg' });
 assert.strictEqual(resendRes.status, 202);
@@ -712,10 +735,207 @@ try {
   assert.strictEqual(refreshCalls, 4, 'Failed refresh must increment refreshCalls once');
   assert.strictEqual(getAccessToken(), null);
   assert.strictEqual(authFailedCount, 1);
+
+  // 403 CSRF error on refresh must NOT clear the active token or trigger auth failure
+  setAccessToken('active-token-403');
+  authFailedCount = 0;
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshCalls += 1;
+      throw Object.assign(new Error('Request failed with status code 403'), {
+        config,
+        response: {
+          status: 403,
+          data: { code: 'CSRF_VALIDATION_FAILED', detail: 'Origin rejected.' },
+          headers: {},
+          config,
+        },
+      });
+    }
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  await assert.rejects(
+    () => api.get('/api/profile'),
+    (err: unknown) => err instanceof ApiClientError && err.status === 403 && err.code === 'CSRF_VALIDATION_FAILED'
+  );
+  assert.strictEqual(getAccessToken(), 'active-token-403', '403 on refresh must not clear active token');
+  assert.strictEqual(authFailedCount, 0, '403 on refresh must not trigger auth failure handler');
+
+  // Session epoch: stale refresh resolving 200 after invalidation must NOT restore token
+  let resolveStaleRefresh!: (value: {
+    status: number;
+    statusText: string;
+    headers: Record<string, string>;
+    config: typeof apiClient.defaults;
+    data: AuthResponse;
+  }) => void;
+  let staleRefreshStarted!: () => void;
+  const staleRefreshReady = new Promise<void>((resolve) => {
+    staleRefreshStarted = resolve;
+  });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshCalls += 1;
+      staleRefreshStarted();
+      return new Promise((resolve) => {
+        resolveStaleRefresh = resolve as unknown as typeof resolveStaleRefresh;
+      });
+    }
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  const staleRefreshPromise = refreshAccessToken();
+  await staleRefreshReady;
+  invalidateSession();
+  setAccessToken(null);
+  resolveStaleRefresh({
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config: apiClient.defaults,
+    data: { accessToken: 'zombie-token', expiresIn: 900, role: 'student' },
+  });
+  await assert.rejects(
+    () => staleRefreshPromise,
+    (err: unknown) => err instanceof ApiClientError && err.status === 401
+  );
+  assert.strictEqual(getAccessToken(), null, 'Stale refresh must not resurrect cleared token');
+
+  // Session epoch: stale refresh failing 401 after new session must NOT wipe new session
+  let rejectStaleRefresh!: (reason: unknown) => void;
+  let staleFailureStarted!: () => void;
+  const staleFailureReady = new Promise<void>((resolve) => {
+    staleFailureStarted = resolve;
+  });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      staleFailureStarted();
+      return new Promise((_, reject) => {
+        rejectStaleRefresh = reject;
+      });
+    }
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  const staleFailurePromise = refreshAccessToken();
+  await staleFailureReady;
+  invalidateSession();
+  setAccessToken('new-user-token');
+  authFailedCount = 0;
+  rejectStaleRefresh({
+    config: { url: '/api/auth/refresh' },
+    response: { status: 401, data: {}, headers: {}, config: { url: '/api/auth/refresh' } },
+  });
+  await assert.rejects(
+    () => staleFailurePromise,
+    (err: unknown) => err instanceof ApiClientError && err.status === 401
+  );
+  assert.strictEqual(getAccessToken(), 'new-user-token', 'Stale 401 must not wipe new session token');
+  assert.strictEqual(authFailedCount, 0, 'Stale 401 must not invoke auth failure handler');
+
+  // Session epoch: in-flight request started before invalidation must NOT trigger refresh on 401
+  let refreshAfterSwitch = 0;
+  let releaseOldRequest!: () => void;
+  let oldRequestStarted!: () => void;
+  const oldRequestReady = new Promise<void>((resolve) => {
+    oldRequestStarted = resolve;
+  });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      refreshAfterSwitch += 1;
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+        data: { accessToken: 'unexpected', expiresIn: 900, role: 'student' },
+      };
+    }
+    oldRequestStarted();
+    await new Promise<void>((resolve) => {
+      releaseOldRequest = resolve;
+    });
+    throw Object.assign(new Error('Request failed with status code 401'), {
+      config,
+      response: { status: 401, data: {}, headers: {}, config },
+    });
+  };
+  const oldRequestPromise = api.get('/api/profile');
+  await oldRequestReady;
+  invalidateSession();
+  setAccessToken('second-user-token');
+  releaseOldRequest();
+  await assert.rejects(
+    () => oldRequestPromise,
+    (err: unknown) => err instanceof ApiClientError && err.status === 401
+  );
+  assert.strictEqual(refreshAfterSwitch, 0, '401 from prior session must not trigger refresh');
+  assert.strictEqual(getAccessToken(), 'second-user-token');
+
+  // useAuthStore: logout deduplicates concurrent POST /api/auth/logout and disables return path
+  let logoutCalls = 0;
+  let releaseLogout!: () => void;
+  let logoutStarted!: () => void;
+  const logoutReady = new Promise<void>((resolve) => {
+    logoutStarted = resolve;
+  });
+  useAuthStore.getState().setSession({ accessToken: 'session-token', expiresIn: 900, role: 'Student' });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/logout') {
+      logoutCalls += 1;
+      assert.strictEqual(config.timeout, 5000, 'Logout request must use bounded 5s timeout');
+      logoutStarted();
+      await new Promise<void>((resolve) => {
+        releaseLogout = resolve;
+      });
+      return { status: 204, statusText: 'No Content', headers: {}, config, data: undefined };
+    }
+    throw new Error(`Unexpected request: ${config.url}`);
+  };
+  const logout1 = useAuthStore.getState().logout();
+  const logout2 = useAuthStore.getState().logout();
+  assert.strictEqual(useAuthStore.getState().isLoggingOut, true);
+  await logoutReady;
+  releaseLogout();
+  await Promise.all([logout1, logout2]);
+  assert.strictEqual(logoutCalls, 1, 'Concurrent logout calls must share one request');
+  assert.strictEqual(useAuthStore.getState().status, 'unauthenticated');
+  assert.strictEqual(useAuthStore.getState().isLoggingOut, false);
+  assert.strictEqual(useAuthStore.getState().preserveReturnPath, false);
+  assert.strictEqual(getAccessToken(), null);
+
+  // useAuthStore: bootstrap treats 403 CSRF error as error state, not unauthenticated
+  useAuthStore.setState({ status: 'checking', role: null, bootstrapError: null, bootstrapCorrelationId: null });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/refresh') {
+      throw Object.assign(new Error('Request failed with status code 403'), {
+        config,
+        response: {
+          status: 403,
+          data: { code: 'CSRF_VALIDATION_FAILED', detail: 'Origin rejected.', correlationId: 'corr-csrf' },
+          headers: {},
+          config,
+        },
+      });
+    }
+    throw new Error(`Unexpected request: ${config.url}`);
+  };
+  await useAuthStore.getState().bootstrap();
+  assert.strictEqual(useAuthStore.getState().status, 'error');
+  assert.strictEqual(useAuthStore.getState().bootstrapCorrelationId, 'corr-csrf');
 } finally {
   apiClient.defaults.adapter = savedAdapter;
   setAccessToken(null);
-  setAuthFailureHandler(null);
+  setAuthFailureHandler(() => {
+    useAuthStore.getState().clearSession({ preserveReturnPath: true });
+  });
   setUseMockData(true);
 }
 
