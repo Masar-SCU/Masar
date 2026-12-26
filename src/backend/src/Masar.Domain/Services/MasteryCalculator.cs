@@ -14,8 +14,6 @@ namespace Masar.Domain.Services;
 /// </summary>
 public static class MasteryCalculator
 {
-    /// <summary>Highest level on the single 0–5 scale (<see cref="Proficiency.Max"/>).</summary>
-    public const int MaxLevel = Proficiency.Max;
 
     /// <summary>τ — both the lesson first-pass threshold and the band-mastery threshold.</summary>
     public const decimal Threshold = 0.80m;
@@ -41,24 +39,24 @@ public static class MasteryCalculator
     {
         ArgumentNullException.ThrowIfNull(publishedAtoms);
 
-        var total = new int[MaxLevel + 1];
-        var counted = new int[MaxLevel + 1];
+        var total = new int[Proficiency.Max + 1];
+        var counted = new int[Proficiency.Max + 1];
         foreach (var atom in publishedAtoms)
         {
-            if (atom.Band is < 1 or > MaxLevel)
-                throw new ArgumentOutOfRangeException(nameof(publishedAtoms), atom.Band, "Atom band must be 1..5.");
+            if (atom.Band is < 1 or > Proficiency.Max)
+                throw new ArgumentOutOfRangeException(nameof(publishedAtoms), atom.Band, "Atom band must be 1.." + Proficiency.Max + ".");
             total[atom.Band]++;
             if (atom.CountsTowardMastery) counted[atom.Band]++;
         }
 
         var level = 0;
-        for (var band = 1; band <= MaxLevel; band++)
+        for (var band = 1; band <= Proficiency.Max; band++)
         {
             if (!MeetsThreshold(counted[band], total[band])) break;
             level = band;
         }
 
-        if (level == MaxLevel) return new SkillMastery(MaxLevel, MaxLevel); // never references a band 6
+        if (level == Proficiency.Max) return new SkillMastery(Proficiency.Max, Proficiency.Max); // never references a band 6
 
         var next = level + 1;
         var progress = total[next] == 0
