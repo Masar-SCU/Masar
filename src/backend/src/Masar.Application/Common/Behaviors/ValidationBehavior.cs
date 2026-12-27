@@ -14,7 +14,9 @@ namespace Masar.Application.Common.Behaviors;
 /// validate their own input.
 /// </summary>
 public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+    // Not IRequest<TResponse>: commands that return nothing implement plain
+    // IRequest, and the container silently skips a behavior they do not satisfy.
+    where TRequest : IBaseRequest
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
