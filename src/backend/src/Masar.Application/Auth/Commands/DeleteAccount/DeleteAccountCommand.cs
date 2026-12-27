@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using Masar.Application.Auth.Common;
 using Masar.Application.Common.Exceptions;
 using Masar.Application.Common.Interfaces;
 
@@ -14,7 +15,7 @@ public class DeleteAccountCommandValidator : AbstractValidator<DeleteAccountComm
 {
     public DeleteAccountCommandValidator()
     {
-        RuleFor(x => x.Password).NotEmpty();
+        RuleFor(x => x.Password).ExistingPassword();
     }
 }
 

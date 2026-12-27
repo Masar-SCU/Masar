@@ -21,7 +21,7 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
 {
     public ChangePasswordCommandValidator()
     {
-        RuleFor(x => x.CurrentPassword).NotEmpty();
+        RuleFor(x => x.CurrentPassword).ExistingPassword();
         RuleFor(x => x.NewPassword)
             .ValidNewPassword()
             .NotEqual(x => x.CurrentPassword)
