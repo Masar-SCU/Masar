@@ -73,6 +73,16 @@ All errors conform to **RFC 9457 ProblemDetails** (`application/problem+json`):
 | GET | `/api/health` | `200` `{ status: "ok", timestamp }` / `Healthy` | Liveness probe for container orchestration. Unauthenticated |
 | GET | `/api/ready` | `200` \| `503` `{ status, database, aiService, contentHost }` / `Healthy` | Readiness probe verifying dependencies (DB connection). Unauthenticated |
 
+**`/api/ready` field values**
+
+| Field | Values |
+|---|---|
+| `status` | `"ready"` \| `"unhealthy"` |
+| `database` | `"ok"` \| `"unhealthy"` |
+| `aiService`, `contentHost` | `"ok"` \| `"unhealthy"` \| `"unchecked"` |
+
+`"unchecked"` means no readiness check is registered for that dependency, so its state is unknown. It does not affect `status` or the HTTP code, which depend only on the registered readiness checks. Currently only `database` is registered, so `aiService` and `contentHost` always return `"unchecked"`.
+
 ---
 
 ## 4. Authentication

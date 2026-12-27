@@ -26,8 +26,10 @@ revision of each app. No manual `az` commands are needed.
    When rotating `DATABASE_URL`, update `DATABASE_URL_UNPOOLED` to the same
    database at the same time: migrations and seeding use the direct URL.
 2. Run **Deploy to Azure Container Apps** on `main`.
-3. Check that the smoke test passes and that `/api/ready` reports every
-   dependency as `ok`.
+3. Check that the smoke test passes and that `/api/ready` reports `status`
+   as `ready` and `database` as `ok`. `aiService` and `contentHost` report
+   `unchecked` because no readiness check covers them, so this step does not
+   verify the new `AI_SERVICE_KEY`.
 
 A new `JWT_SECRET` invalidates every issued access token. Refresh tokens are
 stored in the database, not signed, so clients get a new access token on their

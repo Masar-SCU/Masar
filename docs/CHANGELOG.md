@@ -8,6 +8,15 @@ This document provides a comprehensive audit trail of all defect corrections (Pa
 
 ---
 
+## Readiness Probe Field Values (2026-12-27)
+
+Corrects false `"ok"` signals from `GET /api/ready` (`#149`):
+
+1. **`"unchecked"` value (`docs/07` §3):** `aiService` and `contentHost` return `"unchecked"` when no readiness check is registered for them. `status` and the HTTP code are unchanged.
+2. **Secret rotation check (`docs/16`):** The post-deploy step now expects `status` `ready` and `database` `ok` instead of every dependency as `ok`.
+
+---
+
 ## Mastery Derivation Spec Fixes (2026-12-26)
 
 Resolves precision, edge-case, and cross-document inconsistencies affecting `MasteryCalculator` and the schema (for `#68`):

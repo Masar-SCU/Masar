@@ -9,6 +9,7 @@ namespace Masar.Api.Diagnostics;
 /// docs/07-api-contract.md §3:
 /// - /api/health: { status: "ok", timestamp: ISO-8601 }
 /// - /api/ready: { status: "ready" | "unhealthy", database: "ok" | "unhealthy", aiService, contentHost }
+///   where aiService and contentHost are "ok" | "unhealthy" | "unchecked" ("unchecked" = no check registered)
 /// </summary>
 public static class HealthCheckResponseWriter
 {
@@ -36,10 +37,6 @@ public static class HealthCheckResponseWriter
 
         var isDbHealthy = report.Entries.TryGetValue("database", out var dbEntry)
             && dbEntry.Status == HealthStatus.Healthy;
-        var isAiHealthy = !report.Entries.TryGetValue("aiService", out var aiEntry)
-            || aiEntry.Status == HealthStatus.Healthy;
-        var isContentHealthy = !report.Entries.TryGetValue("contentHost", out var contentEntry)
-            || contentEntry.Status == HealthStatus.Healthy;
 
         var isReady = report.Status == HealthStatus.Healthy;
 
@@ -47,10 +44,20 @@ public static class HealthCheckResponseWriter
         {
             status = isReady ? "ready" : "unhealthy",
             database = isDbHealthy ? "ok" : "unhealthy",
-            aiService = isAiHealthy ? "ok" : "unhealthy",
-            contentHost = isContentHealthy ? "ok" : "unhealthy"
+            aiService = DescribeOptionalDependency(report, "aiService"),
+            contentHost = DescribeOptionalDependency(report, "contentHost")
         };
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));
+    }
+
+    private static string DescribeOptionalDependency(HealthReport report, string name)
+    {
+        if (!report.Entries.TryGetValue(name, out var entry))
+        {
+            return "unchecked";
+        }
+
+        return entry.Status == HealthStatus.Healthy ? "ok" : "unhealthy";
     }
 }
