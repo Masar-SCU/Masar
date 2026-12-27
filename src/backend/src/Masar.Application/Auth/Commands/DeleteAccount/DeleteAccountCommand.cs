@@ -22,13 +22,13 @@ public class DeleteAccountCommandValidator : AbstractValidator<DeleteAccountComm
 public class DeleteAccountCommandHandler : IRequestHandler<DeleteAccountCommand>
 {
     private readonly IUserRepository _users;
-    private readonly IPasswordHasher _passwordHasher;
+    private readonly PasswordConfirmationGuard _confirmation;
     private readonly TimeProvider _clock;
 
-    public DeleteAccountCommandHandler(IUserRepository users, IPasswordHasher passwordHasher, TimeProvider clock)
+    public DeleteAccountCommandHandler(IUserRepository users, PasswordConfirmationGuard confirmation, TimeProvider clock)
     {
         _users = users;
-        _passwordHasher = passwordHasher;
+        _confirmation = confirmation;
         _clock = clock;
     }
 
@@ -36,7 +36,7 @@ public class DeleteAccountCommandHandler : IRequestHandler<DeleteAccountCommand>
     {
         var user = await _users.GetByIdAsync(request.UserId, ct);
 
-        if (user is null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
+        if (user is null || !_confirmation.Verify(user, request.Password))
         {
             throw new UnauthenticatedException("Password is incorrect.");
         }

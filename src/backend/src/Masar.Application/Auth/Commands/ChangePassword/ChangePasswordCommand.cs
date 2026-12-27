@@ -33,17 +33,20 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly PasswordConfirmationGuard _confirmation;
     private readonly ITokenService _tokenService;
     private readonly TimeProvider _clock;
 
     public ChangePasswordCommandHandler(
         IUserRepository users,
         IPasswordHasher passwordHasher,
+        PasswordConfirmationGuard confirmation,
         ITokenService tokenService,
         TimeProvider clock)
     {
         _users = users;
         _passwordHasher = passwordHasher;
+        _confirmation = confirmation;
         _tokenService = tokenService;
         _clock = clock;
     }
@@ -59,7 +62,7 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
 
         // A wrong current password is a field error, not a 401: the caller's
         // session is fine, and a 401 would make the client try to refresh.
-        if (!_passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+        if (!_confirmation.Verify(user, request.CurrentPassword))
         {
             throw new ValidationException(
                 [new ErrorDetail("currentPassword", "Current password is incorrect.")]);

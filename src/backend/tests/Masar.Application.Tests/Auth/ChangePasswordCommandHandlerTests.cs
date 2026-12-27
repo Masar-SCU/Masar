@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Masar.Application.Auth.Commands.ChangePassword;
+using Masar.Application.Auth.Common;
 using Masar.Application.Common.Exceptions;
 using Masar.Application.Common.Interfaces;
 using Masar.Domain.Entities;
@@ -27,7 +28,9 @@ public class ChangePasswordCommandHandlerTests
         _tokens.HashRefreshToken("fresh-raw").Returns("fresh-hash");
         _tokens.RefreshTokenLifetime.Returns(TimeSpan.FromDays(7));
 
-        _handler = new ChangePasswordCommandHandler(_users, _hasher, _tokens, TestClock.At(TestClock.Now));
+        var clock = TestClock.At(TestClock.Now);
+        _handler = new ChangePasswordCommandHandler(
+            _users, _hasher, new PasswordConfirmationGuard(_hasher, clock), _tokens, clock);
     }
 
     [Fact]
