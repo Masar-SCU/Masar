@@ -22,5 +22,8 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 
         builder.Property(t => t.CreatedAt).IsRequired();
         builder.Property(t => t.ExpiresAt).IsRequired();
+
+        // The prune job scans by this column.
+        builder.HasIndex(t => t.ExpiresAt);
     }
 }

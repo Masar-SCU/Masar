@@ -56,5 +56,16 @@ public class UserRepository : IUserRepository
             .Users.Where(u => u.DeletionScheduledAt != null && u.DeletionScheduledAt <= cutoff)
             .ExecuteDeleteAsync(ct);
 
+    public Task<int> DeleteRefreshTokensExpiredBeforeAsync(
+        DateTimeOffset cutoff,
+        int batchSize,
+        CancellationToken ct = default
+    ) =>
+        _context
+            .RefreshTokens.Where(t => t.ExpiresAt <= cutoff)
+            .OrderBy(t => t.ExpiresAt)
+            .Take(batchSize)
+            .ExecuteDeleteAsync(ct);
+
     public Task SaveChangesAsync(CancellationToken ct = default) => _context.SaveChangesAsync(ct);
 }
