@@ -7,6 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Net.Http.Headers;
 
+// OpenAPI schema for every [ProducesResponseType(4xx)] that names no type.
+[assembly: ProducesErrorResponseType(typeof(Masar.Api.Middleware.ProblemEnvelope))]
+
 namespace Masar.Api.Middleware;
 
 /// <summary>The contract's RFC 9457 error envelope (§2).</summary>

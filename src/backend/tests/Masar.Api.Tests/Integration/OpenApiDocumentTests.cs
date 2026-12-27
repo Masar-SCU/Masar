@@ -35,4 +35,20 @@ public class OpenApiDocumentTests : IDisposable
         paths.TryGetProperty(path, out var operations).Should().BeTrue($"{path} should be documented");
         operations.EnumerateObject().Select(o => o.Name).Should().Contain(methods);
     }
+
+    [Theory]
+    [InlineData("/api/profile/skills/{skillId}", "delete", "404")]
+    [InlineData("/api/assessments/{id}/answers", "put", "404")]
+    [InlineData("/api/assessments/{id}/answers", "put", "409")]
+    public async Task Document_DescribesErrorBodies(string path, string method, string status)
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/swagger/v1/swagger.json"));
+
+        document.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method)
+            .GetProperty("responses").GetProperty(status).GetProperty("content")
+            .GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString()
+            .Should().Be("#/components/schemas/ProblemEnvelope");
+    }
 }
