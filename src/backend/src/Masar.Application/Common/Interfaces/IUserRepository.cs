@@ -25,6 +25,14 @@ public interface IUserRepository
     /// </summary>
     Task<int> DeleteUsersScheduledForDeletionBeforeAsync(DateTimeOffset cutoff, CancellationToken ct = default);
 
+    /// <summary>
+    /// Permanently deletes up to <paramref name="batchSize"/> refresh tokens that
+    /// expired at or before <paramref name="cutoff"/>, oldest first. Runs
+    /// immediately, outside the unit of work. Returns the number of tokens removed.
+    /// </summary>
+    Task<int> DeleteRefreshTokensExpiredBeforeAsync(
+        DateTimeOffset cutoff, int batchSize, CancellationToken ct = default);
+
     /// <summary>Commits pending changes. Called once per use case, at the end of the handler.</summary>
     Task SaveChangesAsync(CancellationToken ct = default);
 }

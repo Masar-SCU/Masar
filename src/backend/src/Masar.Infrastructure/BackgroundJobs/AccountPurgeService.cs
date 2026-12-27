@@ -1,5 +1,6 @@
 using MediatR;
 using Masar.Application.Accounts.Commands.PurgeDeletedAccounts;
+using Masar.Application.Auth.Commands.PruneRefreshTokens;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -21,10 +22,10 @@ public class AccountPurgeOptions
 }
 
 /// <summary>
-/// Periodically hard-deletes accounts past the 30-day deletion window (R-27).
-/// Runs once shortly after startup and then on a fixed interval, so a
-/// scale-to-zero host still purges whenever it wakes. The delete is a single
-/// idempotent statement, so overlapping replicas are harmless.
+/// Periodically hard-deletes accounts past the 30-day deletion window (R-27)
+/// and expired refresh tokens. Runs once shortly after startup and then on a
+/// fixed interval, so a scale-to-zero host still purges whenever it wakes. The
+/// deletes are idempotent, so overlapping replicas are harmless.
 /// </summary>
 public class AccountPurgeService : BackgroundService
 {
@@ -59,7 +60,8 @@ public class AccountPurgeService : BackgroundService
             using var timer = new PeriodicTimer(_options.Interval);
             do
             {
-                await RunOnceAsync(stoppingToken);
+                await RunOnceAsync(new PurgeDeletedAccountsCommand(), "Account purge", stoppingToken);
+                await RunOnceAsync(new PruneRefreshTokensCommand(), "Refresh token prune", stoppingToken);
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));
         }
@@ -69,24 +71,24 @@ public class AccountPurgeService : BackgroundService
         }
     }
 
-    private async Task RunOnceAsync(CancellationToken ct)
+    private async Task RunOnceAsync(IRequest<int> command, string job, CancellationToken ct)
     {
         try
         {
             using var scope = _scopeFactory.CreateScope();
             var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-            var purged = await sender.Send(new PurgeDeletedAccountsCommand(), ct);
+            var removed = await sender.Send(command, ct);
 
-            if (purged > 0)
+            if (removed > 0)
             {
-                _logger.LogInformation("Account purge removed {Count} account(s).", purged);
+                _logger.LogInformation("{Job} removed {Count} row(s).", job, removed);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Never let one failed run (e.g. DB asleep) kill the host; the
-            // next tick retries.
-            _logger.LogError(ex, "Account purge run failed.");
+            // Never let one failed run (e.g. DB asleep) kill the host or
+            // block the other job; the next tick retries.
+            _logger.LogError(ex, "{Job} run failed.", job);
         }
     }
 }

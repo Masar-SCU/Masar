@@ -82,7 +82,7 @@ Swagger opens at `/swagger`. Try the flow in order:
 | `Email__AppBaseUrl` | `http://localhost:5173` (dev) | Frontend origin for the `/verify-email` and `/reset-password` links. |
 | `Auth__RefreshCookie__SameSite` | `Lax` | Set `None` when the SPA and API are on different sites, e.g. separate `*.azurecontainerapps.io` apps (R-26). Requires `Secure=true`. |
 | `Auth__RefreshCookie__Secure` | `true` | |
-| `AccountPurge__Enabled` / `AccountPurge__Interval` | `true` / `06:00:00` | The purge runs about 30 s after startup and then on this interval. |
+| `AccountPurge__Enabled` / `AccountPurge__Interval` | `true` / `06:00:00` | Deletes accounts past the 30-day window and expired refresh tokens. Runs about 30 s after startup and then on this interval. |
 | `MASAR_DEMO_MODE` | `false` | Reported as `demoMode` by `/api/meta`. |
 
 ## What this PR proves
