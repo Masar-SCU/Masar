@@ -74,4 +74,20 @@ public class RegisterCommandHandlerTests
         await _emailSender.DidNotReceive().SendVerificationEmailAsync(
             Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task Handle_WhenSaveHitsAConflict_PropagatesItAndSendsNoEmail()
+    {
+        _users.GetByEmailAsync("raced@example.com", Arg.Any<CancellationToken>()).Returns((User?)null);
+        _hasher.Hash("plain-password").Returns("hashed-password");
+        _users.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new ConflictException("raced")));
+
+        var act = () => _handler.Handle(
+            new RegisterCommand("raced@example.com", "plain-password", 3), CancellationToken.None);
+
+        await act.Should().ThrowAsync<ConflictException>().WithMessage("raced");
+        await _emailSender.DidNotReceive().SendVerificationEmailAsync(
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
 }
