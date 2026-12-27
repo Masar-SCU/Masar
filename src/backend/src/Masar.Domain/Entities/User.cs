@@ -137,6 +137,26 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Revokes every loaded token that <paramref name="token"/> was rotated into,
+    /// directly or through later rotations.
+    /// </summary>
+    /// <param name="token">The rotated token that was presented again.</param>
+    /// <param name="replacements">This user's rotations: old token hash to new token hash.</param>
+    /// <param name="now">The revocation time.</param>
+    public void RevokeRefreshTokenDescendants(
+        RefreshToken token,
+        IReadOnlyDictionary<string, string> replacements,
+        DateTimeOffset now)
+    {
+        var hash = token.ReplacedByTokenHash;
+        while (hash is not null)
+        {
+            _refreshTokens.FirstOrDefault(t => t.TokenHash == hash)?.Revoke(now);
+            hash = replacements.GetValueOrDefault(hash);
+        }
+    }
+
     public bool IsDeletionScheduled => DeletionScheduledAt is not null;
 
     public void ScheduleDeletion(DateTimeOffset now)

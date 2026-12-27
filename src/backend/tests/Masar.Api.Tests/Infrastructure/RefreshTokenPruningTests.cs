@@ -42,7 +42,7 @@ public class RefreshTokenPruningTests
             context.Users.Add(user);
             await context.SaveChangesAsync();
 
-            var users = new UserRepository(context);
+            var users = new UserRepository(context, TimeProvider.System);
 
             (await users.DeleteRefreshTokensExpiredBeforeAsync(Now, batchSize: 2)).Should().Be(2);
             (await HashesAsync(context)).Should().BeEquivalentTo("expires-now", "revoked-unexpired", "active");

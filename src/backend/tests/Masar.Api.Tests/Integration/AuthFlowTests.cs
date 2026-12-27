@@ -61,6 +61,35 @@ public class AuthFlowTests : IDisposable
     }
 
     [Fact]
+    public async Task Refresh_ReplayingARotatedCookie_EndsThatSessionButNotOtherDevices()
+    {
+        await RegisterAndVerifyAsync();
+        var otherDevice = RefreshCookie(await LoginAsync(Password));
+        var first = RefreshCookie(await LoginAsync(Password));
+        var second = RefreshCookie(await PostWithCookieAsync("/api/auth/refresh", first));
+        var third = RefreshCookie(await PostWithCookieAsync("/api/auth/refresh", second));
+        _factory.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var replay = await PostWithCookieAsync("/api/auth/refresh", first);
+
+        replay.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await PostWithCookieAsync("/api/auth/refresh", third)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await PostWithCookieAsync("/api/auth/refresh", otherDevice)).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Refresh_ParallelTabReplayingWithinTheGraceWindow_KeepsTheRotatedCookieWorking()
+    {
+        await RegisterAndVerifyAsync();
+        var first = RefreshCookie(await LoginAsync(Password));
+        var rotated = RefreshCookie(await PostWithCookieAsync("/api/auth/refresh", first));
+
+        (await PostWithCookieAsync("/api/auth/refresh", first)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        (await PostWithCookieAsync("/api/auth/refresh", rotated)).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Refresh_WithoutCookie_Returns401()
     {
         var response = await _client.PostAsync("/api/auth/refresh", null);

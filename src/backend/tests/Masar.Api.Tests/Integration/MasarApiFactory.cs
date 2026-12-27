@@ -28,6 +28,16 @@ public sealed class CapturingEmailSender : IEmailSender
     }
 }
 
+/// <summary>The system clock, which tests can move forward.</summary>
+public sealed class AdjustableClock : TimeProvider
+{
+    private TimeSpan _offset;
+
+    public void Advance(TimeSpan by) => _offset += by;
+
+    public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + _offset;
+}
+
 /// <summary>
 /// Hosts the real pipeline (middleware, auth, rate limiting, controllers)
 /// over an in-memory database. Each instance gets its own database.
@@ -37,6 +47,7 @@ public sealed class MasarApiFactory : WebApplicationFactory<Program>
     private readonly string _databaseName = $"masar-tests-{Guid.NewGuid()}";
 
     public CapturingEmailSender Emails { get; } = new();
+    public AdjustableClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -54,6 +65,9 @@ public sealed class MasarApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
+
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
         });
     }
 

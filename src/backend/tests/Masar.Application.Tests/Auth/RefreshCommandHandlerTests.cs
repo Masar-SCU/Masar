@@ -73,21 +73,52 @@ public class RefreshCommandHandlerTests
         await act.Should().ThrowAsync<UnauthenticatedException>();
     }
 
+    [Theory]
+    [InlineData(10, false)] // still inside the grace window: parallel tabs, not theft
+    [InlineData(11, true)]
+    public async Task Handle_WithAnAlreadyRotatedToken_RejectsReuseAndEndsThatSessionAfterTheGraceWindow(
+        int secondsSinceRotation, bool sessionRevoked)
+    {
+        var rotatedAt = TestClock.Now.AddSeconds(-secondsSinceRotation);
+        var user = User.Register("student@example.com", "hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
+        user.IssueRefreshToken("first", TimeSpan.FromDays(14), rotatedAt).Revoke(rotatedAt, "second");
+        var live = user.IssueRefreshToken("third", TimeSpan.FromDays(14), rotatedAt);
+        var otherDevice = user.IssueRefreshToken("other-device", TimeSpan.FromDays(14), rotatedAt);
+
+        _tokens.HashRefreshToken("raw-first").Returns("first");
+        _users.GetByRefreshTokenHashAsync("first", Arg.Any<CancellationToken>()).Returns(user);
+        // "second" was rotated too, so the repository does not load it.
+        _users.GetRefreshTokenReplacementsAsync(user.Id, Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, string> { ["first"] = "second", ["second"] = "third" });
+
+        // Saved state is what counts: the exception must not skip the save.
+        var liveWhenSaved = true;
+        _users.When(u => u.SaveChangesAsync(Arg.Any<CancellationToken>()))
+            .Do(_ => liveWhenSaved = live.IsActive(TestClock.Now));
+
+        var act = () => _handler.Handle(new RefreshCommand("raw-first"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthenticatedException>();
+        liveWhenSaved.Should().Be(!sessionRevoked);
+        live.IsActive(TestClock.Now).Should().Be(!sessionRevoked);
+        otherDevice.IsActive(TestClock.Now).Should().BeTrue("only the replayed session is compromised");
+    }
+
     [Fact]
-    public async Task Handle_WithAnAlreadyRotatedToken_RejectsReuse()
+    public async Task Handle_WithALoggedOutToken_LeavesOtherSessionsAlone()
     {
         var user = User.Register("student@example.com", "hash", "verify-token", TestClock.Now.AddDays(1), TestClock.Now);
-        var oldToken = user.IssueRefreshToken("hashed-old-token", TimeSpan.FromDays(14), TestClock.Now);
-        oldToken.Revoke(TestClock.Now, "hashed-new-token"); // simulates: this token was already used once
+        user.IssueRefreshToken("logged-out", TimeSpan.FromDays(14), TestClock.Now.AddDays(-1))
+            .Revoke(TestClock.Now.AddHours(-1));
+        var otherDevice = user.IssueRefreshToken("other-device", TimeSpan.FromDays(14), TestClock.Now);
 
-        _tokens.HashRefreshToken("raw-old-token").Returns("hashed-old-token");
-        _users.GetByRefreshTokenHashAsync("hashed-old-token", Arg.Any<CancellationToken>())
-            .Returns(user);
+        _tokens.HashRefreshToken("raw-logged-out").Returns("logged-out");
+        _users.GetByRefreshTokenHashAsync("logged-out", Arg.Any<CancellationToken>()).Returns(user);
 
-        var act = () => _handler.Handle(new RefreshCommand("raw-old-token"), CancellationToken.None);
+        var act = () => _handler.Handle(new RefreshCommand("raw-logged-out"), CancellationToken.None);
 
-        // A revoked token being presented again is exactly the reuse-detection
-        // signal rotation exists to produce — it must never succeed silently.
         await act.Should().ThrowAsync<UnauthenticatedException>();
+        otherDevice.IsActive(TestClock.Now).Should().BeTrue();
+        await _users.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

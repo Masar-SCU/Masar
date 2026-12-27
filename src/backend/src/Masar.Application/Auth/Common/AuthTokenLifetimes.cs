@@ -7,4 +7,10 @@ public static class AuthTokenLifetimes
 
     /// <summary>Reset links are short-lived: they grant a password change without the old password.</summary>
     public static readonly TimeSpan PasswordReset = TimeSpan.FromHours(1);
+
+    /// <summary>
+    /// A rotated token replayed within this window is still rejected, but not
+    /// treated as theft: two tabs refreshing at once look exactly like that.
+    /// </summary>
+    public static readonly TimeSpan RefreshReuseGrace = TimeSpan.FromSeconds(10);
 }

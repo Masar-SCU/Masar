@@ -92,7 +92,8 @@ Swagger opens at `/swagger`. Try the flow in order:
 - All six auth endpoints from `07-api-contract.md` §3: register, login, refresh, logout,
   verify-email, delete account.
 - Refresh token rotation: single-use, hashed at rest (SHA-256), reuse of an already-rotated token
-  is rejected rather than silently accepted.
+  is rejected and, after a 10-second grace window for parallel tabs, ends the session it was
+  rotated into.
 - Passwords hashed with BCrypt, never stored or logged in plaintext.
 - The contract's error envelope (§2) is now enforced consistently everywhere a response can fail —
   not just thrown `ApiException`s, but `[ApiController]`'s own automatic model-binding failures too

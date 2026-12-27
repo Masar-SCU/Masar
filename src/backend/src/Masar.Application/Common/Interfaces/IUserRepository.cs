@@ -4,15 +4,24 @@ namespace Masar.Application.Common.Interfaces;
 
 public interface IUserRepository
 {
+    /// <summary>Loads the user, with only their active refresh tokens included.</summary>
     Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<User?> GetByEmailAsync(string email, CancellationToken ct = default);
     Task<User?> GetByEmailVerificationTokenHashAsync(string tokenHash, CancellationToken ct = default);
 
-    /// <summary>Loads the user with this reset-token hash, with refresh tokens included so they can be revoked.</summary>
+    /// <summary>Loads the user with this reset-token hash, with active refresh tokens included so they can be revoked.</summary>
     Task<User?> GetByPasswordResetTokenHashAsync(string tokenHash, CancellationToken ct = default);
 
-    /// <summary>Loads the user that owns the refresh token with this hash, with the token included.</summary>
+    /// <summary>
+    /// Loads the user that owns the refresh token with this hash. Includes that
+    /// token even when revoked or expired, so reuse can be detected, plus the
+    /// user's active tokens.
+    /// </summary>
     Task<User?> GetByRefreshTokenHashAsync(string tokenHash, CancellationToken ct = default);
+
+    /// <summary>Maps each of the user's rotated token hashes to the hash that replaced it.</summary>
+    Task<IReadOnlyDictionary<string, string>> GetRefreshTokenReplacementsAsync(
+        Guid userId, CancellationToken ct = default);
 
     Task AddAsync(User user, CancellationToken ct = default);
 
