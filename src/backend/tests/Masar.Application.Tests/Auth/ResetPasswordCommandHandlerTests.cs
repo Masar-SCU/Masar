@@ -49,6 +49,19 @@ public class ResetPasswordCommandHandlerTests
 
         await act.Should().ThrowAsync<NotFoundException>();
         _user.PasswordHash.Should().Be("old-hash");
+        _hasher.DidNotReceive().Hash(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task Handle_WhenDeletionIsScheduled_ThrowsNotFoundWithoutHashing()
+    {
+        _user.ScheduleDeletion(TestClock.Now);
+
+        var act = () => HandlerAt(TestClock.Now).Handle(
+            new ResetPasswordCommand("reset-raw", "new-password"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<NotFoundException>();
+        _hasher.DidNotReceive().Hash(Arg.Any<string>());
     }
 
     [Fact]
@@ -60,6 +73,7 @@ public class ResetPasswordCommandHandlerTests
             new ResetPasswordCommand("bogus", "new-password"), CancellationToken.None);
 
         await act.Should().ThrowAsync<NotFoundException>();
+        _hasher.DidNotReceive().Hash(Arg.Any<string>());
     }
 
     [Fact]

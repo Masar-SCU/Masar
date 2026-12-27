@@ -89,16 +89,19 @@ public class User
         PasswordResetExpiresAt = expiresAt;
     }
 
+    /// <summary>Whether this token is the outstanding reset token and has not expired.</summary>
+    public bool CanResetPassword(string tokenHash, DateTimeOffset now) =>
+        PasswordResetTokenHash is not null
+        && PasswordResetTokenHash == tokenHash
+        && PasswordResetExpiresAt > now;
+
     /// <summary>
     /// Consumes a password-reset token. On success every refresh token is
     /// revoked, so a stolen session cannot outlive the reset.
     /// </summary>
     public bool ResetPassword(string tokenHash, string newPasswordHash, DateTimeOffset now)
     {
-        if (PasswordResetTokenHash is null
-            || PasswordResetTokenHash != tokenHash
-            || PasswordResetExpiresAt is null
-            || PasswordResetExpiresAt <= now)
+        if (!CanResetPassword(tokenHash, now))
         {
             return false;
         }
