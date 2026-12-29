@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text;
 using System.Threading.RateLimiting;
 using Masar.Api.Auth;
@@ -6,12 +5,10 @@ using Masar.Api.Controllers;
 using Masar.Api.Diagnostics;
 using Masar.Api.Middleware;
 using Masar.Application;
-using Masar.Application.Common.Exceptions; // for ErrorDetail
 using Masar.Infrastructure;
 using Masar.Infrastructure.Email;
 using Masar.Infrastructure.Persistence;
 using Masar.Infrastructure.Persistence.Seeding;
-using Microsoft.AspNetCore.Mvc; // for BadRequestObjectResult
 using Masar.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -81,45 +78,10 @@ builder
     .Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
-        // [ApiController] short-circuits to a response before the action even
-        // runs on a model-binding failure (malformed JSON, type mismatch) —
-        // this never reaches MediatR's ValidationBehavior or the exception
-        // middleware, so the contract's envelope shape has to be forced here
-        // explicitly, not just relied on downstream.
-        options.InvalidModelStateResponseFactory = context =>
-        {
-            var correlationId = context.HttpContext.Items.TryGetValue(
-                CorrelationIdMiddleware.ItemsKey,
-                out var id
-            )
-                ? id!.ToString()
-                : context.HttpContext.TraceIdentifier;
-
-            var details = context
-                .ModelState.Where(kvp => kvp.Value?.Errors.Count > 0)
-                .SelectMany(kvp =>
-                    kvp.Value!.Errors.Select(e => new ErrorDetail(
-                        JsonNamingPolicy.CamelCase.ConvertName(kvp.Key),
-                        e.ErrorMessage
-                    ))
-                )
-                .ToList();
-
-            var payload = new
-            {
-                type = "https://masar.app/errors/validation-failed",
-                title = "Validation Failed",
-                status = StatusCodes.Status400BadRequest,
-                code = "VALIDATION_FAILED",
-                detail = "One or more fields are invalid.",
-                details = details is { Count: > 0 } ? details : null,
-                correlationId,
-            };
-
-            var result = new BadRequestObjectResult(payload);
-            result.ContentTypes.Add("application/problem+json");
-            return result;
-        };
+        options.InvalidModelStateResponseFactory = ProblemDetailsWriter.CreateModelStateResult;
+        // Leave bodiless client errors (e.g. 415) to UseStatusCodePages;
+        // MVC's own ProblemDetails has no code or correlationId.
+        options.SuppressMapClientErrors = true;
     });
 builder.Services.AddEndpointsApiExplorer();
 
@@ -192,6 +154,11 @@ builder
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromSeconds(30),
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = ProblemDetailsWriter.WriteChallengeAsync,
+            OnForbidden = ProblemDetailsWriter.WriteForbiddenAsync,
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -221,28 +188,13 @@ builder.Services.AddRateLimiter(options =>
             ? Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds))
             : 900;
         context.HttpContext.Response.Headers.RetryAfter = retryAfterSeconds.ToString();
-        context.HttpContext.Response.ContentType = "application/problem+json";
 
-        var correlationId = context.HttpContext.Items.TryGetValue(
-            CorrelationIdMiddleware.ItemsKey,
-            out var id
-        )
-            ? id!.ToString()
-            : context.HttpContext.TraceIdentifier;
-
-        var payload = System.Text.Json.JsonSerializer.Serialize(
-            new
-            {
-                type = "https://masar.app/errors/rate-limited",
-                title = "Too Many Requests",
-                status = StatusCodes.Status429TooManyRequests,
-                code = "RATE_LIMITED",
-                detail = "Too many requests. Try again later.",
-                correlationId,
-            }
-        );
-
-        await context.HttpContext.Response.WriteAsync(payload, ct);
+        await ProblemDetailsWriter.WriteAsync(
+            context.HttpContext,
+            StatusCodes.Status429TooManyRequests,
+            "RATE_LIMITED",
+            "Too many requests. Try again later.",
+            ct: ct);
     };
 
     options.AddPolicy(RateLimitPolicies.Login,
@@ -390,6 +342,8 @@ else
 // so no unhandled exception ever produces a non-envelope response.
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+// Gives bodiless error responses (unknown route, wrong verb) the same envelope.
+app.UseStatusCodePages(context => ProblemDetailsWriter.WriteForStatusAsync(context.HttpContext));
 
 app.Use(async (context, next) =>
 {
@@ -409,41 +363,25 @@ app.Use(async (context, next) =>
         (path.Equals("/api/auth/refresh", StringComparison.OrdinalIgnoreCase) ||
          path.Equals("/api/auth/logout", StringComparison.OrdinalIgnoreCase)))
     {
-        var correlationId = context.Items.TryGetValue(CorrelationIdMiddleware.ItemsKey, out var id)
-            ? id!.ToString()
-            : context.TraceIdentifier;
-
         var clientHeader = context.Request.Headers["X-Masar-Client"].ToString();
         if (!string.Equals(clientHeader, "web", StringComparison.Ordinal))
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            context.Response.ContentType = "application/problem+json";
-            await context.Response.WriteAsJsonAsync(new
-            {
-                type = "https://masar.app/errors/csrf-validation-failed",
-                title = "Forbidden",
-                status = StatusCodes.Status403Forbidden,
-                code = "CSRF_VALIDATION_FAILED",
-                detail = "Missing or invalid X-Masar-Client header on cookie-authenticated request.",
-                correlationId
-            });
+            await ProblemDetailsWriter.WriteAsync(
+                context,
+                StatusCodes.Status403Forbidden,
+                "CSRF_VALIDATION_FAILED",
+                "Missing or invalid X-Masar-Client header on cookie-authenticated request.");
             return;
         }
 
         var origin = context.Request.Headers.Origin.ToString();
         if (!string.IsNullOrEmpty(origin) && !allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase))
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            context.Response.ContentType = "application/problem+json";
-            await context.Response.WriteAsJsonAsync(new
-            {
-                type = "https://masar.app/errors/csrf-validation-failed",
-                title = "Forbidden",
-                status = StatusCodes.Status403Forbidden,
-                code = "CSRF_VALIDATION_FAILED",
-                detail = "Request Origin is not authorized for cookie-authenticated endpoints.",
-                correlationId
-            });
+            await ProblemDetailsWriter.WriteAsync(
+                context,
+                StatusCodes.Status403Forbidden,
+                "CSRF_VALIDATION_FAILED",
+                "Request Origin is not authorized for cookie-authenticated endpoints.");
             return;
         }
     }
