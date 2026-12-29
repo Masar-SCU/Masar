@@ -88,6 +88,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setSession: (auth) => {
     invalidateSession();
     bootstrapInFlight = null;
+    logoutInFlight = null;
     setAccessToken(auth.accessToken);
     set({
       status: 'authenticated',
@@ -117,9 +118,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     if (logoutInFlight) return logoutInFlight;
 
-    // Bump epoch immediately so in-flight refresh cannot restore a token during logout.
-    invalidateSession();
+    // Bump epoch and drop bearer token immediately so in-flight calls cannot use or restore it.
+    const epochAtStart = invalidateSession();
     bootstrapInFlight = null;
+    setAccessToken(null);
     set({ isLoggingOut: true });
 
     const promise: Promise<void> = api
@@ -132,7 +134,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (logoutInFlight === promise) {
           logoutInFlight = null;
         }
-        get().clearSession({ preserveReturnPath: false });
+        if (epochAtStart === getSessionEpoch()) {
+          get().clearSession({ preserveReturnPath: false });
+        }
       });
 
     logoutInFlight = promise;

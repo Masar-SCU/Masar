@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Input, Button } from '../ui';
 import { api, ApiClientError } from '../../lib/api';
-import { getCorrelationId, splitFieldErrors } from '../../lib/auth';
+import { getCorrelationId, splitFieldErrors, validateNewPassword } from '../../lib/auth';
 import type { RegisterResponse } from '../../types/api';
 import { AuthShell } from './AuthShell';
 
@@ -40,8 +40,9 @@ export function RegisterPage() {
 
     const nextErrors: Record<string, string> = {};
     if (!email.trim()) nextErrors.email = 'Email is required.';
-    if (password.length < 8 || password.length > 128) {
-      nextErrors.password = 'Password must be between 8 and 128 characters.';
+    const passwordError = validateNewPassword(password);
+    if (passwordError) {
+      nextErrors.password = passwordError;
     }
     if (academicYear < 1 || academicYear > 5) {
       nextErrors.academicyear = 'Select an academic year between 1 and 5.';
@@ -181,7 +182,7 @@ export function RegisterPage() {
           autoComplete="new-password"
           dir="ltr"
           placeholder="At least 8 characters"
-          helperText="8 to 128 characters."
+          helperText="8+ characters (max 72 English or 36 Arabic)."
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={fieldErrors.password}

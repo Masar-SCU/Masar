@@ -17,6 +17,7 @@ import {
   getSafeReturnPath,
   isAuthEndpoint,
   splitFieldErrors,
+  validateNewPassword,
 } from '../src/lib/auth.ts';
 import { useAuthStore } from '../src/stores/useAuthStore.ts';
 import type {
@@ -580,7 +581,14 @@ assert.strictEqual(getSafeReturnPath('/profile?tab=skills'), '/profile?tab=skill
 assert.strictEqual(getSafeReturnPath({ pathname: '/profile', search: '?x=1' }), '/profile?x=1');
 assert.strictEqual(getSafeReturnPath('https://evil.example/phish'), '/path');
 assert.strictEqual(getSafeReturnPath('//evil.example/phish'), '/path');
+assert.strictEqual(getSafeReturnPath('/'), '/path');
+assert.strictEqual(getSafeReturnPath('/?ref=landing'), '/path');
 assert.strictEqual(getSafeReturnPath('/login'), '/path');
+assert.ok(validateNewPassword('a'.repeat(7)), '7-char password must fail');
+assert.strictEqual(validateNewPassword('a'.repeat(72)), null, '72 ASCII bytes must pass');
+assert.ok(validateNewPassword('a'.repeat(73)), '73 ASCII bytes must fail');
+assert.strictEqual(validateNewPassword('م'.repeat(36)), null, '36 Arabic chars (72 UTF-8 bytes) must pass');
+assert.ok(validateNewPassword('م'.repeat(37)), '37 Arabic chars (74 UTF-8 bytes) must fail');
 assert.strictEqual(getSafeReturnPath('/register'), '/path');
 assert.strictEqual(getSafeReturnPath('/login/'), '/path');
 assert.strictEqual(getSafeReturnPath('/LOGIN'), '/path');
@@ -910,6 +918,38 @@ try {
   assert.strictEqual(useAuthStore.getState().isLoggingOut, false);
   assert.strictEqual(useAuthStore.getState().preserveReturnPath, false);
   assert.strictEqual(getAccessToken(), null);
+
+  // useAuthStore: setSession during slow logout must survive settlement and allow a fresh logout
+  let raceLogoutCalls = 0;
+  let releaseFirstRaceLogout!: () => void;
+  let firstRaceLogoutStarted!: () => void;
+  const firstRaceLogoutReady = new Promise<void>((resolve) => {
+    firstRaceLogoutStarted = resolve;
+  });
+  useAuthStore.getState().setSession({ accessToken: 'old-session', expiresIn: 900, role: 'Student' });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/api/auth/logout') {
+      raceLogoutCalls += 1;
+      if (raceLogoutCalls === 1) {
+        firstRaceLogoutStarted();
+        await new Promise<void>((resolve) => {
+          releaseFirstRaceLogout = resolve;
+        });
+      }
+      return { status: 204, statusText: 'No Content', headers: {}, config, data: undefined };
+    }
+    throw new Error(`Unexpected request: ${config.url}`);
+  };
+  const staleLogout = useAuthStore.getState().logout();
+  assert.strictEqual(getAccessToken(), null, 'Access token must clear as soon as logout starts');
+  await firstRaceLogoutReady;
+  useAuthStore.getState().setSession({ accessToken: 'relogin-session', expiresIn: 900, role: 'Student' });
+  releaseFirstRaceLogout();
+  await staleLogout;
+  assert.strictEqual(useAuthStore.getState().status, 'authenticated');
+  assert.strictEqual(getAccessToken(), 'relogin-session', 'Settled old logout must not wipe new session');
+  await useAuthStore.getState().logout();
+  assert.strictEqual(raceLogoutCalls, 2, 'Logout after re-login must send a fresh POST /api/auth/logout');
 
   // useAuthStore: bootstrap treats 403 CSRF error as error state, not unauthenticated
   useAuthStore.setState({ status: 'checking', role: null, bootstrapError: null, bootstrapCorrelationId: null });

@@ -1,5 +1,18 @@
 import { AUTH_TOKEN_KEY, LEGACY_AUTH_TOKEN_KEY } from './constants.ts';
 
+export const MAX_NEW_PASSWORD_BYTES = 72;
+const utf8Encoder = new TextEncoder();
+
+export function validateNewPassword(password: string): string | null {
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters.';
+  }
+  if (utf8Encoder.encode(password).length > MAX_NEW_PASSWORD_BYTES) {
+    return 'Password is too long. Use at most 72 English characters or 36 Arabic characters.';
+  }
+  return null;
+}
+
 export function isAuthEndpoint(url?: string): boolean {
   if (!url) return false;
   try {
@@ -85,7 +98,7 @@ export function getSafeReturnPath(from: unknown, fallback = '/path'): string {
     const parsed = new URL(candidate, 'https://masar.local');
     if (parsed.origin !== 'https://masar.local') return fallback;
     const normalizedPath = parsed.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    if (normalizedPath === '/login' || normalizedPath === '/register') {
+    if (normalizedPath === '/' || normalizedPath === '/login' || normalizedPath === '/register') {
       return fallback;
     }
   } catch {
