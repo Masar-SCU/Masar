@@ -62,6 +62,18 @@ public sealed class UnauthenticatedException : ApiException
     }
 }
 
+public sealed class RateLimitedException : ApiException
+{
+    /// <summary>Sent to the client as the Retry-After header.</summary>
+    public TimeSpan RetryAfter { get; }
+
+    public RateLimitedException(TimeSpan retryAfter)
+        : base("RATE_LIMITED", "Too many requests. Try again later.", HttpStatusCode.TooManyRequests)
+    {
+        RetryAfter = retryAfter;
+    }
+}
+
 public sealed class GoneException : ApiException
 {
     public GoneException(string message)

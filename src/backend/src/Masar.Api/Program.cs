@@ -251,6 +251,8 @@ builder.Services.AddRateLimiter(options =>
         context => PerIpFixedWindow(context, permitLimit: 3, window: TimeSpan.FromMinutes(15)));
     options.AddPolicy(RateLimitPolicies.Register,
         context => PerIpFixedWindow(context, permitLimit: 10, window: TimeSpan.FromHours(1)));
+    options.AddPolicy(RateLimitPolicies.PasswordReset,
+        context => PerIpFixedWindow(context, permitLimit: 10, window: TimeSpan.FromMinutes(15)));
 
     static RateLimitPartition<string> PerIpFixedWindow(HttpContext context, int permitLimit, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(

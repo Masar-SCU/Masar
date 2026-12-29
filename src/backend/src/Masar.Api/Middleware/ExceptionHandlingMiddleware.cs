@@ -81,6 +81,11 @@ public class ExceptionHandlingMiddleware
 
         context.Response.ContentType = "application/problem+json";
         context.Response.StatusCode = statusCode;
+        if (exception is RateLimitedException rateLimited)
+        {
+            context.Response.Headers.RetryAfter =
+                Math.Max(1, (int)Math.Ceiling(rateLimited.RetryAfter.TotalSeconds)).ToString();
+        }
 
         var typeSlug = code.ToLowerInvariant().Replace('_', '-');
         var payload = new

@@ -64,10 +64,12 @@ Swagger opens at `/swagger`. Try the flow in order:
 5. `POST /api/auth/logout` (header `X-Masar-Client: web`) — revokes the session and clears the cookie.
 6. `POST /api/auth/forgot-password` → `POST /api/auth/reset-password { token, newPassword }` —
    one-hour, single-use reset; revokes every session. `PUT /api/auth/password` changes the
-   password for a signed-in user and revokes all other sessions.
+   password for a signed-in user and revokes all other sessions. New passwords are capped at
+   72 UTF-8 bytes (72 ASCII or 36 Arabic characters) because BCrypt ignores anything longer.
 7. `DELETE /api/auth/account` (with `Authorization: Bearer <accessToken>`) — schedules deletion,
    returns 202. Login and refresh reject the account immediately; `AccountPurgeService` hard-deletes
-   it 30 days later (NFR-08).
+   it 30 days later (NFR-08). Password change and account deletion share a limit of 5 wrong
+   passwords per 15 minutes per user; `reset-password` allows 10 requests per 15 minutes per IP.
 
 `GET /api/meta` returns the version handshake. Any `/api/roadmap*` call returns `410 Gone` with
 `Link: </api/path>; rel="successor-version"`.

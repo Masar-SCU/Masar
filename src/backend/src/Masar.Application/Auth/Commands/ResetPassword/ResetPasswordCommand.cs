@@ -41,15 +41,17 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand>
         var tokenHash = _oneTimeTokens.Hash(request.Token);
         var user = await _users.GetByPasswordResetTokenHashAsync(tokenHash, ct);
 
+        var now = _clock.GetUtcNow();
+
         // Same 404 as verify-email: unknown, expired and already-used tokens
-        // are indistinguishable to the caller.
-        if (user is null
-            || user.IsDeletionScheduled
-            || !user.ResetPassword(tokenHash, _passwordHasher.Hash(request.NewPassword), _clock.GetUtcNow()))
+        // are indistinguishable to the caller. Checked before hashing, which
+        // is deliberately slow and wasted on a token that cannot be used.
+        if (user is null || user.IsDeletionScheduled || !user.CanResetPassword(tokenHash, now))
         {
             throw new NotFoundException("Reset token is invalid or has expired.");
         }
 
+        user.ResetPassword(tokenHash, _passwordHasher.Hash(request.NewPassword), now);
         await _users.SaveChangesAsync(ct);
     }
 }

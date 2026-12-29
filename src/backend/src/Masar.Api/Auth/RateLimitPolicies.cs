@@ -18,4 +18,10 @@ public static class RateLimitPolicies
     /// students on campus Wi-Fi share one public IP and sign up together.
     /// </summary>
     public const string Register = "register";
+
+    /// <summary>
+    /// 10 attempts / 15 min per IP for redeeming a reset token. Looser than
+    /// <see cref="Login"/> because of shared campus IPs.
+    /// </summary>
+    public const string PasswordReset = "password-reset";
 }
