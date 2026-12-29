@@ -7,6 +7,8 @@ namespace Masar.Infrastructure.Persistence.Configurations;
 
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
+    public const string EmailIndex = "IX_users_Email";
+
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("users");
@@ -16,7 +18,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email)
             .HasMaxLength(256)
             .IsRequired();
-        builder.HasIndex(u => u.Email).IsUnique();
+        builder.HasIndex(u => u.Email)
+            .IsUnique()
+            .HasDatabaseName(EmailIndex);
 
         builder.Property(u => u.PasswordHash)
             .HasMaxLength(512)

@@ -1,5 +1,7 @@
+using Masar.Application.Common.Exceptions;
 using Masar.Application.Common.Interfaces;
 using Masar.Domain.Entities;
+using Masar.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Masar.Infrastructure.Persistence.Repositories;
@@ -56,5 +58,16 @@ public class UserRepository : IUserRepository
             .Users.Where(u => u.DeletionScheduledAt != null && u.DeletionScheduledAt <= cutoff)
             .ExecuteDeleteAsync(ct);
 
-    public Task SaveChangesAsync(CancellationToken ct = default) => _context.SaveChangesAsync(ct);
+    public async Task SaveChangesAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation(UserConfiguration.EmailIndex))
+        {
+            // A parallel registration took the email after the handler's check.
+            throw new ConflictException("Unable to complete registration with the details provided.");
+        }
+    }
 }

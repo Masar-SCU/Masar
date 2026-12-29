@@ -54,8 +54,8 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterR
         var existing = await _users.GetByEmailAsync(normalizedEmail, ct);
         if (existing is not null)
         {
-            // Same generic shape as login's failure message — existence of
-            // an account is not something an unauthenticated caller learns.
+            // The message is generic, but the 409 itself (a new email gets
+            // 201) still tells the caller that the email is registered.
             throw new ConflictException("Unable to complete registration with the details provided.");
         }
 
