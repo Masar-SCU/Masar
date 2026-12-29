@@ -33,7 +33,7 @@ public class HealthCheckResponseWriterTests
     }
 
     [Fact]
-    public async Task WriteReadyResponse_WhenHealthy_ReturnsReadyAndOkDependencies()
+    public async Task WriteReadyResponse_WhenOnlyDatabaseRegistered_ReturnsReadyAndUncheckedDependencies()
     {
         // Arrange
         var context = new DefaultHttpContext();
@@ -62,8 +62,8 @@ public class HealthCheckResponseWriterTests
 
         root.GetProperty("status").GetString().Should().Be("ready");
         root.GetProperty("database").GetString().Should().Be("ok");
-        root.GetProperty("aiService").GetString().Should().Be("ok");
-        root.GetProperty("contentHost").GetString().Should().Be("ok");
+        root.GetProperty("aiService").GetString().Should().Be("unchecked");
+        root.GetProperty("contentHost").GetString().Should().Be("unchecked");
     }
 
     [Fact]
@@ -96,8 +96,44 @@ public class HealthCheckResponseWriterTests
 
         root.GetProperty("status").GetString().Should().Be("unhealthy");
         root.GetProperty("database").GetString().Should().Be("unhealthy");
-        root.GetProperty("aiService").GetString().Should().Be("ok");
-        root.GetProperty("contentHost").GetString().Should().Be("ok");
+        root.GetProperty("aiService").GetString().Should().Be("unchecked");
+        root.GetProperty("contentHost").GetString().Should().Be("unchecked");
+    }
+
+    [Theory]
+    [InlineData("aiService", "contentHost", HealthStatus.Healthy, "ready", "ok")]
+    [InlineData("aiService", "contentHost", HealthStatus.Unhealthy, "unhealthy", "unhealthy")]
+    [InlineData("contentHost", "aiService", HealthStatus.Healthy, "ready", "ok")]
+    [InlineData("contentHost", "aiService", HealthStatus.Unhealthy, "unhealthy", "unhealthy")]
+    public async Task WriteReadyResponse_WhenOptionalDependencyRegistered_ReportsItsStatus(
+        string registered,
+        string absent,
+        HealthStatus registeredStatus,
+        string expectedStatus,
+        string expectedValue)
+    {
+        // Arrange
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        var entries = new Dictionary<string, HealthReportEntry>
+        {
+            ["database"] = new(HealthStatus.Healthy, null, TimeSpan.Zero, null, null),
+            [registered] = new(registeredStatus, null, TimeSpan.Zero, null, null)
+        };
+        var report = new HealthReport(entries, TimeSpan.Zero);
+
+        // Act
+        await HealthCheckResponseWriter.WriteReadyResponse(context, report);
+
+        // Assert
+        var doc = await ReadResponseBodyAsJsonAsync(context);
+        var root = doc.RootElement;
+
+        root.GetProperty("status").GetString().Should().Be(expectedStatus);
+        root.GetProperty("database").GetString().Should().Be("ok");
+        root.GetProperty(registered).GetString().Should().Be(expectedValue);
+        root.GetProperty(absent).GetString().Should().Be("unchecked");
     }
 
     private static async Task<JsonDocument> ReadResponseBodyAsJsonAsync(HttpContext context)
